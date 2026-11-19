@@ -119,9 +119,14 @@ html[data-project-hosted] .archive-local-header { display: none; }
 .button-study { grid-template-columns: minmax(0,1fr) minmax(0,1.7fr); margin-top: 28px; padding-top: 23px; border-top: 1px solid var(--line); }
 .button-study h3 { margin-top: 7px; font-size: clamp(21px,2vw,33px); line-height: 1.15; }
 .button-study .chapter-lead { font-size: 15px; }
+.thickness-notes { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-block: 12px 8px; }
+.thickness-notes li { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+.thickness-notes b { color: var(--red); font: 600 11px/1.4 var(--mono); }
+.thickness-notes li > span:last-child { font: 12px/1.4 var(--mono); }
 .validation-note { margin-top: 22px; padding-inline-start: 10px; border-inline-start: 2px solid var(--red); color: var(--muted); font-size: 14px; line-height: 1.5; }
 .current-chapter { padding-bottom: clamp(60px,9vh,105px); }
 .current-chapter .plate-boundary { margin-top: 10px; }
+#eng-v5-current { padding-bottom: clamp(55px,8vh,95px); }
 
 .annotated-chapter .chapter-title { margin-bottom: 24px; }
 .marked-study, .marked-grid { display: grid; gap: clamp(12px,1.2vw,20px); }

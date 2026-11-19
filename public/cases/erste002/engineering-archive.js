@@ -8,7 +8,7 @@ const previous = document.querySelector('[data-chapter-prev]');
 const next = document.querySelector('[data-chapter-next]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
-const documentKey = 'erste002-engineering-structure-review';
+const documentKey = 'erste002-engineering-v5';
 const aliases = {
   'eng-prologue': 'eng-overview',
   'eng-form': 'eng-comparison',
@@ -57,29 +57,30 @@ const aliases = {
   'eng-conclusion': 'eng-current',
   'media-front-openings': 'eng-current',
   'IMG-Q01': 'eng-current',
-  'eng-geometry-reference': 'IMG-V4-KEY',
+  'eng-geometry-reference': 'IMG-V4-SIDE',
   'media-cad-p01': 'IMG-V1-IN',
   'media-cad-p02': 'IMG-V2-IN',
   'media-cad-p03': 'IMG-V3-IN',
   'media-cad-p04': 'IMG-V4-IN',
   'media-cad-p05': 'IMG-V5-IN',
-  'media-button-cad': 'IMG-V4-KEY',
+  'media-button-cad': 'IMG-V4-SIDE',
   'IMG-S07': 'IMG-V1-IN',
   'IMG-H10': 'IMG-V2-IN',
   'IMG-H11': 'IMG-V3-IN',
   'IMG-S08': 'IMG-V4-IN',
   'IMG-H12': 'IMG-V5-IN',
   'IMG-S03': 'IMG-V5-MT',
-  'IMG-K02': 'IMG-V4-KEY',
-  'IMG-K03': 'IMG-V5-KEY',
+  'IMG-K02': 'IMG-V4-SIDE',
+  'IMG-K03': 'IMG-V5-SIDE',
 };
 for (const version of ['V1','V2','V3','V4','V5']) {
   aliases[`IMG-${version}-UP`] = `IMG-${version}-IN`;
   aliases[`media-${version.toLowerCase()}-upper`] = `IMG-${version}-IN`;
 }
-for (const version of ['V2','V3']) {
-  aliases[`IMG-${version}-KEY`] = 'eng-case-button';
-  aliases[`media-${version.toLowerCase()}-buttons`] = 'eng-case-button';
+for (const version of ['V2','V3','V4','V5']) {
+  const target = ['V2','V3'].includes(version) ? 'eng-case-button' : `IMG-${version}-SIDE`;
+  aliases[`IMG-${version}-KEY`] = target;
+  aliases[`media-${version.toLowerCase()}-buttons`] = target;
 }
 
 let language = 'zh';
@@ -130,8 +131,7 @@ function schedule() {
 }
 
 function resolveTarget(id) {
-  const name = Object.hasOwn(aliases, id) ? aliases[id] : id;
-  const target = document.getElementById(name);
+  const target = document.getElementById(id) ?? (Object.hasOwn(aliases, id) ? document.getElementById(aliases[id]) : null);
   if (!target || !scroller.contains(target)) return null;
   return target.matches('figcaption') ? target.closest('figure') : target;
 }

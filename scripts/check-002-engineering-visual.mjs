@@ -31,10 +31,13 @@ for (const record of stl) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,record.file);
 }
 const detailAudit = JSON.parse(await readFile('docs/erste002-engineering-visual-evidence/v2-v3-detail-audit.json','utf8'));
+const sideAudit = JSON.parse(await readFile('docs/erste002-engineering-visual-evidence/button-v4-v5-side-audit.json','utf8'));
 const [front, rear, beforeBridge, afterBridge] = detailAudit.figures;
 assert.deepEqual([front.width, front.height], [rear.width, rear.height]);
 assert.deepEqual(beforeBridge.crop, afterBridge.crop);
-for (const record of detailAudit.figures) {
+assert.equal(sideAudit.sameProjectionAndScale,true);
+assert.deepEqual(sideAudit.figures.map(row=>row.verticalSectionIntercepts),[[.88,.85,1],[1.1,1.06,1]]);
+for (const record of [...detailAudit.figures, ...sideAudit.figures]) {
   const bytes = await readFile(join('public/cases/erste002/assets/engineering',record.file));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,record.file);
 }
@@ -95,7 +98,9 @@ try {
     assert.deepEqual(await page.locator('.version-card h3 b').allTextContents(),versions);
     assert.deepEqual(await page.locator('[data-section-link] > span:first-child').allTextContents(),chapters.map(chapter=>chapter[1]));
     assert.equal(await page.locator('main table, main details, main nav').count(),0);
-    assert.equal(await page.locator('figure[data-media-kind="stl"]').count(),13);
+    assert.equal(await page.locator('figure[data-media-kind="stl"]').count(),14);
+    assert.deepEqual(await page.locator('#eng-case-button figure img').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('src').split('/').at(-1))),sideAudit.figures.map(figure=>figure.file));
+    assert.equal(await page.locator('main > section:last-child').getAttribute('id'),'eng-v5-current');
     for (const [section, rows, expectedPins] of [['eng-evolution', [front,rear], 4], ['eng-support', [beforeBridge,afterBridge], 4]]) {
       const plates = page.locator('#'+section+' .marked-plate');
       assert.equal(await plates.count(),2);

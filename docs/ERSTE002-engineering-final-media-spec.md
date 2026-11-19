@@ -21,11 +21,13 @@
 | [IMG-S01](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-S01) | 档案实拍 · V4 装配。在实物上定位裸壳筋板、跨接杆与安装柱。 | `p4236-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4236.jpeg` |
 | [IMG-V4-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-MT) | STL 正式工程渲染 · 前部安装区。开口下方可见安装柱和前部片体，保留底缘与跨杆接点作为对照。 | `route-v4-mounting.webp` | `D:/素材/stl/4.zip · M006` |
 | [IMG-V5-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-MT) | STL 正式工程渲染 · 前部安装区。前杆改为转折走向，邻近安装区与底缘轮廓随之调整。 | `route-v5-mounting.webp` | `D:/素材/stl/5.zip · M008` |
-| [IMG-V4-KEY](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-KEY) | STL 正式工程渲染 · 按键盖内侧。延续交叉筋与短连接片布局。 | `route-v4-buttons.webp` | `D:/素材/stl/4.zip · M007` |
-| [IMG-V5-KEY](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-KEY) | STL 正式工程渲染 · 按键盖内侧。后连接片向后延伸，保留镂空。盖面边缘可见折边。 | `route-v5-buttons.webp` | `D:/素材/stl/5.zip · M009` |
+| [IMG-V4-SIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-SIDE) | STL 正式工程渲染 · 按键盖侧向剖视。V4 按键盖 · 侧剖同位置取样 | `route-v4-button-side.svg` | `D:/素材/stl/4.zip · M007` |
+| [IMG-V5-SIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-SIDE) | STL 正式工程渲染 · 按键盖侧向剖视。V5 按键盖 · 侧剖同位置取样 | `route-v5-button-side.svg` | `D:/素材/stl/5.zip · M009` |
+| [IMG-V5-UP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-UP) | STL 正式工程渲染 · 整体斜俯。外部轮廓维持，主要改变集中在内侧。 | `route-v5-upper.webp` | `D:/素材/stl/5.zip · M008, M009` |
 
 工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)
 V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。
+V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)
 
 ## 保留在档案中的图片
 
@@ -42,9 +44,10 @@ V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨�
 | `IMG-V2-UP` | `route-v2-upper.webp` | `D:/素材/stl/2.zip · M002, M003` |
 | `IMG-V3-UP` | `route-v3-upper.webp` | `D:/素材/stl/3.zip · M004, M005` |
 | `IMG-V4-UP` | `route-v4-upper.webp` | `D:/素材/stl/4.zip · M006, M007` |
-| `IMG-V5-UP` | `route-v5-upper.webp` | `D:/素材/stl/5.zip · M008, M009` |
 | `IMG-V2-KEY` | `route-v2-buttons.webp` | `D:/素材/stl/2.zip · M003` |
 | `IMG-V3-KEY` | `route-v3-buttons.webp` | `D:/素材/stl/3.zip · M005` |
+| `IMG-V4-KEY` | `route-v4-buttons.webp` | `D:/素材/stl/4.zip · M007` |
+| `IMG-V5-KEY` | `route-v5-buttons.webp` | `D:/素材/stl/5.zip · M009` |
 
 ## 需补充的验证资料
 

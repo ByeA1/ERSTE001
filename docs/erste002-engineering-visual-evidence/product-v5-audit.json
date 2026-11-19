@@ -1,0 +1,182 @@
+{
+  "baseSha256": "a7c8796cd5aec04dc4d8e8e5e1282fc2982e362fcc1da8925923d40663e4b557",
+  "stlToGlb": {
+    "offsetBeforeScale": [
+      0.0,
+      0.172738,
+      -17.579932
+    ],
+    "scale": 0.001
+  },
+  "replacements": [
+    {
+      "name": "Buttons",
+      "id": "M009",
+      "file": "5/新建文件夹 (2)/按键盖1.7.2.stl",
+      "sha256": "ec8c10c966adb56666aa2e65b242499395c7b1c7ea447af6e746e86cd9e7f484",
+      "triangles": 592838,
+      "vertices": 296397
+    },
+    {
+      "name": "Shell",
+      "id": "M008",
+      "file": "5/新建文件夹 (2)/上盖1.7.1.stl",
+      "sha256": "0663a91e3ed900a6e896e8b9ba96ceb633152795bddd35a7f2ee25e4a58d6590",
+      "triangles": 713572,
+      "vertices": 356664
+    }
+  ],
+  "retainedMeshes": [
+    {
+      "name": "PCB_plate",
+      "sourcePayloadSha256": {
+        "POSITION": "6a2f819a3abdacaef83956efd69a3887f8a19895ec64a0bf6211cb580d61eb22",
+        "COLOR_0": "c7d028a04de780d1f4a5dd4931d80dd188e4991f61f9e543c5ceaabe4c5f2bc7",
+        "indices": "31a659464dd66fb849f33ca8e5add5bafcef01002dc54c8469e56b12bd0c490f"
+      }
+    },
+    {
+      "name": "MainSwitch_L",
+      "sourcePayloadSha256": {
+        "POSITION": "e2f0049d2f268dd4b0e2dce089bad6c63c80050b5378d43d560741e2075368a4",
+        "COLOR_0": "9d7aed9da69a86207e7efb549d0f6c0714537f852cda986450c72071e4672d58",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "MainSwitch_R",
+      "sourcePayloadSha256": {
+        "POSITION": "bf678b643528be63d52613ef3806060da6f02d609a0160698ab062e269250398",
+        "COLOR_0": "9d7aed9da69a86207e7efb549d0f6c0714537f852cda986450c72071e4672d58",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "TTC_Encoder_proxy",
+      "sourcePayloadSha256": {
+        "POSITION": "f2786ebe812ff0848e2954c9581312f5e1de9723c0a92e0ca44af81528dffab7",
+        "COLOR_0": "8c111044dc7896c6875606e4116ca9e5dedfc594ba2e4c4ed0b2f62d1d0a750d",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "WheelClick_proxy",
+      "sourcePayloadSha256": {
+        "POSITION": "2a1fcad2b5dbd938cac2dcc7aa035d6b715c5d9adf1b74f6174853af8b85959f",
+        "COLOR_0": "8c111044dc7896c6875606e4116ca9e5dedfc594ba2e4c4ed0b2f62d1d0a750d",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "nRF52840_proxy",
+      "sourcePayloadSha256": {
+        "POSITION": "797f84ffd4f44ba2a6eb4279716f34e16f43a8d6f5f6d0fbc31611060875c87d",
+        "COLOR_0": "a422d9cb4309ab7fca06f93fd6af731df857e9f4bb3c4c62e4eb76044ed41916",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "PowerIC_proxy",
+      "sourcePayloadSha256": {
+        "POSITION": "e1789a958ef92c6d38e2e340685cc3786d402b3464157620eb0d78bc63dcb71e",
+        "COLOR_0": "a422d9cb4309ab7fca06f93fd6af731df857e9f4bb3c4c62e4eb76044ed41916",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Battery_Connector_proxy",
+      "sourcePayloadSha256": {
+        "POSITION": "40b1d4312584bba92ccc43265c0139016aa78e636907ae6ef167240c9060c36a",
+        "COLOR_0": "a422d9cb4309ab7fca06f93fd6af731df857e9f4bb3c4c62e4eb76044ed41916",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_01",
+      "sourcePayloadSha256": {
+        "POSITION": "cefdda8df389cf2c24562928332f3aef264c786afb23fafe471840e238741a7b",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_02",
+      "sourcePayloadSha256": {
+        "POSITION": "4cef1caaf82307ac796db20ddeaddd1cbc1d7ae09dd0162d735be1399c225a24",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_03",
+      "sourcePayloadSha256": {
+        "POSITION": "59e17abef2ba26f9c5f113ee7fdc050168c04b57c9b58cbb540829d8934c43fe",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_04",
+      "sourcePayloadSha256": {
+        "POSITION": "50ab2afa513bcf3acb955434baa9494e2f1a3eacd494de478f5aec0795e781b5",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_05",
+      "sourcePayloadSha256": {
+        "POSITION": "804ab4fbc0350c304c511513eb6fde683e7f6fcb21bf7a574153fbdf034751ec",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_06",
+      "sourcePayloadSha256": {
+        "POSITION": "9b20df5ec04fcd79fb68d6411f13d26f77d1136dc98c9e97fe9fac66023f28bc",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "Passive_07",
+      "sourcePayloadSha256": {
+        "POSITION": "f37b18546291b85417cc8c31b1a0a4e8f6f12e3fa724d379b183174e3e5724f6",
+        "COLOR_0": "2245c9a59671ab56309372a894720f30778e468e6e66362bda51afdbed0768fb",
+        "indices": "fd1d6914beef9ac831e89ce01c03820600059c8021cb88cad4b02a4c5620ba24"
+      }
+    },
+    {
+      "name": "LiPo_300mAh_envelope",
+      "sourcePayloadSha256": {
+        "POSITION": "f5ef5dea35287f8fa7f041b2062bfc7ec01da6c459157bdc5bafc5b926735098",
+        "COLOR_0": "9edd918dd8faf6906855b20d666c38740853439ef34e8a767c5f8a1796ad27d3",
+        "indices": "e513388cea21025ef1f7279e871f315ec31d3142ad287b2c32c3cacc5a2ac0a3"
+      }
+    },
+    {
+      "name": "Wheel",
+      "sourcePayloadSha256": {
+        "POSITION": "246b49148e5c216e41c413681df6b102a09e8e8ec06e66e8de4c4cf853d51cda",
+        "COLOR_0": "121b26df5a69b668b00f60533ac3e0794153f8d2069cef36fd704444d36b721e",
+        "indices": "4bb14c20fd6212b2d4fd94c9eb384c20948eabe575761371da36639990811b6c"
+      }
+    }
+  ],
+  "battery": {
+    "referencePlacement": "centred under rear support, fitted to STL; not measured on a V5 assembly",
+    "centerSourceCoordinates": [
+      0.0,
+      30.5,
+      0.3
+    ],
+    "translationMetres": [
+      -0.0006320914253592491,
+      -0.0024779386378879524,
+      -0.009432363514114141
+    ],
+    "minimumMeshGapSourceUnits": 0.13508901074528623
+  },
+  "outputSha256": "fa56919c329473af1fd520a7d0702022708b802494c908697427538d2c082fe7"
+}

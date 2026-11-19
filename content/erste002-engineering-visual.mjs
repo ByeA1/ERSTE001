@@ -7,6 +7,7 @@ export const chapters = [
   ['eng-built', 'V4', ['整机迭代', 'Assembly development'], 'ITERATIVE DEVELOPMENT'],
   ['eng-decisions', 'V5', ['最终修订', 'Final revision'], 'FINAL REVISION'],
   ['eng-current', '06', ['路线复盘', 'Engineering review'], 'ENGINEERING CONCLUSION'],
+  ['eng-v5-current', '07', ['当前 V5', 'Current V5'], 'CURRENT DESIGN'],
 ];
 
 export const media = {

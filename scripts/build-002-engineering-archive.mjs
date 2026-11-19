@@ -8,6 +8,7 @@ const repo = new URL('../', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('public/cases/erste002/engineering-assets.json', repo), 'utf8'));
 const meshAudit = JSON.parse(await readFile(new URL('docs/erste002-engineering-visual-evidence/route-stl-audit.json', repo), 'utf8'));
 const detailAudit = JSON.parse(await readFile(new URL('docs/erste002-engineering-visual-evidence/v2-v3-detail-audit.json', repo), 'utf8'));
+const sideAudit = JSON.parse(await readFile(new URL('docs/erste002-engineering-visual-evidence/button-v4-v5-side-audit.json', repo), 'utf8'));
 const assetRoot = './assets/engineering/';
 const usedSlots = [];
 const escape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -22,7 +23,7 @@ function fileFor(slot) {
     const source = meshAudit.packages.find(record=>record.version === spec.version);
     const image = markedPlates[slot]
       ? detailAudit.figures.find(record=>record.view === markedPlates[slot].view && record.version === spec.version)
-      : source?.images.find(record=>record.view === spec.view);
+      : (spec.view === 'button-side' ? sideAudit.figures : source?.images)?.find(record=>record.view === spec.view && record.version === spec.version);
     if (!image) throw new Error(`Missing audited mesh view: ${slot}`);
     return { ...image, provenance: `${source.source} · ${image.members.join(', ')}` };
   }
@@ -53,7 +54,7 @@ function picture(slot, options = {}) {
   const responsive = asset.small ? `srcset="${assetRoot}${asset.small.file} ${asset.small.width}w, ${assetRoot}${asset.file} ${asset.width}w" sizes="${source.sizes || '(max-width: 800px) 94vw, 50vw'}"` : '';
   const alt = title.map((caption,i)=>spec.version ? `${spec.version} / ${label[i]} / ${caption}` : caption);
   const framed = options.contain || spec.version;
-  const visual = `<button type="button" class="image-open${framed ? ' framed-image' : ''}" style="--plate-ratio:${spec.ratio}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
+  const visual = `<button type="button" class="image-open${framed ? ' framed-image' : ''}" style="--plate-ratio:${spec.view === 'button-side' ? asset.width+'/'+asset.height : spec.ratio}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
     <img width="${asset.width}" height="${asset.height}" src="${assetRoot}${asset.file}" ${responsive} ${slot === 'cover' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${escape(alt[0])}" data-alt-zh="${escape(alt[0])}" data-alt-en="${escape(alt[1])}">
     ${options.noLabel ? '' : `<span class="kind-label">${spec.version ? `<b>${spec.version}</b> · ` : ''}${localized(label)}</span>`}
     ${marks ? `<span class="photo-pins" aria-hidden="true">${marks}</span>` : ''}<span class="zoom-mark" aria-hidden="true">↗</span></button>`;
@@ -110,6 +111,11 @@ function versionComparison() {
 }
 
 const pair = (...slots)=>`<div class="archive-pair">${slots.map(slot=>picture(slot)).join('')}</div>`;
+const thicknessNotes = [
+  ['01',['前部盖片','Front panel']],
+  ['02',['盖片后段','Rear of panel']],
+  ['03',['后连接片','Rear mounting tab']],
+].map(([n,label],i)=>`<li><b>${n}</b>${localized(label)}<span aria-label="V4 to V5">${sideAudit.figures.map(figure=>figure.verticalSectionIntercepts[i].toFixed(2)).join(' → ')} mm</span></li>`).join('');
 const body = `
 <section class="overview chapter" data-chapter id="eng-overview">
   <div class="hero-grid"><div class="hero-copy">
@@ -138,9 +144,13 @@ ${annotatedChapter('eng-support')}
     <header>
       <p class="section-kicker"><b>V4 → V5</b>BUTTON MECHANISM</p>
       ${t('按键盖下压时局部翘起','The button cover lifted locally under a press','h3','id="button-title"')}
-      ${t('V4 复盘指向片体偏软、后连接削减过多，且预期弯折区相对偏厚。V5 恢复后部连接、保留镂空，并用折边和厚度重分配引导弯折。','The V4 review pointed to a flexible panel, an over-trimmed rear connection and a relatively thick intended flex zone. V5 restores the rear connection, keeps cutouts and uses edge flanges and revised thickness to guide bending.','p','class="chapter-lead"')}
+      ${t('V4 片体偏软，后连接被削减过多。V5 延长后连接、保留镂空，把材料补到需要保形的盖片上。','The V4 cover flexed, and its rear connection was cut back too far. V5 extends the rear connection, keeps the cutouts and adds thickness where the panel needs to hold its shape.','p','class="chapter-lead"')}
     </header>
-    ${pair('v4-buttons','v5-buttons')}
+    <div class="button-sections">
+      ${pair('v4-button-side','v5-button-side')}
+      <ol class="thickness-notes">${thicknessNotes}</ol>
+      ${t('同一侧剖、同尺度。数值为 STL 截面的垂向截距，非公称板厚。','Same side section and scale. Values are vertical intercepts on the STL section, rather than nominal wall thickness.','p','class="plate-boundary"')}
+    </div>
   </article>
   ${t('V5 已完成设计，尚无同版样机或性能验证。','V5 is a completed design. No matching prototype or performance test is documented.','p','class="validation-note"')}
 </section>
@@ -148,6 +158,13 @@ ${annotatedChapter('eng-support')}
 <section class="chapter current-chapter" data-chapter id="eng-current">
   ${sectionTitle('eng-current',['局部筋板有效，不等于整机刚度足够','Effective ribs do not guarantee a stiff assembly'],['对 ERSTE002 而言，用跨接杆弥补开放结构的传力中断，会挤占装配空间。综合样机反馈，设计者倾向传统上下壳，以获得更连续的承载路径和安装基础。','On ERSTE002, bridging interruptions in the open shell’s load path took up assembly space. Based on the prototype builds, the designer favours a conventional upper and lower shell for a more continuous load path and mounting base.'])}
   ${t('这是针对本项目的工程判断；两种结构未做同条件重量或刚度对照。','This is a judgement about this design. Mass and stiffness were not compared under matched conditions.','p','class="plate-boundary"')}
+</section>
+
+<section class="chapter" data-chapter id="eng-v5-current">
+  <div class="archive-split">
+    ${sectionTitle('eng-v5-current',['当前设计 · V5','Current design · V5'],['上盖与按键盖的最终 STL。对应实体仍待打样。','Final STL for the upper shell and button covers. A matching physical prototype is pending.'])}
+    ${picture('v5-upper',{noLabel:true,captionHidden:true})}
+  </div>
 </section>`;
 
 if (new Set(usedSlots).size !== usedSlots.length) throw new Error('Duplicate page figure');
@@ -187,6 +204,7 @@ const specDoc = [
   '',
   '工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)',
   'V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。',
+  'V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)',
   '',
   '## 保留在档案中的图片',
   '',

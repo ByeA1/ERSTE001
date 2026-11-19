@@ -1,0 +1,44 @@
+{
+  "plane": "X = 12.012345 in source coordinates, looking along X",
+  "stationsAlongY": [
+    -34.0,
+    -9.0,
+    4.0
+  ],
+  "sameProjectionAndScale": true,
+  "meaning": "Vertical intercepts of the mesh section; not nominal wall thickness or deformation measurements.",
+  "figures": [
+    {
+      "version": "V4",
+      "view": "button-side",
+      "members": [
+        "M007"
+      ],
+      "file": "route-v4-button-side.svg",
+      "width": 960,
+      "height": 430,
+      "sha256": "2ad98499cfda03c1d7c4c3e9ec4390e307b0cc5a1d521f4d8e000f3cfae5919a",
+      "verticalSectionIntercepts": [
+        0.88,
+        0.85,
+        1.0
+      ]
+    },
+    {
+      "version": "V5",
+      "view": "button-side",
+      "members": [
+        "M009"
+      ],
+      "file": "route-v5-button-side.svg",
+      "width": 960,
+      "height": 430,
+      "sha256": "32d968c9fda94c61905002aad40ccbc700bc85a9a87934beec2ea5c07cc46b26",
+      "verticalSectionIntercepts": [
+        1.1,
+        1.06,
+        1.0
+      ]
+    }
+  ]
+}

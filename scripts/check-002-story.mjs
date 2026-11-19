@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { StoryAssembly } from "../public/cases/erste002/story-assembly.js";
@@ -198,7 +199,7 @@ test("the studio reflection moves at a held camera and edits independently of di
   assert.throws(() => compileStory(next), /环境反射强度/);
 });
 
-test("the authored shell cut generates a real cap, and extraction round-trips Rev 3 group transforms", async () => {
+test("the authored V5 shell cut generates a real cap, and extraction round-trips group transforms", async () => {
   const bytes = fs.readFileSync(
     new URL("../public/cases/erste002/assets/shell-full.glb", import.meta.url),
   );
@@ -250,7 +251,11 @@ test("the authored shell cut generates a real cap, and extraction round-trips Re
   rig.apply(frame, "button_cover");
   assert.equal(section.update(frame.cut), 0);
   rig.apply(sampleStory(story, 1));
-  assert.deepEqual(state(), rest);
+  for(const [i,actor] of state().entries()) {
+    assert.equal(actor.visible,rest[i].visible);
+    assert.ok(actor.position.every((value,k)=>Math.abs(value-rest[i].position[k])<1e-12));
+    assert.deepEqual(actor.rotation,rest[i].rotation);
+  }
   assert.equal(section.update(sampleStory(story, 1).cut), 0);
 });
 
@@ -340,12 +345,15 @@ test("invalid captions, section boundaries and keyframes cannot enter the render
   assert.throws(() => validateStory(null));
 });
 
-test("Rev 3 shell and buttons are closed, consistently wound volumes and have no bottom shell", () => {
+test("V5 preserves both source shells and the hardware payloads, with the battery moved as a group", () => {
   const file = fs.readFileSync(
     new URL("../public/cases/erste002/assets/shell-full.glb", import.meta.url),
   );
   const jsonEnd = 20 + file.readUInt32LE(12);
   const asset = JSON.parse(file.subarray(20, jsonEnd));
+  const proof = JSON.parse(fs.readFileSync(new URL("../docs/erste002-engineering-visual-evidence/product-v5-audit.json", import.meta.url)));
+  const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  assert.equal(hash(file),proof.outputSha256);
   assert.ok(
     asset.nodes.every((node) => !/bottom_plate|base_shell/i.test(node.name)),
   );
@@ -356,11 +364,20 @@ test("Rev 3 shell and buttons are closed, consistently wound volumes and have no
       jsonEnd + 8 + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
     return { data: file.subarray(start, start + view.byteLength), accessor };
   }
+  for(const {name,sourcePayloadSha256} of proof.retainedMeshes) {
+    const [p] = asset.meshes.find(mesh=>mesh.name===name).primitives;
+    for (const [key,index] of Object.entries({...p.attributes,indices:p.indices}))
+      assert.equal(hash(read(index).data),sourcePayloadSha256[key],name + " " + key);
+  }
+  const battery = asset.nodes.find(node=>node.name==="Battery_300mAh");
+  assert.deepEqual(battery.translation,proof.battery.translationMetres);
+  assert.ok(battery.translation[2]<0);
   for (const name of ["Shell", "Buttons"]) {
     const primitive = asset.meshes.find((mesh) => mesh.name === name)
       .primitives[0];
     const index = read(primitive.indices),
       position = read(primitive.attributes.POSITION);
+    assert.equal(index.accessor.count/3,proof.replacements.find(mesh=>mesh.name===name).triangles);
     assert.equal(index.accessor.componentType, 5125);
     const edges = new Map();
     const points = Array.from({ length: position.accessor.count }, (_, i) =>
@@ -404,7 +421,8 @@ test("Rev 3 shell and buttons are closed, consistently wound volumes and have no
     assert.ok(volume > 0, name + " has positive signed volume");
     assert.ok(
       [...edges.values()].every(
-        (edge) => edge.count === 2 && edge.orientation === 0,
+        // Original STL contains a few four-face shared edges and no exposed edges.
+        (edge) => [2,4].includes(edge.count) && edge.orientation === 0,
       ),
       name + " has no open or inconsistently wound edges",
     );

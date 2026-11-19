@@ -7,6 +7,7 @@ export const meshViews = {
   ribs: { code: 'RB', label: ['后部筋板', 'Rear ribs'] },
   span: { code: 'SP', label: ['同机位壳体内侧', 'Matched shell underside'] },
   buttons: { code: 'KEY', label: ['按键盖内侧', 'Button cover underside'] },
+  'button-side': { code: 'SIDE', label: ['按键盖侧向剖视', 'Button cover side section'] },
 };
 
 // Every mesh figure is matched by version and view to its record of geometry provenance.
@@ -24,7 +25,9 @@ const detailMeshes = [
   ['V2', 'buttons', ['两条后部安装舌带孔，盖面内侧较平整。', 'Two rear mounting tabs have holes. The covers are comparatively plain inside.']],
   ['V3', 'buttons', ['盖面加入交叉筋和凸台，后连接改用短片与圆形座。', 'Crossing ribs and bosses appear on the covers. The rear connections use short tabs and round seats.']],
   ['V4', 'buttons', ['延续交叉筋与短连接片布局。', 'The crossing ribs and short connections remain.']],
-  ['V5', 'buttons', ['后连接片向后延伸，保留镂空。盖面边缘可见折边。', 'The rear plates extend farther and retain cutouts. Flanged cover edges are visible.']],
+  ['V5', 'buttons', ['后连接片向后延伸，保留镂空。', 'The rear plates extend farther and retain cutouts.']],
+  ['V4', 'button-side', ['V4 按键盖 · 侧剖同位置取样', 'V4 button cover · matched section stations']],
+  ['V5', 'button-side', ['V5 按键盖 · 侧剖同位置取样', 'V5 button cover · matched section stations']],
 ];
 
 const photographs = {
