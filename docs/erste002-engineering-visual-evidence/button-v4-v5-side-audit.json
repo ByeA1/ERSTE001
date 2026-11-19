@@ -7,6 +7,12 @@
   ],
   "sameProjectionAndScale": true,
   "meaning": "Vertical intercepts of the mesh section; not nominal wall thickness or deformation measurements.",
+  "attachmentInsetCropPixels": [
+    438,
+    229,
+    790,
+    479
+  ],
   "figures": [
     {
       "version": "V4",
@@ -17,12 +23,16 @@
       "file": "route-v4-button-side.svg",
       "width": 960,
       "height": 430,
-      "sha256": "2ad98499cfda03c1d7c4c3e9ec4390e307b0cc5a1d521f4d8e000f3cfae5919a",
+      "sha256": "44fe4e3866cce51c70fc87722ef1ca1ed1d825ed07d96e4074e63fc10975592c",
       "verticalSectionIntercepts": [
         0.88,
         0.85,
         1.0
-      ]
+      ],
+      "attachmentInset": {
+        "file": "route-v4-buttons.webp",
+        "sha256": "3c52d89bfb8fa9b4f4d4da31cb1e2b27019ac020642574e4d22d0041c00b98a1"
+      }
     },
     {
       "version": "V5",
@@ -33,12 +43,16 @@
       "file": "route-v5-button-side.svg",
       "width": 960,
       "height": 430,
-      "sha256": "32d968c9fda94c61905002aad40ccbc700bc85a9a87934beec2ea5c07cc46b26",
+      "sha256": "6834ed5149fe08ff149c6d27e725889bc21fa93014e4e265a02f16ce8f184e85",
       "verticalSectionIntercepts": [
         1.1,
         1.06,
         1.0
-      ]
+      ],
+      "attachmentInset": {
+        "file": "route-v5-buttons.webp",
+        "sha256": "c0fc669e249254915306766b8b3b671677a38dc490ab97538022c68d1f246470"
+      }
     }
   ]
 }

@@ -114,7 +114,12 @@ try {
     assert.deepEqual(await page.locator('figure[data-media-id] figcaption').evaluateAll(nodes=>nodes.map(node=>node.id)),ids);
     assert.doesNotMatch(await page.locator('main').innerText(),/孔位不准|侧键小板|微动配合|电池|misaligned|side-button|switch fit|battery/i);
     assert.match(await page.locator('#eng-current').innerText(),lang === 'zh' ? /倾向传统上下壳/ : /favours a conventional upper and lower shell/);
-    assert.match(await page.locator('#eng-decisions').innerText(),lang === 'zh' ? /尚无同版样机或性能验证/ : /No matching prototype or performance test is documented/);
+    assert.match(await page.locator('#eng-v5-current').innerText(),lang === 'zh' ? /尚无同版样机或性能验证/ : /no matching prototype or performance test is documented/);
+    assert.match(await page.locator('#eng-case-button').innerText(),lang === 'zh' ? /按键盖未做折边/ : /button cover has no added flange/);
+    assert.equal(await page.locator('#eng-case-stiffness .mark-pin').count(),4);
+    const overviewCrops = await page.locator('.version-card .overview-focus').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('viewBox')));
+    assert.equal(overviewCrops.length,5);
+    assert.equal(new Set(overviewCrops).size,1,'all five STL images use one common crop');
     for (const gallery of ['.version-card figure','#eng-case-button figure','#eng-case-stiffness figure']) {
       const boxes = await page.locator(gallery+' img').evaluateAll(images=>images.map(image=>image.getBoundingClientRect().toJSON()));
       assert.ok(boxes.length > 1 && boxes.every(box=>box.y === boxes[0].y && Math.abs(box.width - boxes[0].width) < 1),gallery);
@@ -167,12 +172,22 @@ try {
   report.checks.push(`${ids.length} public figure links, five legacy links, next chapter, rail, zoom, focus, browser history and language switch passed.`);
 
   const phone = await openPage({width:390,height:844},true);
-  await visit(phone,'zh','eng-comparison');
+  for (const lang of ['zh','en']) {
+    for (const id of ['eng-comparison','eng-evolution','eng-support','eng-case-stiffness','eng-case-button','eng-v5-current']) {
+      await visit(phone,lang,id);
+      assert.ok(await phone.locator('#'+id).evaluate(section=>{
+        const width=document.documentElement.clientWidth;
+        return [...section.querySelectorAll('img, .chapter-lead, .plate-legend, .thickness-notes')].every(node=>{
+          const {left,right}=node.closest('.image-open')?.getBoundingClientRect() ?? node.getBoundingClientRect();
+          return left>=-1 && right<=width+1 && node.scrollWidth<=node.clientWidth+1;
+        });
+      }),lang+' '+id);
+    }
+    await capture(phone,`390-${lang}-v5-current.jpg`);
+  }
   assert.equal(await phone.locator('.version-card').count(),5);
-  assert.ok(await phone.locator('#scroller').evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
-  await capture(phone,'390-zh-comparison.jpg');
   await phone.close();
-  report.checks.push('390 px comparison smoke test passed.');
+  report.checks.push('390 px Chinese and English: all core images and captions fit.');
   assert.deepEqual(report.errors,[]);
   report.status = 'passed';
 } catch (error) {

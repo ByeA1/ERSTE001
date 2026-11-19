@@ -19,15 +19,16 @@
 | [IMG-V2-SP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V2-SP) | STL 正式工程渲染 · 同机位壳体内侧。对应位置尚无跨接杆 | `detail-v2-span.webp` | `D:/素材/stl/2.zip · M002` |
 | [IMG-V3-SP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V3-SP) | STL 正式工程渲染 · 同机位壳体内侧。新增前部跨接杆；杆件两端接入壳体 | `detail-v3-span.webp` | `D:/素材/stl/3.zip · M004` |
 | [IMG-S01](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-S01) | 档案实拍 · V4 装配。在实物上定位裸壳筋板、跨接杆与安装柱。 | `p4236-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4236.jpeg` |
-| [IMG-V4-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-MT) | STL 正式工程渲染 · 前部安装区。开口下方可见安装柱和前部片体，保留底缘与跨杆接点作为对照。 | `route-v4-mounting.webp` | `D:/素材/stl/4.zip · M006` |
-| [IMG-V5-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-MT) | STL 正式工程渲染 · 前部安装区。前杆改为转折走向，邻近安装区与底缘轮廓随之调整。 | `route-v5-mounting.webp` | `D:/素材/stl/5.zip · M008` |
+| [IMG-V4-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-MT) | STL 正式工程渲染 · 前部安装区。前部尚无 V5 的转折跨杆 | `route-v4-mounting.webp` | `D:/素材/stl/4.zip · M006` |
+| [IMG-V5-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-MT) | STL 正式工程渲染 · 前部安装区。前杆改为转折跨接；开放底缘的折边；前杆接入上盖的区域 | `route-v5-mounting.webp` | `D:/素材/stl/5.zip · M008` |
 | [IMG-V4-SIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-SIDE) | STL 正式工程渲染 · 按键盖侧向剖视。V4 按键盖 · 侧剖同位置取样 | `route-v4-button-side.svg` | `D:/素材/stl/4.zip · M007` |
 | [IMG-V5-SIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-SIDE) | STL 正式工程渲染 · 按键盖侧向剖视。V5 按键盖 · 侧剖同位置取样 | `route-v5-button-side.svg` | `D:/素材/stl/5.zip · M009` |
 | [IMG-V5-UP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-UP) | STL 正式工程渲染 · 整体斜俯。外部轮廓维持，主要改变集中在内侧。 | `route-v5-upper.webp` | `D:/素材/stl/5.zip · M008, M009` |
 
 工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)
 V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。
-V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)
+五版总览在原始同尺度渲染上统一裁切；红圈标记读图位置。V4/V5 前部图标出真实前杆、底缘与接点，未改网格。
+V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。图中 04 使用同机位内侧图的等比例裁切，显示连接片及镂空。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)
 
 ## 保留在档案中的图片
 

@@ -1,5 +1,23 @@
 /** Coordinates refer to the audited image crop, not world units. */
 export const markedPlates = {
+  'v4-mounting': {
+    frame:[1000,1000], title:['V4 · 修订前','V4 · BEFORE REVISION'],
+    marks:[
+      { n:'01', at:[343,831], paths:['M 343 831 L 421 831 L 540 746'], targets:[[540,746]],
+        label:['前部尚无 V5 的转折跨杆','The V5 angled bridge is not present here'] },
+    ],
+  },
+  'v5-mounting': {
+    frame:[1000,1000], title:['V5 · 修订后','V5 · AFTER REVISION'],
+    marks:[
+      { n:'01', at:[410,879], paths:['M 410 879 L 507 879 L 540 746'], targets:[[540,746]],
+        label:['前杆改为转折跨接','Angled front bridge'] },
+      { n:'02', at:[137,870], paths:['M 137 870 L 204 870 L 291 855'], targets:[[291,855]],
+        label:['开放底缘的折边','Flange along the open lower edge'] },
+      { n:'03', at:[817,386], paths:['M 817 386 L 817 465 L 775 574'], targets:[[775,574]],
+        label:['前杆接入上盖的区域','Front bridge connection to the upper shell'] },
+    ],
+  },
   'v2-mounting': {
     view:'v2-front', frame:[1000,1000], title:['前部 · 开口与安装区','FRONT · OPENING AND MOUNTS'],
     marks:[
@@ -51,9 +69,19 @@ export const annotatedChapters = {
     method:['V2 / V3 上盖 STL · 同机位、同尺度、同裁切','V2 / V3 upper-shell STL · matched camera, scale and crop'],
     slots:['v2-span','v3-span'],
     notes:[
-      { id:'milestone-support', label:['加杆','ADD THE BRIDGE'], text:['跨接前部两侧，尝试限制相对变形。','The rod links the front sides to limit relative movement.'] },
-      { id:'eng-support-checks', label:['实物装配','PHYSICAL ASSEMBLY'], text:['杆件与 PCB 干涉。一次拆杆后装配成功，但整机仍偏软。','The rod fouled the PCB. One build went together after the rod was removed, but still flexed.'] },
+      { id:'eng-support-checks', label:['实物装配','PHYSICAL ASSEMBLY'], text:['为限制前部相对变形而加的杆件与 PCB 干涉。一次拆杆后装配成功，整机仍偏软。','The bridge was added to limit front flex, but it fouled the PCB. One build went together with the rod removed and still flexed.'] },
     ],
     boundary:['STL 未包含 PCB，图中仅定位杆件。','The STL does not contain the PCB; the overlay locates the rod only.'],
   },
 };
+
+// Source pixels on the five existing 768 × 512 renders, with one common crop.
+// The red oval locates a feature without altering the source geometry or scale.
+export const overviewCrop = [69, 39, 619, 427];
+export const overviewMarks = [
+  { focus:[518,316,39,27], caption:['后部弧筋沿壳面布置','Curved ribs follow the rear shell'] },
+  { focus:[231,166,30,21], caption:['调整前部安装柱及相邻筋位','Front mount and adjacent ribs revised'] },
+  { focus:[317,251,57,26,-24], caption:['新增前部跨杆','Front bridge added'] },
+  { focus:[522,366,59,27,10], caption:['保留后段跨接','Rear brace retained'] },
+  { focus:[510,341,54,38], caption:['调整前杆与后段筋网','Front bridge and rear web revised'] },
+];

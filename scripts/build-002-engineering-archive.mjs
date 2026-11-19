@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { chapters, media } from '../content/erste002-engineering-visual.mjs';
 import { stages } from '../content/erste002-engineering-history.mjs';
 import { furtherEvidence, mediaSpecs, meshViews } from '../content/erste002-engineering-media-spec.mjs';
-import { annotatedChapters, markedPlates } from '../content/erste002-engineering-annotations.mjs';
+import { annotatedChapters, markedPlates, overviewCrop, overviewMarks } from '../content/erste002-engineering-annotations.mjs';
 
 const repo = new URL('../', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('public/cases/erste002/engineering-assets.json', repo), 'utf8'));
@@ -21,7 +21,7 @@ function fileFor(slot) {
   if (!spec) throw new Error(`Unmapped figure: ${slot}`);
   if (spec.version) {
     const source = meshAudit.packages.find(record=>record.version === spec.version);
-    const image = markedPlates[slot]
+    const image = markedPlates[slot]?.view
       ? detailAudit.figures.find(record=>record.view === markedPlates[slot].view && record.version === spec.version)
       : (spec.view === 'button-side' ? sideAudit.figures : source?.images)?.find(record=>record.view === spec.view && record.version === spec.version);
     if (!image) throw new Error(`Missing audited mesh view: ${slot}`);
@@ -48,17 +48,28 @@ function picture(slot, options = {}) {
   const source = media[slot] || {};
   const asset = fileFor(slot);
   const kind = spec.version ? 'stl' : 'photo';
-  const title = source.title || spec.caption;
+  const title = options.overview?.caption || source.title || spec.caption;
   const label = source.version || meshViews[spec.view].label;
   const marks = source.marks?.map(([name,x,y])=>`<b class="photo-pin" style="--pin-x:${x}%;--pin-y:${y}%">${name}</b>`).join('') || '';
   const responsive = asset.small ? `srcset="${assetRoot}${asset.small.file} ${asset.small.width}w, ${assetRoot}${asset.file} ${asset.width}w" sizes="${source.sizes || '(max-width: 800px) 94vw, 50vw'}"` : '';
   const alt = title.map((caption,i)=>spec.version ? `${spec.version} / ${label[i]} / ${caption}` : caption);
   const framed = options.contain || spec.version;
-  const visual = `<button type="button" class="image-open${framed ? ' framed-image' : ''}" style="--plate-ratio:${spec.view === 'button-side' ? asset.width+'/'+asset.height : spec.ratio}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
+  const [x,y,w,h] = overviewCrop;
+  const crop = options.overview;
+  if (crop && (x+w>asset.width || y+h>asset.height)) throw Error('Overview crop exceeds '+asset.file);
+  const style = crop
+    ? `--plate-ratio:${w}/${h};--crop-left:${-x/w*100}%;--crop-top:${-y/h*100}%;--crop-width:${asset.width/w*100}%;--crop-height:${asset.height/h*100}%`
+    : `--plate-ratio:${spec.view === 'button-side' ? asset.width+'/'+asset.height : spec.ratio}`;
+  const visual = `<button type="button" class="image-open${framed ? ' framed-image' : ''}${crop ? ' is-common-crop' : ''}" style="${style}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
     <img width="${asset.width}" height="${asset.height}" src="${assetRoot}${asset.file}" ${responsive} ${slot === 'cover' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${escape(alt[0])}" data-alt-zh="${escape(alt[0])}" data-alt-en="${escape(alt[1])}">
+    ${crop ? overviewFocus(crop.focus) : ''}
     ${options.noLabel ? '' : `<span class="kind-label">${spec.version ? `<b>${spec.version}</b> · ` : ''}${localized(label)}</span>`}
     ${marks ? `<span class="photo-pins" aria-hidden="true">${marks}</span>` : ''}<span class="zoom-mark" aria-hidden="true">↗</span></button>`;
   return figure(slot, visual, title, kind, options);
+}
+
+function overviewFocus([cx,cy,rx,ry,angle=0]) {
+  return `<svg class="overview-focus" viewBox="${overviewCrop.join(' ')}" aria-hidden="true"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${cx} ${cy})"/></svg>`;
 }
 
 function sectionTitle(id, headline, lead) {
@@ -102,15 +113,15 @@ function annotatedChapter(id) {
 
 function versionComparison() {
   return `<section class="chapter version-comparison" data-chapter id="eng-comparison">
-    ${sectionTitle('eng-comparison',['五版结构对比','Five revisions side by side'],['原始 STL 内视 · 同机位、同尺度','Original STL undersides · matched camera and scale'])}
-    <div class="version-grid">${stages.map(({version,title})=>`<article class="version-card" data-version="${version}">
-      <h3><b>${version}</b>${localized(title)}</h3>
-      ${picture(`${version.toLowerCase()}-inside`, {noLabel:true,captionHidden:true})}
+    ${sectionTitle('eng-comparison',['五版结构对比','Five revisions side by side'],['STL 同机位、同尺度 · 红圈标出观察位置','Matched STL views at the same scale · red outlines locate details'])}
+    <div class="version-grid">${stages.map(({version},i)=>`<article class="version-card" data-version="${version}">
+      <h3><b>${version}</b></h3>
+      ${picture(`${version.toLowerCase()}-inside`, {noLabel:true,overview:overviewMarks[i]})}
     </article>`).join('')}</div>
   </section>`;
 }
 
-const pair = (...slots)=>`<div class="archive-pair">${slots.map(slot=>picture(slot)).join('')}</div>`;
+const pair = (...slots)=>`<div class="archive-pair">${slots.map(slot=>picture(slot,{captionHidden:true})).join('')}</div>`;
 const thicknessNotes = [
   ['01',['前部盖片','Front panel']],
   ['02',['盖片后段','Rear of panel']],
@@ -138,21 +149,20 @@ ${annotatedChapter('eng-support')}
 </section>
 
 <section class="chapter" data-chapter id="eng-decisions">
-  ${sectionTitle('eng-decisions',['重做跨接，加强开口边缘','Rework the bridge and stiffen the open edge'],['重新布置前杆、扩大主杆与上盖的连接区；前部功能片体与开口底缘增加折边以抵抗局部弯曲。','The front rod was rerouted and the main rod’s joint to the upper shell enlarged. Flanges on the front panels and open edge were designed to resist local bending.'])}
-  <div id="eng-case-stiffness" data-topic>${pair('v4-mounting','v5-mounting')}</div>
-  <article class="archive-split button-study" id="eng-case-button" data-topic aria-labelledby="button-title">
+  ${sectionTitle('eng-decisions',['前部支撑修订','Revised front support'],['V5 重排前杆、扩大主杆与上盖的连接区；上盖功能片体与开口底缘加入折边。','V5 reroutes the front bridge, enlarges the main rod joint and adds flanges to the upper shell’s front panels and open edge.'])}
+  <div class="marked-grid" id="eng-case-stiffness" data-topic>${['v4-mounting','v5-mounting'].map(markedPicture).join('')}</div>
+  <article class="button-study" id="eng-case-button" data-topic aria-labelledby="button-title">
     <header>
       <p class="section-kicker"><b>V4 → V5</b>BUTTON MECHANISM</p>
-      ${t('按键盖下压时局部翘起','The button cover lifted locally under a press','h3','id="button-title"')}
-      ${t('V4 片体偏软，后连接被削减过多。V5 延长后连接、保留镂空，把材料补到需要保形的盖片上。','The V4 cover flexed, and its rear connection was cut back too far. V5 extends the rear connection, keeps the cutouts and adds thickness where the panel needs to hold its shape.','p','class="chapter-lead"')}
+      ${t('按键盖的刚柔分配','Button cover stiffness and flex','h3','id="button-title"')}
+      ${t('V4 按压时倾斜并局部翘起。V5 延长后连接、保留镂空，并调整盖片厚度；按键盖未做折边。','The V4 cover tilted and lifted locally under a press. V5 extends the rear attachment, retains the cutouts and redistributes panel thickness. The button cover has no added flange.','p','class="chapter-lead"')}
     </header>
     <div class="button-sections">
       ${pair('v4-button-side','v5-button-side')}
       <ol class="thickness-notes">${thicknessNotes}</ol>
-      ${t('同一侧剖、同尺度。数值为 STL 截面的垂向截距，非公称板厚。','Same side section and scale. Values are vertical intercepts on the STL section, rather than nominal wall thickness.','p','class="plate-boundary"')}
+      ${t('04 为后连接内侧局部。侧剖同位置、同尺度；数值为 STL 垂向截距，非公称板厚。','04 shows the rear attachment from below. Sections use the same plane and scale. Values are vertical STL intercepts, not nominal thickness.','p','class="plate-boundary"')}
     </div>
   </article>
-  ${t('V5 已完成设计，尚无同版样机或性能验证。','V5 is a completed design. No matching prototype or performance test is documented.','p','class="validation-note"')}
 </section>
 
 <section class="chapter current-chapter" data-chapter id="eng-current">
@@ -162,7 +172,7 @@ ${annotatedChapter('eng-support')}
 
 <section class="chapter" data-chapter id="eng-v5-current">
   <div class="archive-split">
-    ${sectionTitle('eng-v5-current',['当前设计 · V5','Current design · V5'],['上盖与按键盖的最终 STL。对应实体仍待打样。','Final STL for the upper shell and button covers. A matching physical prototype is pending.'])}
+    ${sectionTitle('eng-v5-current',['当前设计 · V5','Current design · V5'],['上盖与按键盖 1.7.2。设计已完成，尚无同版样机或性能验证记录。','Upper shell and button covers 1.7.2. The design is complete; no matching prototype or performance test is documented.'])}
     ${picture('v5-upper',{noLabel:true,captionHidden:true})}
   </div>
 </section>`;
@@ -204,7 +214,8 @@ const specDoc = [
   '',
   '工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)',
   'V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。',
-  'V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)',
+  '五版总览在原始同尺度渲染上统一裁切；红圈标记读图位置。V4/V5 前部图标出真实前杆、底缘与接点，未改网格。',
+  'V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。图中 04 使用同机位内侧图的等比例裁切，显示连接片及镂空。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)',
   '',
   '## 保留在档案中的图片',
   '',
