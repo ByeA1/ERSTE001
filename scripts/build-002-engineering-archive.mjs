@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { chapters, cases, media, structuralChanges } from '../content/erste002-engineering-visual.mjs';
-import { stages, historicalChapters, threads } from '../content/erste002-engineering-history.mjs';
+import { chapters, media } from '../content/erste002-engineering-visual.mjs';
+import { stages } from '../content/erste002-engineering-history.mjs';
 import { furtherEvidence, mediaSpecs, meshViews } from '../content/erste002-engineering-media-spec.mjs';
 import { annotatedChapters, markedPlates } from '../content/erste002-engineering-annotations.mjs';
 
@@ -38,7 +38,7 @@ function figure(slot, visual, title, kind, options = {}) {
   if (!spec) throw new Error(`Missing media spec: ${slot}`);
   usedSlots.push(slot);
   return `<figure class="archive-media ${options.className || ''}" id="media-${slot}" data-media-slot="${slot}" data-media-id="${spec.id}" data-media-kind="${kind}">
-    ${visual}<figcaption id="${spec.id}"><a href="#${spec.id}">${spec.id}</a>${localized(title)}</figcaption>
+    ${visual}<figcaption id="${spec.id}"${options.captionHidden ? ' class="visually-hidden"' : ''}>${localized(title)}</figcaption>
   </figure>`;
 }
 
@@ -55,7 +55,7 @@ function picture(slot, options = {}) {
   const framed = options.contain || spec.version;
   const visual = `<button type="button" class="image-open${framed ? ' framed-image' : ''}" style="--plate-ratio:${spec.ratio}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
     <img width="${asset.width}" height="${asset.height}" src="${assetRoot}${asset.file}" ${responsive} ${slot === 'cover' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${escape(alt[0])}" data-alt-zh="${escape(alt[0])}" data-alt-en="${escape(alt[1])}">
-    ${spec.version ? `<span class="kind-label"><b>${spec.version}</b> · ${localized(label)}</span>` : `<span class="kind-label">${localized(label)}</span>`}
+    ${options.noLabel ? '' : `<span class="kind-label">${spec.version ? `<b>${spec.version}</b> · ` : ''}${localized(label)}</span>`}
     ${marks ? `<span class="photo-pins" aria-hidden="true">${marks}</span>` : ''}<span class="zoom-mark" aria-hidden="true">↗</span></button>`;
   return figure(slot, visual, title, kind, options);
 }
@@ -63,49 +63,6 @@ function picture(slot, options = {}) {
 function sectionTitle(id, headline, lead) {
   const [, number, , name] = chapters.find(([key])=>key === id);
   return `<header class="chapter-title"><p class="section-kicker"><b>${number}</b>${name}</p><h2>${localized(headline)}</h2>${lead ? t(...lead,'p','class="chapter-lead"') : ''}</header>`;
-}
-
-const evidenceLabels = {
-  observed: ['实物观察', 'Observed'], analysis: ['设计者判断', 'Analysis'], designed: ['设计已完成', 'Designed'], waiting: ['实体验证边界', 'Physical validation limits'],
-};
-function evidenceLabel(kind) {
-  const [zh,en] = evidenceLabels[kind];
-  const label = kind === 'waiting' ? 'NOT VALIDATED' : en.toUpperCase();
-  return `<span class="evidence-label ${kind}" title="${zh} / ${en}"><i aria-hidden="true"></i>${label}</span>`;
-}
-function evidenceNotes(record) {
-  const notes = ['observed','analysis'].filter(key=>record[key]);
-  const title = record.observed ? ['实物观察与取舍','Observations and trade-offs'] : ['设计考虑','Design rationale'];
-  return tray(title, `<div class="evidence-notes">${notes.map(key=>`<div>${evidenceLabel(key)}<p>${localized(record[key])}</p></div>`).join('')}</div>`);
-}
-function caseTitle(index) {
-  const record = cases[index];
-  return `<header class="case-title"><p class="section-kicker"><b>CASE 0${index+1}</b>${record.title}</p><h3>${localized(record.headline)}</h3><div class="case-lead">${evidenceLabel('designed')}<p>${localized(record.designed)}</p></div></header>`;
-}
-function tray(title, children) {
-  return `<details class="study-tray"><summary>${localized(title)} <span aria-hidden="true">＋</span></summary>${children}</details>`;
-}
-const stageRail = stages.map(stage=>`<li><a href="#${stage.id}"><span class="step-index">${stage.version}</span><strong>${localized(stage.title)}</strong></a></li>`).join('');
-
-function versionComparison() {
-  return `<section class="version-comparison" id="eng-comparison" data-topic aria-labelledby="comparison-heading">
-    <header class="comparison-heading"><div><p class="section-kicker">V1–V5 / STL COMPARISON</p><h2 id="comparison-heading">${t('五版结构对比','Five revisions side by side')}</h2></div>
-    ${t('整体斜俯和内侧分别以同一正交机位、同一尺度渲染。','Each row uses one orthographic camera and scale across every revision.','p')}</header>
-    <div class="version-grid">${stages.map(({ id, version, title })=>`<article class="version-card" data-version="${version}">
-      <h3><a href="#${id}"><b>${version}</b>${localized(title)}<span aria-hidden="true">↗</span></a></h3>
-      ${picture(`${version.toLowerCase()}-upper`)}${picture(`${version.toLowerCase()}-inside`)}
-    </article>`).join('')}</div>
-    ${t('斜俯与内视只显示该版本 STL 里的壳件。实物装配和性能观察见各版记录。','The renders show the shell parts present in each STL set. Physical assembly and performance observations are recorded separately.','p','class="scope-note"')}
-  </section>`;
-}
-
-function historicalStudy(record) {
-  return `<article class="history-study" id="${record.id}" data-topic>
-    <header class="history-title"><p class="section-kicker">${record.kicker}</p><h3>${localized(record.heading)}</h3></header>
-    ${record.figures ? `<div class="history-media">${record.figures.map(slot=>picture(slot, { contain: true })).join('')}</div>` : ''}
-    <dl class="history-notes">${record.notes.map(([label,copy])=>`<div><dt>${localized(label)}</dt><dd>${localized(copy)}</dd></div>`).join('')}</dl>
-    ${record.related?.map(([target,label])=>`<a class="related-figure" href="#${target}">${localized(label)} ↗</a>`).join('') || ''}
-  </article>`;
 }
 
 function markedPicture(slot) {
@@ -123,7 +80,7 @@ function markedPicture(slot) {
       ${drawing}<span class="zoom-mark" aria-hidden="true">↗</span>
     </button>
     <ul class="plate-legend">${marks.map(({n,label})=>`<li><b>${n}</b>${localized(label)}</li>`).join('')}</ul>`;
-  return figure(slot,visual,spec.caption,'stl',{className:'marked-plate'});
+  return figure(slot,visual,spec.caption,'stl',{className:'marked-plate',captionHidden:true});
 }
 
 function annotatedChapter(id) {
@@ -139,104 +96,62 @@ function annotatedChapter(id) {
       <ol class="study-readout">${record.notes.map(note).join('')}</ol>
     </div>
     ${record.boundary ? t(...record.boundary,'p','class="plate-boundary"') : ''}
-    ${record.secondary ? tray(['同轮其他装配观察','Other observations from this build'],t(...record.secondary,'p','class="plate-secondary"')) : ''}
   </section>`;
 }
 
-function meshGallery(title, slots, className = '') {
-  return `<aside class="geometry-shelf">
-    <div><h3>${localized(title)}</h3>${t('STL 几何','STL geometry','p')}</div>
-    <div class="history-media ${className}">${slots.map(slot=>picture(slot)).join('')}</div>
-  </aside>`;
-}
-
-function historyChapter(record) {
-  const [first, ...remaining] = record.studies;
-  return `<section class="chapter history-chapter" id="${record.id}" data-chapter>
-    ${sectionTitle(record.id,record.headline,record.lead)}
-    ${historicalStudy(first)}
-    ${record.gallery ? meshGallery(record.gallery.title, record.gallery.slots) : ''}
-    ${remaining.map(historicalStudy).join('')}
+function versionComparison() {
+  return `<section class="chapter version-comparison" data-chapter id="eng-comparison">
+    ${sectionTitle('eng-comparison',['五版结构对比','Five revisions side by side'],['原始 STL 内视 · 同机位、同尺度','Original STL undersides · matched camera and scale'])}
+    <div class="version-grid">${stages.map(({version,title})=>`<article class="version-card" data-version="${version}">
+      <h3><b>${version}</b>${localized(title)}</h3>
+      ${picture(`${version.toLowerCase()}-inside`, {noLabel:true,captionHidden:true})}
+    </article>`).join('')}</div>
   </section>`;
 }
 
-const evolutionThreads = `<section class="evolution-threads" id="eng-tracks" data-topic aria-labelledby="track-heading">
-  <h3 id="track-heading">${t('按工程问题追溯','Trace a design problem')}</h3>
-  ${threads.map(thread=>`<div class="evolution-thread"><h4>${localized(thread.title)}</h4><ol>${thread.links.map(([version,target,label])=>`<li><a href="#${target}"><b>${version}</b>${localized(label)}</a></li>`).join('')}</ol></div>`).join('')}
-</section>`;
-
+const pair = (...slots)=>`<div class="archive-pair">${slots.map(slot=>picture(slot)).join('')}</div>`;
 const body = `
 <section class="overview chapter" data-chapter id="eng-overview">
   <div class="hero-grid"><div class="hero-copy">
-    <p class="eyebrow">00 / ENGINEERING OVERVIEW</p>
+    <p class="eyebrow">ERSTE002 / ENGINEERING</p>
     <h1>THE COST OF<br><em>LIGHTNESS.</em></h1>
-    ${t('轻量化的结构代价','An open-base right-hand gaming mouse','h2')}
-    ${t('一款无底壳右手鼠标，五版设计。通过实体制造和装配检验薄壁筋板的减料假设。','An open-base right-hand mouse in five design iterations. Physical builds tested the idea that thin walls and ribs could do more with less material.','p')}
-    <div class="hero-links"><a class="hero-action" href="#eng-comparison">${t('比较 V1–V5','Compare V1–V5')} <span aria-hidden="true">↘</span></a><a class="hero-secondary" href="#eng-tracks">${t('按工程问题查看','Explore by design problem')} ↗</a></div>
-  </div>${picture('cover', {className:'cover-image'})}</div>
-  <ol class="step-rail" ${aria('设计版本','Design revisions')}>${stageRail}</ol>
+    ${t('轻量化的结构代价','The structure behind an open-base mouse','h2')}
+    ${t('省去底壳后，薄壁与筋板能否撑住整机？五版设计和多轮样机装配检验了这个假设。','Could thin walls and ribs support a mouse without its lower shell? Five revisions and multiple prototype builds put that idea to the test.','p')}
+  </div>${picture('cover', {className:'cover-image',captionHidden:true})}</div>
 </section>
 
 ${versionComparison()}
-
-<section class="chapter form-chapter" data-chapter id="eng-form">
-  <div class="form-gallery" id="eng-form-comparison" data-topic>
-    <div class="form-intro">${sectionTitle('eng-form',['用薄壁筋板减料，先从试握开始。','A lighter shell began with the grip.'],['早期未分件 FDM 用于验证右手外形。V1 网格则展示了省去下壳、靠薄壁和筋板支撑的结构起点。','An early unsplit FDM sample helped shape the right-hand grip. The V1 mesh documents the structural starting point, with thin walls and ribs in place of a lower shell.'])}${picture('form-fdm')}</div>
-    ${picture('form-generations')}
-  </div>
-  <section class="handling-study" id="eng-form-handling" data-topic aria-labelledby="handling-title">
-    <div class="handling-pair">
-      <header class="handling-title"><p class="section-kicker"><b>V1</b>TRIAL GRIP</p><h3 id="handling-title">${t('试握反馈促成一次改形。','Trial handling prompted one form revision.')}</h3>
-      ${t('设计者在试握中关注指尖落点、掌心支撑和两侧曲面。','The designer checked where the fingertips landed, how the palm was supported and how each side fit.','p','class="chapter-lead"')}</header>
-      ${picture('form-profile')}
-    </div>
-  </section>
-  <p class="stage-transition" id="milestone-fdm">${t('外形确定后，下一步是给按键运动和内部固定建立独立接口。','Once the grip was set, the next build needed separate interfaces for button travel and internal mounts.')} <a href="#eng-evolution">${t('看 V2 分件与首轮 MJF','See the V2 part split and first MJF')} ↗</a></p>
-</section>
-
 ${annotatedChapter('eng-evolution')}
 ${annotatedChapter('eng-support')}
-${historicalChapters.map(historyChapter).join('')}
 
-<section class="chapter decisions-chapter" data-chapter id="eng-decisions">
-  <div id="milestone-cad" data-topic>
-    ${sectionTitle('eng-decisions',['最后一轮重排支撑和机构。','The final revision reworked support and motion.'],['V5 修改集中在支撑、按键盖和电池装入路径。档案无同版实体或性能验证记录。','V5 revises support, the button cover and battery insertion. The archive has no documented V5 build or performance test.'])}
-    ${t('最终未新增电池卡扣，未实施缝隙遮光。','The final design omits the proposed battery catch and gap light blocking.','p','class="scope-note" id="eng-final-scope" data-topic')}
+<section class="chapter" data-chapter id="eng-built">
+  <div class="archive-split">
+    ${sectionTitle('eng-built',['整机装成，支撑仍偏弱','The mouse went together. The support still flexed.'],['V4 红滚轮样机完成整机装配。新增支撑杆仍偏弱，前部支撑方式需要调整。','The V4 red-wheel prototype was fully assembled. Its added support rod still flexed too much, prompting a rethink of the front support.'])}
+    ${picture('stiffness-photo', {contain:true})}
   </div>
-  ${evolutionThreads}
-  <nav class="case-jumps" ${aria('工程专题','Engineering topics')}>${cases.map((record,i)=>`<a href="#eng-case-${record.id}"><b>0${i+1}</b>${localized(record.short)} <span aria-hidden="true">↘</span></a>`).join('')}</nav>
-  <article class="engineering-case" id="eng-case-stiffness" data-topic>${caseTitle(0)}
-    <ol class="change-grid">${structuralChanges.map(([number,title,caption])=>`<li><b>${number}</b><div><strong>${localized(title)}</strong><span>${localized(caption)}</span></div></li>`).join('')}</ol>
-    ${meshGallery(['V4 → V5 前部安装与支撑','V4 → V5 front mounts and support'],['v4-mounting','v5-mounting'])}
-    <div class="case-extras">${evidenceNotes(cases[0])}</div>
+</section>
+
+<section class="chapter" data-chapter id="eng-decisions">
+  ${sectionTitle('eng-decisions',['重做跨接，加强开口边缘','Rework the bridge and stiffen the open edge'],['重新布置前杆、扩大主杆与上盖的连接区；前部功能片体与开口底缘增加折边以抵抗局部弯曲。','The front rod was rerouted and the main rod’s joint to the upper shell enlarged. Flanges on the front panels and open edge were designed to resist local bending.'])}
+  <div id="eng-case-stiffness" data-topic>${pair('v4-mounting','v5-mounting')}</div>
+  <article class="archive-split button-study" id="eng-case-button" data-topic aria-labelledby="button-title">
+    <header>
+      <p class="section-kicker"><b>V4 → V5</b>BUTTON MECHANISM</p>
+      ${t('按键盖下压时局部翘起','The button cover lifted locally under a press','h3','id="button-title"')}
+      ${t('V4 复盘指向片体偏软、后连接削减过多，且预期弯折区相对偏厚。V5 恢复后部连接、保留镂空，并用折边和厚度重分配引导弯折。','The V4 review pointed to a flexible panel, an over-trimmed rear connection and a relatively thick intended flex zone. V5 restores the rear connection, keeps cutouts and uses edge flanges and revised thickness to guide bending.','p','class="chapter-lead"')}
+    </header>
+    ${pair('v4-buttons','v5-buttons')}
   </article>
-  <article class="engineering-case" id="eng-case-button" data-topic>${caseTitle(1)}
-    ${meshGallery(['V2 → V5 按键盖内侧','V2 → V5 button cover undersides'],['v2-buttons','v3-buttons','v4-buttons','v5-buttons'],'button-mesh-grid')}
-    <div class="case-extras">${evidenceNotes(cases[1])}</div>
-  </article>
-  <article class="engineering-case" id="eng-case-battery" data-topic>${caseTitle(2)}
-    ${t('档案中的 STL 仅包含壳件。电池装入方向来自设计记录。','The STL archive contains shell parts. The battery insertion direction comes from the design record.','p','class="scope-note"')}
-    <div class="case-extras">${evidenceNotes(cases[2])}</div>
-  </article>
+  ${t('V5 已完成设计，尚无同版样机或性能验证。','V5 is a completed design. No matching prototype or performance test is documented.','p','class="validation-note"')}
 </section>
 
 <section class="chapter current-chapter" data-chapter id="eng-current">
-  <div class="conclusion-grid"><div>
-    ${sectionTitle('eng-current',['整机刚度取决于承载路径的连续性。','Assembly stiffness depends on continuous load paths.'])}
-    <div class="route-compared">
-      <div>${t('开放底部', 'Open base', 'h3')}${t('后部筋板局部有效。前部开口与安装区切断传力路径，补上的跨接杆又与 PCB 争用空间。多轮样机反馈揭示了这套结构的整体刚度局限。','Rear ribs worked locally. Front openings and mounts interrupted load paths, and the added bridge competed with the PCB for space. Repeated builds exposed the stiffness limits of this architecture.','p')}</div>
-      <div>${t('后续设计方向', 'Next design direction', 'h3')}${t('针对 ERSTE002 的几何与装配需求，设计者倾向传统上下壳。下壳可同时提供更连续的传力路径和安装基础。','For ERSTE002’s geometry and assembly needs, the designer favours a conventional upper and lower shell. The lower shell could provide a more continuous load path and a base for mounting components.','p')}</div>
-    </div>
-    ${t('这是基于样机反馈与结构分析的工程判断。两种方案尚无同条件的重量或刚度对照。','This judgement comes from prototype feedback and structural analysis. The two architectures were not tested for mass or stiffness under matched conditions.','p','class="scope-note"')}
-  </div>${picture('front-openings', {contain: true})}</div>
-  <div class="status-wrap"><table><thead><tr><th scope="col">${t('系统','System')}</th><th scope="col">${evidenceLabel('designed')}</th><th scope="col">${evidenceLabel('waiting')}</th></tr></thead><tbody>${cases.map((record,i)=>`<tr><th scope="row"><a href="#eng-case-${record.id}"><b>0${i+1}</b>${localized(record.short)} <span aria-hidden="true">↗</span></a></th><td>${localized(record.state)}</td><td>${localized(record.validation)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="finish"><span>ERSTE002 / ENGINEERING ARCHIVE</span><a href="#eng-overview">${t('回到概览','Back to overview')} ↑</a></div>
+  ${sectionTitle('eng-current',['局部筋板有效，不等于整机刚度足够','Effective ribs do not guarantee a stiff assembly'],['对 ERSTE002 而言，用跨接杆弥补开放结构的传力中断，会挤占装配空间。综合样机反馈，设计者倾向传统上下壳，以获得更连续的承载路径和安装基础。','On ERSTE002, bridging interruptions in the open shell’s load path took up assembly space. Based on the prototype builds, the designer favours a conventional upper and lower shell for a more continuous load path and mounting base.'])}
+  ${t('这是针对本项目的工程判断；两种结构未做同条件重量或刚度对照。','This is a judgement about this design. Mass and stiffness were not compared under matched conditions.','p','class="plate-boundary"')}
 </section>`;
 
-if (Object.keys(mediaSpecs).sort().join('|') !== [...usedSlots].sort().join('|')) {
-  throw new Error(`Media page and register must have the same figures.\nPage: ${usedSlots.join(', ')}`);
-}
-if (new Set(Object.values(mediaSpecs).map(({id})=>id)).size !== usedSlots.length) throw new Error('Duplicate media ID');
+if (new Set(usedSlots).size !== usedSlots.length) throw new Error('Duplicate page figure');
+if (new Set(Object.values(mediaSpecs).map(({id})=>id)).size !== Object.keys(mediaSpecs).length) throw new Error('Duplicate media ID');
 
 const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111213"><meta name="description" content="ERSTE002 ENGINEERING｜从薄壁筋板的减料假设到开放底部结构的工程复盘"><title>ERSTE002 / Engineering Archive</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./engineering-archive.css"></head>
@@ -273,6 +188,17 @@ const specDoc = [
   '工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)',
   'V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。',
   '',
+  '## 保留在档案中的图片',
+  '',
+  '下列图件不再出现在公开页，图号继续用于内部追溯。',
+  '',
+  '| 图号 | 档案文件 | 来源 |',
+  '| --- | --- | --- |',
+  ...Object.entries(mediaSpecs).filter(([slot])=>!usedSlots.includes(slot)).map(([slot,spec])=>{
+    const asset = fileFor(slot);
+    return '| `' + spec.id + '` | `' + asset.file + '` | `' + asset.provenance + '` |';
+  }),
+  '',
   '## 需补充的验证资料',
   '',
   '| 版本 | 证据 | 采集方法 | 用途 |',
@@ -285,4 +211,4 @@ const specDoc = [
 
 await writeFile(new URL('public/cases/erste002/engineering.html', repo), html.replace(/[\t ]+$/gm, ''));
 await writeFile(new URL('docs/ERSTE002-engineering-final-media-spec.md', repo), specDoc.join('\n')+'\n');
-console.log(`Generated ${chapters.length} chapters, ${cases.length} decisions and ${usedSlots.length} media specs.`);
+console.log(`Generated ${chapters.length} chapters and ${usedSlots.length} public figures.`);

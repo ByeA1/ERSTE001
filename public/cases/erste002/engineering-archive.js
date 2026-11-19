@@ -8,33 +8,55 @@ const previous = document.querySelector('[data-chapter-prev]');
 const next = document.querySelector('[data-chapter-next]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
-const documentKey = 'erste002-engineering-version-review';
+const documentKey = 'erste002-engineering-structure-review';
 const aliases = {
   'eng-prologue': 'eng-overview',
-  'eng-form-study': 'media-form-fdm',
+  'eng-form': 'eng-comparison',
+  'eng-form-study': 'eng-comparison',
+  'eng-form-comparison': 'eng-comparison',
+  'eng-form-handling': 'eng-comparison',
+  'milestone-fdm': 'eng-comparison',
+  'media-form-fdm': 'eng-comparison',
+  'media-form-generations': 'eng-comparison',
+  'media-form-profile': 'eng-comparison',
+  'IMG-F01': 'eng-comparison',
+  'IMG-F02': 'eng-comparison',
+  'IMG-F03': 'eng-comparison',
+  'eng-tracks': 'eng-comparison',
   'milestones': 'eng-evolution',
   'eng-structure': 'eng-evolution',
-  'eng-structure-parts': 'milestone-mjf',
+  'eng-structure-parts': 'eng-evolution',
+  'milestone-mjf': 'eng-evolution',
   'eng-structure-ribs': 'media-v2-ribs',
-  'eng-structure-first-build': 'milestone-mjf',
+  'eng-structure-first-build': 'eng-early-fit',
   'eng-assembly': 'eng-support',
   'eng-assembly-archive-geometry': 'eng-comparison',
   'eng-assembly-conflicts': 'milestone-support',
   'eng-challenges': 'eng-built',
-  'eng-challenge-stiffness': 'milestone-built',
-  'eng-challenge-button': 'eng-built-button',
-  'eng-challenge-battery': 'eng-built-fit',
+  'eng-challenge-stiffness': 'eng-built',
+  'milestone-built': 'eng-built',
+  'media-evo-built': 'eng-built',
+  'IMG-P04': 'eng-built',
+  'eng-challenge-button': 'eng-case-button',
+  'eng-built-button': 'eng-case-button',
+  'eng-challenge-battery': 'eng-built',
+  'eng-built-fit': 'eng-built',
   'eng-refinement': 'eng-decisions',
   'eng-refinement-structure': 'eng-case-stiffness',
   'eng-refinement-button': 'eng-case-button',
-  'eng-refinement-battery': 'eng-case-battery',
-  'eng-refinement-light-blocking': 'eng-final-scope',
-  'eng-case-light': 'eng-final-scope',
-  'IMG-L01': 'eng-final-scope',
-  'IMG-L02': 'eng-final-scope',
-  'media-battery-catch': 'eng-case-battery',
+  'milestone-cad': 'eng-decisions',
+  'eng-refinement-battery': 'eng-decisions',
+  'eng-case-battery': 'eng-decisions',
+  'eng-refinement-light-blocking': 'eng-decisions',
+  'eng-case-light': 'eng-decisions',
+  'eng-final-scope': 'eng-decisions',
+  'IMG-L01': 'eng-decisions',
+  'IMG-L02': 'eng-decisions',
+  'media-battery-catch': 'eng-decisions',
   'eng-design-validation-status': 'eng-current',
   'eng-conclusion': 'eng-current',
+  'media-front-openings': 'eng-current',
+  'IMG-Q01': 'eng-current',
   'eng-geometry-reference': 'IMG-V4-KEY',
   'media-cad-p01': 'IMG-V1-IN',
   'media-cad-p02': 'IMG-V2-IN',
@@ -51,6 +73,14 @@ const aliases = {
   'IMG-K02': 'IMG-V4-KEY',
   'IMG-K03': 'IMG-V5-KEY',
 };
+for (const version of ['V1','V2','V3','V4','V5']) {
+  aliases[`IMG-${version}-UP`] = `IMG-${version}-IN`;
+  aliases[`media-${version.toLowerCase()}-upper`] = `IMG-${version}-IN`;
+}
+for (const version of ['V2','V3']) {
+  aliases[`IMG-${version}-KEY`] = 'eng-case-button';
+  aliases[`media-${version.toLowerCase()}-buttons`] = 'eng-case-button';
+}
 
 let language = 'zh';
 let current = 0;
@@ -115,9 +145,6 @@ function go(id, { push = true, scroll, focus = true } = {}) {
     const fragment = id === target.dataset.mediaId ? id : target.id;
     history.pushState({ ...history.state, archiveRead: { document: documentKey, target: fragment } }, '', `#${fragment}`);
   }
-  for (let node = target; node && node !== scroller; node = node.parentElement) {
-    if (node instanceof HTMLDetailsElement) node.open = true;
-  }
   const top = Number.isFinite(scroll) ? scroll : scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16;
   scroller.scrollTo({ top: Math.max(0, top), behavior: push && !motion.matches && !parentReduced ? 'smooth' : 'instant' });
   if (focus) {
@@ -134,7 +161,6 @@ scroller.addEventListener('scroll', () => {
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(store, 200);
 }, { passive: true });
-scroller.addEventListener('toggle', schedule, true);
 document.addEventListener('click', (event) => {
   if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a[href^="#"]');

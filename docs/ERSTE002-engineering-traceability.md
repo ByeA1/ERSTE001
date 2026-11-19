@@ -2,7 +2,7 @@
 
 2026 年 11 月 19 日，设计者确认 `D:/素材/stl` 中 `1.zip` 至 `5.zip` 分别为 V1 至 V5 的正式版本文件。A–E 事件码仅供内部追溯。早期未分件 FDM 手感照片与 V1 结构网格各自归档。版本文件的确认与每次打印、具体装配状态、实测结果分别记录。
 
-| 内部事件 | 版本与证据 | 设计原因与几何变化 | 验证边界 | 对应页面图号 |
+| 内部事件 | 版本与证据 | 设计原因与几何变化 | 验证边界 | 对应图号 |
 | --- | --- | --- | --- | --- |
 | A0 结构假设 | V1 及概念阶段 | 省去下壳，将材料集中到上盖薄壁与筋板 | 概念目标为以较少材料获得足够刚度 | IMG-V1-UP、IMG-V1-IN |
 | A1 外形试制 | 早期 FDM 外形探索 | 打印未分件外形，用实体试握 | 改形前后样件身份仍待核对 | IMG-F01、IMG-F03 |
@@ -33,4 +33,4 @@
 
 原件按 ZIP 哈希和 STL 成员指纹追溯。1–4 号 ZIP 与本地归档同名原件哈希一致。5 号 ZIP 包含上盖 1.7.1 和按键盖 1.7.2。所有正式渲染保留网格原始坐标，对比视图统一机位、比例与裁切。 [STL 核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)
 
-照片身份依据 `_archive/ERSTE002/ERSTE002_Engineering_Archive/photo-index.json` 和设计者记录。实物观察、设计者分析、网格可见项与待补验证资料分别归档。 [最终图片与补充证据](ERSTE002-engineering-final-media-spec.md)
+照片身份依据 `_archive/ERSTE002/ERSTE002_Engineering_Archive/photo-index.json` 和设计者记录。公开页聚焦结构主线；表中图号同时覆盖公开图件与档案保留图件。实物观察、设计者分析、网格可见项与待补验证资料分别归档。 [图片清单与补充证据](ERSTE002-engineering-final-media-spec.md)

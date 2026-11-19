@@ -38,25 +38,22 @@ export const markedPlates = {
 
 export const annotatedChapters = {
   'eng-evolution': {
-    className:'rib-study', headline:['后部筋板相连，前部被开口分隔。','Rear ribs connect. Front openings interrupt.'],
+    className:'rib-study', headline:['后部筋板相连，前部被开口分隔','Rear ribs connect. Front openings break up the shell.'],
     method:['V2 上盖 STL · 同一正交镜头等比例截取','V2 upper-shell STL · equal-scale crops of one orthographic view'],
     slots:['v2-mounting','v2-ribs'],
     notes:[
-      { id:'milestone-mjf', label:['首轮 MJF','FIRST MJF'], text:['按键盖与上盖分件，给按键留出运动空间；上盖加入筋板和安装孔。','Separating the button cover from the shell allowed it to move. Ribs and mounting holes were added to the shell.'] },
-      { id:'eng-early-fit', label:['实物观察','OBSERVED'], text:['后部相对较强；整机仍偏软，安装孔位不准。','The rear felt stiffer. The assembly still flexed and mounting holes misaligned.'] },
-      { label:['结构分析','ANALYSIS'], text:['后部筋板可借连续壳面分散载荷。前部开口让传力绕行，局部安装柱不能替代跨接。','Rear ribs can spread loads through the continuous shell. Front openings divert the load path; local mounts cannot bridge the gap.'] },
+      { id:'eng-early-fit', label:['首轮 MJF · 实物观察','FIRST MJF BUILD'], text:['后部相对较硬，整机仍偏软。','The rear felt stiffer, but the assembly still flexed.'] },
+      { label:['结构分析','STRUCTURAL ANALYSIS'], text:['后部载荷可经连续壳面分散；前部开口迫使传力绕行。','The rear shell can distribute loads across a continuous surface. Front openings force the load path around them.'] },
     ],
   },
   'eng-support': {
-    className:'span-study', headline:['跨接杆连起壳体，也占用了 PCB 空间。','The bridge linked the shell but fouled the PCB.'],
+    className:'span-study', headline:['跨接杆与 PCB 争用装配空间','The bridge and PCB competed for space'],
     method:['V2 / V3 上盖 STL · 同机位、同尺度、同裁切','V2 / V3 upper-shell STL · matched camera, scale and crop'],
     slots:['v2-span','v3-span'],
     notes:[
-      { id:'milestone-support', label:['设计意图','DESIGN INTENT'], text:['连接前部两侧，减少相对变形。','Link the two sides at the front to limit relative movement.'] },
-      { label:['装配观察 · V3 图中 01','ASSEMBLY RECORD · V3 / 01'], text:['再次 MJF 装配时，杆件与 PCB 干涉。','The rod interfered with the PCB during the next MJF assembly.'] },
-      { id:'eng-support-checks', label:['拆杆取舍','REMOVAL TRADE-OFF'], text:['拆杆后装成一次，但整机仍偏软。','One build went together after removing the rod, but still flexed.'] },
+      { id:'milestone-support', label:['加杆','ADD THE BRIDGE'], text:['跨接前部两侧，尝试限制相对变形。','The rod links the front sides to limit relative movement.'] },
+      { id:'eng-support-checks', label:['实物装配','PHYSICAL ASSEMBLY'], text:['杆件与 PCB 干涉。一次拆杆后装配成功，但整机仍偏软。','The rod fouled the PCB. One build went together after the rod was removed, but still flexed.'] },
     ],
-    boundary:['图示只定位跨接杆与接点。PCB 干涉来自装配记录，图中不标定接触位置。','The render locates the bridge and its joints. The clash is documented in the assembly record; no contact point is mapped here.'],
-    secondary:['同轮还发现按键盖与上盖、微动配合不良，缺少抬起限位；侧键小板干涉，电池固定不稳。','The same build also revealed button cover fit issues at the shell and switch, a missing lift stop, side-button board interference and poor battery retention.'],
+    boundary:['STL 未包含 PCB，图中仅定位杆件。','The STL does not contain the PCB; the overlay locates the rod only.'],
   },
 };
