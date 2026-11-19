@@ -12,7 +12,7 @@
     {
       "name": "Buttons",
       "id": "M009",
-      "file": "5/新建文件夹 (2)/按键盖1.7.2.stl",
+      "file": "5/5/新建文件夹 (2)/按键盖1.7.2.stl",
       "sha256": "ec8c10c966adb56666aa2e65b242499395c7b1c7ea447af6e746e86cd9e7f484",
       "triangles": 592838,
       "vertices": 296397
@@ -20,10 +20,10 @@
     {
       "name": "Shell",
       "id": "M008",
-      "file": "5/新建文件夹 (2)/上盖1.7.1.stl",
-      "sha256": "0663a91e3ed900a6e896e8b9ba96ceb633152795bddd35a7f2ee25e4a58d6590",
-      "triangles": 713572,
-      "vertices": 356664
+      "file": "5/5/新建文件夹 (2)/上盖1.7.2.stl",
+      "sha256": "c2b4b95dfd58f76db843b8e657e3e36dc26afbad3f2b3d2249c3a0d060da71b4",
+      "triangles": 718584,
+      "vertices": 359174
     }
   ],
   "retainedMeshes": [
@@ -178,5 +178,5 @@
     ],
     "minimumMeshGapSourceUnits": 0.13508901074528623
   },
-  "outputSha256": "fa56919c329473af1fd520a7d0702022708b802494c908697427538d2c082fe7"
+  "outputSha256": "dcc7a38950d4f40ae118548f61f5d929658bb1e4fc47a8056fe6410c71ac895c"
 }

@@ -390,18 +390,18 @@
     {
       "version": "V5",
       "source": "D:/素材/stl/5.zip",
-      "sha256": "db5eef2f62c6ff4c76c90b27b58010336a7d0598bafdc9e1370ac643f54859d6",
+      "sha256": "9d690885ec3f44446df576cfe47a878008654a653ba35dc86fbf3c5414ce3b16",
       "matchesLocalArchive": false,
       "members": [
         {
           "id": "M008",
-          "file": "5/新建文件夹 (2)/上盖1.7.1.stl",
-          "sha256": "0663a91e3ed900a6e896e8b9ba96ceb633152795bddd35a7f2ee25e4a58d6590",
-          "triangles": 713572
+          "file": "5/5/新建文件夹 (2)/上盖1.7.2.stl",
+          "sha256": "c2b4b95dfd58f76db843b8e657e3e36dc26afbad3f2b3d2249c3a0d060da71b4",
+          "triangles": 718584
         },
         {
           "id": "M009",
-          "file": "5/新建文件夹 (2)/按键盖1.7.2.stl",
+          "file": "5/5/新建文件夹 (2)/按键盖1.7.2.stl",
           "sha256": "ec8c10c966adb56666aa2e65b242499395c7b1c7ea447af6e746e86cd9e7f484",
           "triangles": 592838
         }
@@ -414,12 +414,12 @@
             "M008",
             "M009"
           ],
-          "originalRender": "P05-upper.png",
-          "renderSha256": "e048e7b11b0b928ed891990568330f155ff6f285d6da4759137992560cb181c4",
+          "originalRender": "P01-upper.png",
+          "renderSha256": "19f6189386d2db6d87f5d7c27ac7313e425dc24aade9027a262664ca6bf9edb9",
           "file": "route-v5-upper.webp",
           "width": 768,
           "height": 512,
-          "sha256": "2560e8570c73b9e16965f5cb83c784bc88999e538410e2f031ba4c4b58180ddd"
+          "sha256": "ade564b3ddef678643775b1ff499ff724bea80376d4f997e90a3a47c511ed960"
         },
         {
           "view": "inside",
@@ -428,12 +428,12 @@
             "M008",
             "M009"
           ],
-          "originalRender": "P05-inside.png",
-          "renderSha256": "e4074424386dbccba96da75b4eabe38e117775f2e608203878d49476a7cfdb73",
+          "originalRender": "P01-inside.png",
+          "renderSha256": "504740c0c1de892874f14059aa265e30faa64d9367177ac1d4d4d7d382d25e31",
           "file": "route-v5-inside.webp",
           "width": 768,
           "height": 512,
-          "sha256": "8e789644f45de8a77c12b0a5b310de888a122fb482890540bd39437fafee19d7"
+          "sha256": "bebb0caf3504e581e39468a5276a52a2291f1932225718c8df9d119199e45345"
         },
         {
           "view": "mounting",
@@ -441,12 +441,12 @@
           "members": [
             "M008"
           ],
-          "originalRender": "P05-mounting.png",
-          "renderSha256": "436f96b5a6fade60b7a8f3e2bf8f34f841d3cc52b97ef83e4866875c913a63e0",
+          "originalRender": "P01-mounting.png",
+          "renderSha256": "a5c566ffaf0497bdb3d9462436c8176dc6d0115e3ec8e7f0501f1ff32d0c5638",
           "file": "route-v5-mounting.webp",
           "width": 816,
           "height": 544,
-          "sha256": "d7ffa1ace10bea0e9c050f3af7f336fa29253f4a56f3ee8b5048855802933205"
+          "sha256": "1e77195b13a74b8438abf34967eca67e72df769a49880636b1237941ecc99e0d"
         },
         {
           "view": "buttons",
@@ -461,7 +461,9 @@
           "height": 556,
           "sha256": "c0fc669e249254915306766b8b3b671677a38dc490ab97538022c68d1f246470"
         }
-      ]
+      ],
+      "renderSetId": "4ce8408051e6605c0334",
+      "renderedAtUtc": "2026-11-19T13:27:25.721Z"
     }
   ]
 }
