@@ -5,6 +5,7 @@ export const meshViews = {
   inside: { code: 'IN', label: ['底部内视', 'Underside'] },
   mounting: { code: 'MT', label: ['前部安装区', 'Front mounting area'] },
   ribs: { code: 'RB', label: ['后部筋板', 'Rear ribs'] },
+  span: { code: 'SP', label: ['同机位壳体内侧', 'Matched shell underside'] },
   buttons: { code: 'KEY', label: ['按键盖内侧', 'Button cover underside'] },
 };
 
@@ -14,8 +15,10 @@ const overviewMeshes = stages.flatMap(({ version, upper, inside }) => [
   [version, 'inside', inside],
 ]);
 const detailMeshes = [
-  ['V2', 'mounting', ['滚轮附近开口打断上盖前部，安装柱分列两侧。', 'The wheel-area opening interrupts the front shell, with mounts on either side.']],
-  ['V2', 'ribs', ['后部弧筋沿曲面延伸，部分筋与沿壳方向的筋交汇。', 'Curved ribs run along the rear shell and intersect longitudinal ribs.']],
+  ['V2', 'mounting', ['前部上盖局部', 'Front shell detail']],
+  ['V2', 'ribs', ['后部上盖局部', 'Rear shell detail']],
+  ['V2', 'span', ['跨接前的上盖内侧', 'Shell underside before the bridge']],
+  ['V3', 'span', ['跨接后的上盖内侧', 'Shell underside with the bridge']],
   ['V4', 'mounting', ['开口下方可见安装柱和前部片体，保留底缘与跨杆接点作为对照。', 'Mounting posts and the front panel are visible below the opening, with the lower edge and span joints in view.']],
   ['V5', 'mounting', ['前杆改为转折走向，邻近安装区与底缘轮廓随之调整。', 'The front span has an angled course, with changes to nearby mounts and the lower edge.']],
   ['V2', 'buttons', ['两条后部安装舌带孔，盖面内侧较平整。', 'Two rear mounting tabs have holes. The covers are comparatively plain inside.']],

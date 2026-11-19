@@ -18,55 +18,6 @@ export const stages = [
 
 export const historicalChapters = [
   {
-    id: 'eng-evolution',
-    headline: ['局部筋板的效果取决于位置。', 'Where the ribs sat mattered.'],
-    lead: ['首轮 MJF 样件把薄壁、按键运动和安装孔位放进同一结构，并暴露了整机刚度与配合问题。', 'The first MJF build brought thin walls, button travel and mounting holes into one structure, exposing problems with stiffness and fit.'],
-    gallery: {
-      title: ['前部安装区与后部筋板', 'Front mounts and rear ribs'],
-      slots: ['v2-mounting','v2-ribs'],
-    },
-    studies: [
-      {
-        id: 'milestone-mjf', kicker: 'V2 / PART SPLIT', heading: ['分开上盖与按键盖', 'Separate the shell and button covers'],
-        notes: [
-          [['设计目标', 'Goal'], ['保留试握确定的曲面，同时给活动按键和内部零件建立各自的接口。', 'Keep the grip surfaces while giving the moving buttons and internal components their own interfaces.']],
-          [['结构做法', 'Change'], ['划分上盖和按键盖，加入初始内筋、安装孔和连接结构，首次以 MJF 打样。', 'Split the shell and covers, add ribs, mounting holes and joints, and build the first MJF prototype.']],
-        ],
-      },
-      {
-        id: 'eng-early-fit', kicker: 'V2 / RIBS AND DATUMS', heading: ['筋板加强局部，孔位决定能否对合', 'Ribs stiffen locally. Holes govern fit.'],
-        notes: [
-          [['局部作用', 'Local effect'], ['设计者回顾样机时判断，后部筋板相对有效，后段刚度表现较好。', 'In the designer’s review of the prototypes, the rear ribs worked relatively well and the back felt stiffer.']],
-          [['整体受力', 'Load path'], ['前部功能开口与安装区多，承载路径数次中断。部分原有筋板未充分接入整机载荷路径。', 'Front openings and mounts interrupted the load path in several places. Some ribs contributed little to that path.']],
-          [['装配结果', 'Assembly result'], ['首轮 MJF 发现整机偏软、孔位不准。下一轮增加跨接支撑来连接分开的承载区。', 'The first MJF build flexed and its mounting holes misaligned. The next iteration added a bridge between separated regions.']],
-        ],
-      },
-    ],
-  },
-  {
-    id: 'eng-support',
-    headline: ['增加支撑，也改变了装配空间。', 'More support changed the assembly space.'],
-    lead: ['把分开的承载区域接起来，需要在开放壳体内增加杆件与接点。新的占位关系随再次 MJF 装配显现。', 'Linking separated shell regions required a rod and new joints. The next MJF assembly exposed the space they occupied.'],
-    studies: [
-      {
-        id: 'milestone-support', kicker: 'V3 / ROD AND PCB', heading: ['预期跨接支撑，实际与 PCB 干涉', 'A structural bridge met the PCB'],
-        notes: [
-          [['设计意图', 'Design intent'], ['让分离的壳体区域通过杆件相连，尝试减少相对变形。', 'Link separated areas of the shell with a rod to limit relative movement.']],
-          [['装配观察', 'Observed'], ['跨接支撑增加零件与连接关系。再次装配时，杆件与 PCB 占用同一空间，出现干涉。', 'The bridge added parts and joints. In the next assembly, its rod interfered with the PCB.']],
-        ],
-        related: [['IMG-V3-IN', ['查看 V3 内侧跨接杆', 'View the V3 interior and span']]],
-      },
-      {
-        id: 'eng-support-checks', kicker: 'V3 / ASSEMBLY CHECKS', heading: ['拆杆腾出空间，整机仍偏软', 'Removing a rod made room. Flex remained.'],
-        notes: [
-          [['有杆与拆杆', 'With and without rod'], ['一次尝试在拆杆后完成装配，整机刚度仍不足。', 'One build went together after the rod was removed. Assembly stiffness remained insufficient.']],
-          [['按键机构', 'Button mechanism'], ['盖体与上盖、微动配合不良，缺少抬起限位。触发与释放需要各自的间隙。', 'The cover had fit issues at the shell and switch, and lacked an upper travel stop. Press and release each require clearance.']],
-          [['侧键与电池', 'Side board and battery'], ['侧键小板与上盖干涉，电池固定也不稳。这些问题需要在整机状态继续检查。', 'The side-button board fouled the shell and the battery was poorly retained. Both needed further checks in a full build.']],
-        ],
-      },
-    ],
-  },
-  {
     id: 'eng-built',
     headline: ['整机装配后的受力与机构检查。', 'Load and mechanism checks after assembly.'],
     lead: ['红滚轮样机完成实体总装，并检查了支撑杆、按键动作和电池固定。', 'The red-wheel prototype was fully assembled, with checks of its rod support, button travel and battery retention.'],

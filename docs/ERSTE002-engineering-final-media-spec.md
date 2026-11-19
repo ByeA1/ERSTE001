@@ -22,8 +22,10 @@
 | [IMG-F01](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-F01) | 档案实拍 · V1 外形。早期 FDM 的连续曲面与层纹。 | `p4241-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4241.jpeg` |
 | [IMG-F02](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-F02) | 档案实拍 · V1 外形。对比 FDM 外形样件、V2 与 V4 实物外观。 | `p4237-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4237.jpeg` |
 | [IMG-F03](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-F03) | 档案实拍 · V1 试握。显示低前缘及掌心隆起。 | `p4242-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4242.jpeg` |
-| [IMG-V2-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V2-MT) | STL 正式工程渲染 · 前部安装区。滚轮附近开口打断上盖前部，安装柱分列两侧。 | `route-v2-mounting.webp` | `D:/素材/stl/2.zip · M002` |
-| [IMG-V2-RB](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V2-RB) | STL 正式工程渲染 · 后部筋板。后部弧筋沿曲面延伸，部分筋与沿壳方向的筋交汇。 | `route-v2-ribs.webp` | `D:/素材/stl/2.zip · M002` |
+| [IMG-V2-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V2-MT) | STL 正式工程渲染 · 前部安装区。前部开口打断壳面；功能安装柱分立在片体上 | `detail-v2-front.webp` | `D:/素材/stl/2.zip · M002` |
+| [IMG-V2-RB](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V2-RB) | STL 正式工程渲染 · 后部筋板。弧筋沿连续壳面延伸；弧筋与纵向筋交汇 | `detail-v2-rear.webp` | `D:/素材/stl/2.zip · M002` |
+| [IMG-V2-SP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V2-SP) | STL 正式工程渲染 · 同机位壳体内侧。对应位置尚无跨接杆 | `detail-v2-span.webp` | `D:/素材/stl/2.zip · M002` |
+| [IMG-V3-SP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V3-SP) | STL 正式工程渲染 · 同机位壳体内侧。新增前部跨接杆；杆件两端接入壳体 | `detail-v3-span.webp` | `D:/素材/stl/3.zip · M004` |
 | [IMG-P04](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-P04) | 档案实拍 · V4 装配。记录红滚轮样机的整机装配状态。 | `p4240-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4240.jpeg` |
 | [IMG-S01](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-S01) | 档案实拍 · V4 装配。在实物上定位裸壳筋板、跨接杆与安装柱。 | `p4236-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4236.jpeg` |
 | [IMG-V4-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-MT) | STL 正式工程渲染 · 前部安装区。开口下方可见安装柱和前部片体，保留底缘与跨杆接点作为对照。 | `route-v4-mounting.webp` | `D:/素材/stl/4.zip · M006` |
@@ -35,6 +37,7 @@
 | [IMG-Q01](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-Q01) | 档案实拍 · 路线复盘。用裸壳实物定位前部开口和安装区域。 | `p4235-1536.webp` | `00_原始附件/批次B_IMG4235-4244/IMG_4235.jpeg` |
 
 工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)
+V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。
 
 ## 需补充的验证资料
 

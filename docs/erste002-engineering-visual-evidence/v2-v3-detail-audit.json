@@ -1,0 +1,98 @@
+{
+  "camera": {
+    "position": [
+      -48,
+      0,
+      -210
+    ],
+    "target": [
+      0,
+      0,
+      11
+    ],
+    "up": [
+      1,
+      0,
+      0
+    ],
+    "height": 81,
+    "width": 153,
+    "pixels": [
+      1800,
+      954
+    ]
+  },
+  "coordinateUnits": null,
+  "transform": "identity",
+  "method": "Shell only. Matching orthographic view and pixels per source unit. Annotation layer composed by the engineering page.",
+  "figures": [
+    {
+      "view": "v2-front",
+      "version": "V2",
+      "members": [
+        "M002"
+      ],
+      "file": "detail-v2-front.webp",
+      "crop": [
+        106,
+        64,
+        900,
+        854
+      ],
+      "width": 794,
+      "height": 790,
+      "sha256": "d98e9cb08444d3cc341112b0eb4a2f460c36fa5d5d218853cb1fe9e893b8c559"
+    },
+    {
+      "view": "v2-rear",
+      "version": "V2",
+      "members": [
+        "M002"
+      ],
+      "file": "detail-v2-rear.webp",
+      "crop": [
+        900,
+        64,
+        1694,
+        854
+      ],
+      "width": 794,
+      "height": 790,
+      "sha256": "844dccf8fa2a07dd7f5a3197ab048246bf75780ba9802b0c00a47d9fee0c64f8"
+    },
+    {
+      "view": "v2-span",
+      "version": "V2",
+      "members": [
+        "M002"
+      ],
+      "file": "detail-v2-span.webp",
+      "crop": [
+        0,
+        0,
+        1800,
+        954
+      ],
+      "width": 1800,
+      "height": 954,
+      "sha256": "f45786975170ca043199e25258116d1c81b67842d88332f76c9329e7d36c408a"
+    },
+    {
+      "view": "v3-span",
+      "version": "V3",
+      "members": [
+        "M004"
+      ],
+      "file": "detail-v3-span.webp",
+      "crop": [
+        0,
+        0,
+        1800,
+        954
+      ],
+      "width": 1800,
+      "height": 954,
+      "sha256": "8d84bd93fa1f8aed9cebc232b22d1e530f52bbb2362c9838088a787ca6ffa7d8"
+    }
+  ]
+}

@@ -164,6 +164,41 @@ html[data-project-hosted] .archive-local-header { display: none; }
 .history-notes dd { color: var(--ink); font-size: 14px; line-height: 1.55; }
 #media-evo-built img[src$="/p4240-1536.webp"] { width: 230%; height: auto; inset: -54% auto auto -57%; }
 .related-figure { display: inline-block; margin-top: 9px; color: var(--red); font-size: 13px; line-height: 1.4; }
+.annotated-chapter .chapter-title { margin-bottom: 24px; }
+.marked-study, .marked-grid { display: grid; gap: clamp(12px,1.2vw,20px); }
+.marked-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.rib-study .marked-study { grid-template-columns: minmax(0, 3.45fr) minmax(220px, 1fr); align-items: center; }
+.plate-method, .plate-heading { font: 12px/1.4 var(--mono); letter-spacing: .03em; }
+.plate-method { color: var(--muted); margin-bottom: 12px; }
+.plate-heading { color: var(--ink); border-top: 1px solid #65524f; padding-block: 10px; font-weight: 600; }
+.marked-plate .image-open { border: 0; outline-offset: 2px; }
+.marked-plate .image-open:hover { box-shadow: 0 0 0 1px var(--red); }
+.mark-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mark-lines path, .mark-lines circle { vector-effect: non-scaling-stroke; fill: none; stroke: #ff7267; stroke-width: 1.6; }
+.mark-lines .mark-outline { stroke: #1a1516; stroke-width: 3.6; opacity: .8; }
+.mark-lines circle { fill: #322322; }
+.mark-pin { position: absolute; display: grid; place-items: center; translate: -50% -50%; pointer-events: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ff8279; background: #2b1c1d; color: #ffc4bf; font: 600 11px var(--mono); }
+.plate-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.plate-legend li { display: flex; gap: 7px; align-items: baseline; color: var(--ink); font-size: 15px; line-height: 1.45; }
+.plate-legend b { color: var(--red); font: 600 12px/1.3 var(--mono); }
+.marked-plate figcaption { display: block; border-top: 1px solid var(--line); margin-top: 10px; }
+.marked-plate figcaption span { margin-inline-start: 9px; }
+.study-readout { display: grid; gap: 0 20px; }
+.span-study .study-readout { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.study-readout > li { padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.study-readout > li > strong { color: var(--red); font: 600 12px/1.3 var(--mono); letter-spacing: .04em; }
+.study-readout p { margin-top: 6px; color: var(--ink); font-size: 16px; line-height: 1.48; }
+.plate-boundary, .plate-secondary { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.annotated-chapter .study-tray { margin-top: 15px; }
+.plate-secondary { padding: 0 12px 12px; }
+@media (max-width: 1000px) {
+  .rib-study .marked-study { grid-template-columns: 1fr; }
+  .rib-study .study-readout { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .marked-grid, .annotated-chapter .study-readout { grid-template-columns: 1fr; }
+  .plate-legend li, .study-readout p { font-size: 14px; }
+}
 .evolution-threads { margin-block: 27px 22px; border-block: 1px solid var(--line); }
 .evolution-threads h3 { margin: 9px 0; font-size: 16px; }
 .evolution-thread { display: grid; grid-template-columns: minmax(90px, .55fr) minmax(0, 4fr); align-items: baseline; border-top: 1px solid var(--line); }

@@ -29,6 +29,14 @@ for (const record of stl) {
   const bytes = await readFile(join('public/cases/erste002/assets/engineering',record.file));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,record.file);
 }
+const detailAudit = JSON.parse(await readFile('docs/erste002-engineering-visual-evidence/v2-v3-detail-audit.json','utf8'));
+const [front, rear, beforeBridge, afterBridge] = detailAudit.figures;
+assert.deepEqual([front.width, front.height], [rear.width, rear.height]);
+assert.deepEqual(beforeBridge.crop, afterBridge.crop);
+for (const record of detailAudit.figures) {
+  const bytes = await readFile(join('public/cases/erste002/assets/engineering',record.file));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,record.file);
+}
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const report = { preview: url, browser: browser.version(), checks: [], screenshots: [], errors: [] };
@@ -91,7 +99,17 @@ try {
     assert.equal(await page.locator('.engineering-case').count(),cases.length);
     assert.equal(await page.locator('.history-study').count(),historicalChapters.flatMap(chapter=>chapter.studies).length);
     assert.equal(await page.locator('.figure-plate,[data-media-kind="plate"],.material-card').count(),0);
-    assert.equal(await page.locator('figure[data-media-kind="stl"]').count(),18);
+    assert.equal(await page.locator('figure[data-media-kind="stl"]').count(),20);
+    for (const [section, rows, expectedPins] of [['eng-evolution', [front,rear], 4], ['eng-support', [beforeBridge,afterBridge], 4]]) {
+      const plates = page.locator('#'+section+' .marked-plate');
+      assert.equal(await plates.count(),2);
+      assert.equal(await plates.locator('.mark-pin').count(),expectedPins);
+      const images = await plates.locator('img').evaluateAll(nodes=>nodes.map(node=>({
+        file:node.getAttribute('src').split('/').at(-1), w:node.clientWidth, h:node.clientHeight
+      })));
+      assert.deepEqual(images.map(image=>image.file),rows.map(row=>row.file));
+      assert.ok(Math.abs(images[0].w-images[1].w)<=1 && Math.abs(images[0].h-images[1].h)<=1,section);
+    }
     assert.deepEqual(await page.locator('figure[data-media-id] figcaption').evaluateAll(nodes=>nodes.map(node=>node.id)),ids);
     assert.doesNotMatch(await page.locator('main').innerText(),/收件包|package [0-9]|\b[A-E][1-3] \/|unassigned|临时占位/i);
     assert.match(await page.locator('#eng-current').innerText(),lang === 'zh' ? /倾向传统上下壳/ : /favours a conventional upper and lower shell/);
@@ -111,6 +129,13 @@ try {
   }
 
   const page = await openPage({width:1440,height:900});
+  await visit(page,'zh','eng-support');
+  const spanOpener = page.locator('#media-v3-span button');
+  await spanOpener.click();
+  assert.equal(await page.locator('.media-dialog').getAttribute('data-media-slot'),'v3-span');
+  await page.locator('.media-dialog img').evaluate(image=>image.decode());
+  await page.keyboard.press('Escape');
+  assert.ok(await spanOpener.evaluate(button=>document.activeElement === button));
   for (const id of ids) await visit(page,'zh',id);
   for (const thread of threads) {
     for (const [,target,[label]] of thread.links) {

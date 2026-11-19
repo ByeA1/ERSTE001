@@ -2,10 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { chapters, cases, media, structuralChanges } from '../content/erste002-engineering-visual.mjs';
 import { stages, historicalChapters, threads } from '../content/erste002-engineering-history.mjs';
 import { furtherEvidence, mediaSpecs, meshViews } from '../content/erste002-engineering-media-spec.mjs';
+import { annotatedChapters, markedPlates } from '../content/erste002-engineering-annotations.mjs';
 
 const repo = new URL('../', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('public/cases/erste002/engineering-assets.json', repo), 'utf8'));
 const meshAudit = JSON.parse(await readFile(new URL('docs/erste002-engineering-visual-evidence/route-stl-audit.json', repo), 'utf8'));
+const detailAudit = JSON.parse(await readFile(new URL('docs/erste002-engineering-visual-evidence/v2-v3-detail-audit.json', repo), 'utf8'));
 const assetRoot = './assets/engineering/';
 const usedSlots = [];
 const escape = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -18,7 +20,9 @@ function fileFor(slot) {
   if (!spec) throw new Error(`Unmapped figure: ${slot}`);
   if (spec.version) {
     const source = meshAudit.packages.find(record=>record.version === spec.version);
-    const image = source?.images.find(record=>record.view === spec.view);
+    const image = markedPlates[slot]
+      ? detailAudit.figures.find(record=>record.view === markedPlates[slot].view && record.version === spec.version)
+      : source?.images.find(record=>record.view === spec.view);
     if (!image) throw new Error(`Missing audited mesh view: ${slot}`);
     return { ...image, provenance: `${source.source} · ${image.members.join(', ')}` };
   }
@@ -104,6 +108,41 @@ function historicalStudy(record) {
   </article>`;
 }
 
+function markedPicture(slot) {
+  const { frame:[w,h], title, marks } = markedPlates[slot];
+  const spec = mediaSpecs[slot];
+  const asset = fileFor(slot);
+  const alt = spec.caption.map((line,i)=>`${line} / ${marks.map(({n,label})=>n+' '+label[i]).join(' · ')}`);
+  const pin = (n,[x,y])=>`<span class="mark-pin" aria-hidden="true" style="left:${x/w*100}%;top:${y/h*100}%">${n}</span>`;
+  const drawing = `<svg class="mark-lines" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    ${marks.map(mark=>mark.paths.map(d=>`<path class="mark-outline" d="${d}"/><path d="${d}"/>`).join('') + mark.targets.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7"/>`).join('')).join('')}
+    </svg>` + marks.map(({n,at,secondAt})=>pin(n,at)+(secondAt ? pin(n,secondAt) : '')).join('');
+  const visual = `<p class="plate-heading">${localized(title)}</p>
+    <button type="button" class="image-open framed-image" style="--plate-ratio:${asset.width}/${asset.height}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
+      <img width="${asset.width}" height="${asset.height}" src="${assetRoot}${asset.file}" loading="lazy" decoding="async" alt="${escape(alt[0])}" data-alt-zh="${escape(alt[0])}" data-alt-en="${escape(alt[1])}">
+      ${drawing}<span class="zoom-mark" aria-hidden="true">↗</span>
+    </button>
+    <ul class="plate-legend">${marks.map(({n,label})=>`<li><b>${n}</b>${localized(label)}</li>`).join('')}</ul>`;
+  return figure(slot,visual,spec.caption,'stl',{className:'marked-plate'});
+}
+
+function annotatedChapter(id) {
+  const record = annotatedChapters[id];
+  const note = ({id,label,text})=>`<li${id ? ` id="${id}" data-topic` : ''}><strong>${localized(label)}</strong><p>${localized(text)}</p></li>`;
+  return `<section class="chapter annotated-chapter ${record.className}" id="${id}" data-chapter>
+    ${sectionTitle(id,record.headline)}
+    <div class="marked-study">
+      <div class="marked-geometry">
+        ${t(...record.method,'p','class="plate-method"')}
+        <div class="marked-grid">${record.slots.map(markedPicture).join('')}</div>
+      </div>
+      <ol class="study-readout">${record.notes.map(note).join('')}</ol>
+    </div>
+    ${record.boundary ? t(...record.boundary,'p','class="plate-boundary"') : ''}
+    ${record.secondary ? tray(['同轮其他装配观察','Other observations from this build'],t(...record.secondary,'p','class="plate-secondary"')) : ''}
+  </section>`;
+}
+
 function meshGallery(title, slots, className = '') {
   return `<aside class="geometry-shelf">
     <div><h3>${localized(title)}</h3>${t('STL 几何','STL geometry','p')}</div>
@@ -155,6 +194,8 @@ ${versionComparison()}
   <p class="stage-transition" id="milestone-fdm">${t('外形确定后，下一步是给按键运动和内部固定建立独立接口。','Once the grip was set, the next build needed separate interfaces for button travel and internal mounts.')} <a href="#eng-evolution">${t('看 V2 分件与首轮 MJF','See the V2 part split and first MJF')} ↗</a></p>
 </section>
 
+${annotatedChapter('eng-evolution')}
+${annotatedChapter('eng-support')}
 ${historicalChapters.map(historyChapter).join('')}
 
 <section class="chapter decisions-chapter" data-chapter id="eng-decisions">
@@ -225,11 +266,12 @@ const specDoc = [
   ...usedSlots.map(slot => {
     const spec = mediaSpecs[slot];
     const asset = fileFor(slot);
-    const purpose = spec.version ? 'STL 正式工程渲染 · ' + meshViews[spec.view].label[0] + '。' + spec.caption[0] : '档案实拍 · ' + spec.section + '。' + spec.purpose;
+    const purpose = spec.version ? 'STL 正式工程渲染 · ' + meshViews[spec.view].label[0] + '。' + (markedPlates[slot]?.marks.map(mark=>mark.label[0]).join('；') || spec.caption[0]) : '档案实拍 · ' + spec.section + '。' + spec.purpose;
     return '| [' + spec.id + '](' + pageUrl + '#' + spec.id + ') | ' + purpose + ' | `' + asset.file + '` | `' + asset.provenance + '` |';
   }),
   '',
   '工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)',
+  'V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。',
   '',
   '## 需补充的验证资料',
   '',
