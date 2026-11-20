@@ -32,13 +32,15 @@
     return curtain;
   }
 
-  function afterAnimation(element, callback, timeout) {
+  function afterAnimation(element, callback) {
+    const time = getComputedStyle(element).animationDuration;
+    const duration = parseFloat(time) * (time.endsWith('ms') ? 1 : 1000);
     const done = () => {
       clearTimeout(safety);
       element.removeEventListener('animationend', done);
       callback();
     };
-    const safety = setTimeout(done, timeout);
+    const safety = setTimeout(done, (Number.isFinite(duration) ? duration : 0) + 85);
     element.addEventListener('animationend', done);
   }
 
@@ -63,7 +65,7 @@
       clearTimeout(safety);
       if (curtain !== panel || panel.dataset.phase !== 'hold') return;
       panel.dataset.phase = 'reveal';
-      afterAnimation(panel, () => { if (curtain === panel) clear(); }, 330);
+      afterAnimation(panel, () => { if (curtain === panel) clear(); });
     };
     const safety = setTimeout(reveal, current === 'product' ? 650 : 70);
     if (current === 'product' && document.body.dataset.projectReady === 'loading') {
@@ -90,7 +92,7 @@
       if (curtain !== panel) return;
       try { sessionStorage.setItem(key, JSON.stringify({ target:identity(next), at:Date.now() })); } catch {}
       location.assign(next.href);
-    }, 250);
+    });
   });
 
   // A cached document can be restored with its old exit curtain still mounted.
