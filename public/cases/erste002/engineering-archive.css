@@ -90,6 +90,12 @@ html[data-project-hosted] #scroller {
   inset-block-start: var(--project-toolbar-inset,0px);
 }
 html[data-project-hosted] .archive-local-header { inset-block-start: var(--project-toolbar-inset,0px); }
+html[data-project-hosted][data-project-toolbar-docked] .archive-local-header { display: none; }
+html[data-project-hosted][data-project-toolbar-docked] #scroller {
+  inset-block-start: 0;
+  padding-block-start: var(--project-toolbar-inset,0px);
+  scroll-padding-block-start: var(--project-toolbar-inset,0px);
+}
 .skip-archive { position: fixed; inset: 8px auto auto 8px; z-index: 30; padding: 10px 16px; background: var(--bg); transform: translateY(-160%); }
 .skip-archive:focus { transform: none; }
 #engineering-archive { margin-inline: auto; width: min(1460px, calc(100% - 2 * var(--edge))); }

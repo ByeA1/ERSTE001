@@ -229,6 +229,18 @@ async function prepareProject(frame: HTMLIFrameElement, signal: AbortSignal) {
 function presentFrame(frame: HTMLIFrameElement, signal: AbortSignal) {
   if (signal.aborted || frame !== activeFrame) return;
   frame.inert = false;
+  const doc = interfaces.get(frame)?.document;
+  const action = doc?.querySelector<HTMLAnchorElement>('a[data-project-toolbar-action][href]');
+  const { toolbarZh: zh, toolbarEn: en } = action?.dataset ?? {};
+  if (action && zh && en) {
+    siteNavigation.setCaseAction({ zh, en, run: () => {
+      if (frame === activeFrame && !frame.inert && frame.contentDocument === doc) action.click();
+    } });
+    doc?.documentElement.setAttribute('data-project-toolbar-docked', '');
+  } else {
+    siteNavigation.setCaseAction();
+    doc?.documentElement.removeAttribute('data-project-toolbar-docked');
+  }
   interfaces.get(frame)?.present();
   // The host may now attach before a slow module finishes evaluating. Re-send
   // visibility at presentation, when the project's message listeners exist.

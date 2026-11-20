@@ -7,11 +7,13 @@ class SiteNavigation {
   private readonly toggle: HTMLButtonElement;
   private readonly menu: HTMLElement;
   private readonly close: HTMLButtonElement;
+  private readonly caseAction: HTMLButtonElement;
   private readonly projectLinks: HTMLElement;
   private timer = 0;
   private compact = matchMedia('(max-width:640px), (pointer:coarse) and (orientation:portrait) and (max-width:1000px)');
   private switchProject?: (id: string) => void;
   private back?: () => void;
+  private runCaseAction?: () => void;
 
   constructor() {
     this.root.className = 'site-navigation';
@@ -21,6 +23,7 @@ class SiteNavigation {
       <div class="site-nav-meta"><span>Product Design</span><span>2026</span></div>
       <button class="site-nav-toggle" type="button" aria-controls="site-nav-menu"><span aria-hidden="true" class="site-nav-glyph">☰</span><b></b></button>
       <div class="site-nav-language">${languageControls()}</div>
+      <button class="site-nav-case-action" type="button" hidden><span aria-hidden="true">↶</span><span class="site-nav-action-label"></span></button>
       <button type="button" class="project-case-close"><span class="action-icon" aria-hidden="true">←</span><span class="action-label" data-zh="返回终端" data-en="Back to terminal">返回终端</span></button>
       <div id="site-nav-menu" class="site-nav-menu" hidden>
         <div class="site-nav-links"></div><div class="site-nav-menu-meta"></div>
@@ -28,6 +31,7 @@ class SiteNavigation {
     this.toggle = this.root.querySelector('.site-nav-toggle')!;
     this.menu = this.root.querySelector('.site-nav-menu')!;
     this.close = this.root.querySelector('.project-case-close')!;
+    this.caseAction = this.root.querySelector('.site-nav-case-action')!;
     this.projectLinks = this.root.querySelector('.site-nav-links')!;
     for (const project of projects.filter(item => item.page && item.shortcut !== false)) {
       const button = document.createElement('button');
@@ -38,6 +42,10 @@ class SiteNavigation {
       this.projectLinks.append(button);
     }
     this.close.addEventListener('click', () => this.back?.());
+    this.caseAction.addEventListener('click', () => {
+      this.expand(false);
+      this.runCaseAction?.();
+    });
     this.toggle.addEventListener('click', () => this.expand(this.menu.hidden));
     this.root.addEventListener('pointerenter', () => clearTimeout(this.timer));
     this.root.addEventListener('pointerleave', () => this.schedule());
@@ -64,11 +72,13 @@ class SiteNavigation {
   }
 
   hideProject() {
+    this.setCaseAction();
     this.root.remove();
     this.expand(false);
   }
 
   showProject(panel: HTMLElement, project: ProjectDefinition, select: (id: string) => void, back: () => void) {
+    this.setCaseAction();
     this.switchProject = select;
     this.back = back;
     this.root.dataset.theme = project.navigationTheme ?? 'light';
@@ -84,6 +94,17 @@ class SiteNavigation {
   }
 
   focus() { this.root.focus({ preventScroll: true }); }
+
+  setCaseAction(action?: { zh: string; en: string; run: () => void }) {
+    this.runCaseAction = action?.run;
+    this.caseAction.hidden = !action;
+    this.root.toggleAttribute('data-case-action', Boolean(action));
+    if (!action) return;
+    const label = this.caseAction.querySelector<HTMLElement>('.site-nav-action-label')!;
+    label.dataset.zh = action.zh;
+    label.dataset.en = action.en;
+    label.textContent = t(action.zh, action.en);
+  }
 
   private expand(open: boolean) {
     this.menu.hidden = !open;

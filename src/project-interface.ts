@@ -243,6 +243,7 @@ export class ProjectInterface {
     this.events.abort();
     this.document.head.querySelector('style[data-terminal-interface]')?.remove();
     delete this.document.documentElement.dataset.projectHosted;
+    this.document.documentElement.removeAttribute('data-project-toolbar-docked');
     this.toolbar?.disconnect();
     this.document.documentElement.style.removeProperty('--project-toolbar-inset');
     this.document.documentElement.style.removeProperty('--project-body-padding');
