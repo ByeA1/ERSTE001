@@ -23,8 +23,8 @@ class SiteNavigation {
       <div class="site-nav-meta"><span>Product Design</span><span>2026</span></div>
       <button class="site-nav-toggle" type="button" aria-controls="site-nav-menu"><span aria-hidden="true" class="site-nav-glyph">☰</span><b></b></button>
       <div class="site-nav-language">${languageControls()}</div>
-      <button class="site-nav-case-action" type="button" hidden><span aria-hidden="true">↶</span><span class="site-nav-action-label"></span></button>
-      <button type="button" class="project-case-close"><span class="action-icon" aria-hidden="true">←</span><span class="action-label" data-zh="返回终端" data-en="Back to terminal">返回终端</span></button>
+      <button class="site-nav-case-action" type="button" hidden><span class="site-nav-action-label"></span><span class="site-nav-compact-label" aria-hidden="true"></span></button>
+      <button type="button" class="project-case-close" data-aria-zh="返回终端" data-aria-en="Back to terminal"><span class="action-icon" aria-hidden="true">←</span><span class="action-label" data-zh="返回终端" data-en="Back to terminal">返回终端</span><span class="site-nav-compact-label" aria-hidden="true" data-zh="终端" data-en="Terminal">终端</span></button>
       <div id="site-nav-menu" class="site-nav-menu" hidden>
         <div class="site-nav-links"></div><div class="site-nav-menu-meta"></div>
       </div>`;
@@ -95,15 +95,23 @@ class SiteNavigation {
 
   focus() { this.root.focus({ preventScroll: true }); }
 
-  setCaseAction(action?: { zh: string; en: string; run: () => void }) {
+  setCaseAction(action?: { zh: string; en: string; shortZh?: string; shortEn?: string; run: () => void }) {
     this.runCaseAction = action?.run;
     this.caseAction.hidden = !action;
     this.root.toggleAttribute('data-case-action', Boolean(action));
     if (!action) return;
-    const label = this.caseAction.querySelector<HTMLElement>('.site-nav-action-label')!;
-    label.dataset.zh = action.zh;
-    label.dataset.en = action.en;
-    label.textContent = t(action.zh, action.en);
+    this.caseAction.dataset.ariaZh = action.zh;
+    this.caseAction.dataset.ariaEn = action.en;
+    const labels = [
+      ['.site-nav-action-label', action.zh, action.en],
+      ['.site-nav-compact-label', action.shortZh ?? action.zh, action.shortEn ?? action.en],
+    ];
+    for (const [selector, zh, en] of labels) {
+      const label = this.caseAction.querySelector<HTMLElement>(selector)!;
+      label.dataset.zh = zh;
+      label.dataset.en = en;
+    }
+    localize(this.root);
   }
 
   private expand(open: boolean) {

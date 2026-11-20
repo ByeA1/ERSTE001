@@ -231,9 +231,9 @@ function presentFrame(frame: HTMLIFrameElement, signal: AbortSignal) {
   frame.inert = false;
   const doc = interfaces.get(frame)?.document;
   const action = doc?.querySelector<HTMLAnchorElement>('a[data-project-toolbar-action][href]');
-  const { toolbarZh: zh, toolbarEn: en } = action?.dataset ?? {};
+  const { toolbarZh: zh, toolbarEn: en, toolbarShortZh: shortZh, toolbarShortEn: shortEn } = action?.dataset ?? {};
   if (action && zh && en) {
-    siteNavigation.setCaseAction({ zh, en, run: () => {
+    siteNavigation.setCaseAction({ zh, en, shortZh, shortEn, run: () => {
       if (frame === activeFrame && !frame.inert && frame.contentDocument === doc) action.click();
     } });
     doc?.documentElement.setAttribute('data-project-toolbar-docked', '');

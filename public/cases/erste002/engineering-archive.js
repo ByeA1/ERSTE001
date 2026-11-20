@@ -111,7 +111,7 @@ function store() {
 function readingTop() {
   const top = scroller.getBoundingClientRect().top;
   if (root.hasAttribute('data-project-toolbar-docked')) {
-    return top + (parseFloat(root.style.getPropertyValue('--project-toolbar-inset')) || 0);
+    return Math.max(top, parseFloat(root.style.getPropertyValue('--project-toolbar-inset')) || 0);
   }
   return Math.max(top, toolbar.getBoundingClientRect().bottom);
 }

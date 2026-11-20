@@ -25,10 +25,15 @@ export class ProjectInterface {
     if (this.events.signal.aborted || this.frame.hidden || !this.frame.isConnected) return;
     const bar = this.frame.parentElement?.querySelector<HTMLElement>('.site-navigation');
     if (!bar) return;
-    const inset = Math.max(0, Math.ceil(bar.getBoundingClientRect().bottom - this.frame.getBoundingClientRect().top + 6));
+    const bounds = bar.getBoundingClientRect();
+    const frameTop = this.frame.getBoundingClientRect().top;
+    const inset = Math.max(0, Math.ceil(bounds.bottom - frameTop + 6));
+    const top = Math.max(0, Math.floor(bounds.top - frameTop));
     const root = this.document.documentElement;
-    if (root.style.getPropertyValue('--project-toolbar-inset') === `${inset}px`) return;
+    if (root.style.getPropertyValue('--project-toolbar-inset') === `${inset}px` &&
+      root.style.getPropertyValue('--project-toolbar-top') === `${top}px`) return;
     root.style.setProperty('--project-toolbar-inset', `${inset}px`);
+    root.style.setProperty('--project-toolbar-top', `${top}px`);
     this.frame.contentWindow?.dispatchEvent(new Event('resize'));
   };
   private lastPolicy = "";
@@ -246,6 +251,7 @@ export class ProjectInterface {
     this.document.documentElement.removeAttribute('data-project-toolbar-docked');
     this.toolbar?.disconnect();
     this.document.documentElement.style.removeProperty('--project-toolbar-inset');
+    this.document.documentElement.style.removeProperty('--project-toolbar-top');
     this.document.documentElement.style.removeProperty('--project-body-padding');
     this.document.querySelectorAll('[data-project-fixed-root]').forEach(element => element.removeAttribute('data-project-fixed-root'));
     this.observer.disconnect();

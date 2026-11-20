@@ -143,8 +143,16 @@
 .project-case .site-nav-language { order: 2; }
 .project-case .site-nav-language .terminal-language { gap: 2px; }
 .project-case .site-nav-language .terminal-language button { min-height: 44px; }
+.project-case .site-navigation[data-case-action] {
+  border-color: color-mix(in srgb, var(--nav-ink) 12%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+.site-nav-compact-label { display: none; }
 .project-case .site-nav-case-action {
   order: 3;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -152,21 +160,50 @@
   min-height: 44px;
   min-width: 0;
   padding: 0 11px;
-  border: 1px solid color-mix(in srgb, var(--nav-accent) 46%, transparent);
+  border: 0;
   color: inherit;
-  background-color: color-mix(in srgb, var(--nav-accent) 15%, transparent);
+  background: transparent;
   font: inherit;
   font-weight: 650;
   line-height: 1.2;
   scale: none;
 }
-.site-nav-case-action > [aria-hidden] { color: var(--nav-accent); font-size: 15px; }
+.project-case .site-nav-case-action::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 5px 0;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--nav-accent) 37%, transparent);
+  background: color-mix(in srgb, var(--nav-accent) 13%, transparent);
+}
 .site-nav-case-action .site-nav-action-label { min-width: 0; text-align: center; }
 .project-case .site-nav-case-action:hover {
-  background-color: color-mix(in srgb, var(--nav-accent) 24%, transparent);
   filter: none;
   scale: none;
 }
+.project-case .site-nav-case-action:hover::before {
+  background: color-mix(in srgb, var(--nav-accent) 23%, transparent);
+}
+html .project-case .site-navigation[data-theme][data-case-action] button.project-case-close {
+  grid-template-columns: 16px auto;
+  gap: 6px;
+  padding-inline: 4px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--nav-ink);
+  scale: none;
+  filter: none;
+}
+html .project-case .site-navigation[data-theme][data-case-action] button.project-case-close > .action-icon {
+  border: 0;
+  color: var(--nav-accent);
+}
+html .project-case .site-navigation[data-theme][data-case-action] button.project-case-close > .action-label { padding: 0; }
+.project-case .site-navigation[data-case-action] .project-case-close:not(:disabled):is(:hover,:focus-visible) { color: var(--nav-accent); }
 .project-case .project-case-close {
   order: 3;
   gap: 8px;
@@ -223,11 +260,29 @@
   box-shadow:0 5px 20px #00000008;white-space:normal;
  }
  .project-case .site-navigation[data-case-action] {
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) 44px;
-  grid-template-areas:'back project action portfolio';
-  gap:4px;
+  grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr) 44px;
+  grid-template-areas:'back back project action portfolio';
+  gap:0;
+  padding-inline:8px;
  }
- .project-case .site-nav-case-action {grid-area:action;padding-inline:5px;gap:4px;}
+ .project-case .site-nav-case-action {
+  grid-area:action;justify-self:end;min-width: min(100%,58px);padding-inline:8px;
+ }
+ .project-case .site-navigation[data-case-action] :is(.site-nav-action-label,.project-case-close > .action-label) {display:none;}
+ .project-case .site-navigation[data-case-action] .site-nav-compact-label {display:block;white-space:nowrap;}
+ html .project-case .site-navigation[data-theme][data-case-action] button.project-case-close > .site-nav-compact-label {
+  align-self:center;color:inherit;font:inherit;
+ }
+ .project-case .site-navigation[data-case-action] .site-nav-project {letter-spacing:.075em;font-weight:700;}
+ .project-case .site-navigation[data-case-action] .site-nav-toggle {
+  position:relative;width:44px;-webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ .project-case .site-navigation[data-case-action] .site-nav-toggle::before {
+  content:'';position:absolute;inset-block:10px;inset-inline-start:5px;width:1px;background:var(--nav-edge);
+ }
+ .project-case .site-navigation[data-case-action] .site-nav-toggle:not([aria-expanded=true]) .site-nav-glyph {
+  display:block;width:14px;height:8px;font-size:0;border-block:1px solid currentColor;
+ }
  .project-case .site-nav-project { display:block;grid-area:project;font-size:12px;line-height:1;letter-spacing:.025em;font-weight:750; }
  .project-case .site-nav-meta { display:none; }
  .project-case .site-nav-toggle { grid-area:portfolio;justify-self:end;justify-content:center;width:44px;height:44px;min-height:44px;padding:0; }
