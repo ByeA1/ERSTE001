@@ -31,6 +31,6 @@
 | E8 V5 状态 | V5 正式文件为上盖与按键盖 STL | 完成结构、按键和电池装入路径三类修改 | 档案无 V5 实物与性能验证记录 | IMG-V5-UP、IMG-V5-IN、IMG-V5-KEY |
 | F1 路线复盘 | 五版网格及定性样机反馈 | 前部开口阻断传力，加杆占用装配空间。设计者针对 ERSTE002 倾向传统上下壳 | 两种结构无同条件质量或刚度对照 | IMG-V2-MT、IMG-V2-RB、IMG-V3-IN、IMG-Q01 |
 
-原件按 ZIP 哈希和 STL 成员指纹追溯。1–4 号 ZIP 与本地归档同名原件哈希一致。最新版 5 号 ZIP 包含微调后的上盖 1.7.2 与原按键盖 1.7.2；按键盖 STL 内容没有变化。V5 整体与上盖局部图已随新上盖更新，所有正式渲染保留网格原始坐标，对比视图统一机位、比例与裁切。 [STL 核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)
+原件按 ZIP 哈希和 STL 指纹追溯。1–4 号 ZIP 与本地归档同名原件哈希一致。V5 当前源文件位于 `D:/素材/stl/5`：上盖为 1.7.3，按键盖仍为 1.7.2，按键盖 STL 哈希与上次更新一致。V5 整体与上盖局部图已随新上盖更新，所有正式渲染保留网格原始坐标，对比视图统一机位、比例与裁切。 [STL 核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)
 
 照片身份依据 `_archive/ERSTE002/ERSTE002_Engineering_Archive/photo-index.json` 和设计者记录。公开页聚焦结构主线；表中图号同时覆盖公开图件与档案保留图件。实物观察、设计者分析、网格可见项与待补验证资料分别归档。 [图片清单与补充证据](ERSTE002-engineering-final-media-spec.md)

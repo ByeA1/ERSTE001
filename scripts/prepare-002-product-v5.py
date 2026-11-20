@@ -42,14 +42,20 @@ def members(version, folder):
     audit = json.loads((EVIDENCE / 'route-stl-audit.json').read_text(encoding='utf-8'))
     pack = next(item for item in audit['packages'] if item['version'] == version)
     path = folder / Path(pack['source']).name
-    assert sha(path.read_bytes()) == pack['sha256'], f'Unexpected STL archive {path.name}'
-    with ZipFile(path) as archive:
+    def checked(member, raw):
+        assert sha(raw) == member['sha256'], member['file']
+        faces = np.frombuffer(raw, dtype=STL_TRIANGLE, offset=84)['points']
+        assert len(faces) == member['triangles']
+        return member, faces
+
+    if pack.get('sourceKind') == 'directory':
         for member in pack['members']:
-            raw = archive.read(member['file'])
-            assert sha(raw) == member['sha256']
-            faces = np.frombuffer(raw, dtype=STL_TRIANGLE, offset=84)['points']
-            assert len(faces) == member['triangles']
-            yield member, faces
+            yield checked(member, (path / member['file']).read_bytes())
+    else:
+        assert sha(path.read_bytes()) == pack['sha256'], f'Unexpected STL archive {path.name}'
+        with ZipFile(path) as archive:
+            for member in pack['members']:
+                yield checked(member, archive.read(member['file']))
 
 def section_clearance(triangles, lo, hi):
     """Minimum shell Z over an XY rectangle, clipping each overlapping triangle."""

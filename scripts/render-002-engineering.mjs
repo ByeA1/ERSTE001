@@ -21,10 +21,10 @@ for(const parent of report.records){
  if(parent.sha256 && createHash('sha256').update(await fs.readFile(parent.locator)).digest('hex')!==parent.sha256)
   throw Error('Source changed since inventory; rescan before rendering: '+parent.locator);
  for(const member of parent.members??[parent])if(member.geometry?.parser.startsWith('STL')){
-  const data=parent.members ? execFileSync('python',['-c',
-   'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); sys.stdout.buffer.write(z.read(sys.argv[2]))',parent.locator,member.originalName],{maxBuffer:256*1024*1024}) : await fs.readFile(parent.locator);
+  const data=parent.members && !member.locator ? execFileSync('python',['-c',
+   'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); sys.stdout.buffer.write(z.read(sys.argv[2]))',parent.locator,member.originalName],{maxBuffer:256*1024*1024}) : await fs.readFile(member.locator ?? parent.locator);
   if(createHash('sha256').update(data).digest('hex')!==member.sha256)throw Error('Mesh changed since inventory: '+member.locator);
-  rows.push({data,source:member,package:parent.originalName,packageHash:parent.sha256});
+  rows.push({data,source:member,package:parent.originalName,packageHash:parent.sha256 ?? parent.locator});
  }
 }
 if(!rows.length)throw Error('No readable STL meshes in the local inventory.');

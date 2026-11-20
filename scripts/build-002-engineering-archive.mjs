@@ -172,7 +172,7 @@ ${annotatedChapter('eng-support')}
 
 <section class="chapter" data-chapter id="eng-v5-current">
   <div class="archive-split">
-    ${sectionTitle('eng-v5-current',['当前设计 · V5','Current design · V5'],['上盖与按键盖 1.7.2。设计已完成，尚无同版样机或性能验证记录。','Upper shell and button covers 1.7.2. The design is complete; no matching prototype or performance test is documented.'])}
+    ${sectionTitle('eng-v5-current',['当前设计 · V5','Current design · V5'],['上盖 1.7.3，按键盖 1.7.2。设计已完成，尚无同版样机或性能验证记录。','Upper shell 1.7.3 and button covers 1.7.2. The design is complete; no matching prototype or performance test is documented.'])}
     ${picture('v5-upper',{noLabel:true,captionHidden:true})}
   </div>
 </section>`;
@@ -197,7 +197,7 @@ ${body}
 const specDoc = [
   '# ERSTE002 ENGINEERING 最终图片与补充证据',
   '',
-  '设计者于 2026 年 11 月 19 日确认，1.zip 至 5.zip 依次对应 V1 至 V5。正式工程渲染取自九个原始 STL。每类视图固定正交机位、比例和裁切，保留原始坐标和零件位置。局部图仅取景裁切，使用原网格。STL 坐标单位未声明，渲染用于读几何。',
+  '设计者于 2026 年 11 月 19 日确认，1.zip 至 5.zip 依次对应 V1 至 V5。当前 V5 取自 5 号目录：上盖 1.7.3、按键盖 1.7.2。正式工程渲染取自九个原始 STL。每类视图固定正交机位、比例和裁切，保留原始坐标和零件位置。局部图仅取景裁切，使用原网格。STL 坐标单位未声明，渲染用于读几何。',
   '',
   '同版实物照片用于记录外形和装配。性能结果以样机记录或量测为准。档案中的网格只包含壳体和按键盖，PCB、电池、微动及装配运动由实物或装配资料补充。',
   '',
@@ -212,7 +212,7 @@ const specDoc = [
     return '| [' + spec.id + '](' + pageUrl + '#' + spec.id + ') | ' + purpose + ' | `' + asset.file + '` | `' + asset.provenance + '` |';
   }),
   '',
-  '工程图生成记录含镜头参数、裁切、ZIP 和原始成员哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)',
+  '工程图生成记录含镜头参数、裁切、历史 ZIP 和原始 STL 哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)',
   'V2 前/后部局部图来自同一次上盖渲染的等尺度裁切；V2/V3 跨接图采用相同镜头、比例、构图。 [V2/V3 图版参数与哈希](erste002-engineering-visual-evidence/v2-v3-detail-audit.json)；[图版生成脚本](../scripts/render-002-v2-v3.mjs)。标注独立于网格，PCB 干涉及拆杆结果来自历史装配记录。',
   '五版总览在原始同尺度渲染上统一裁切；红圈标记读图位置。V4/V5 前部图标出真实前杆、底缘与接点，未改网格。',
   'V4/V5 按键盖侧剖采用同一平面、尺度和三个取样位置，标值为网格截面的垂向距离。图中 04 使用同机位内侧图的等比例裁切，显示连接片及镂空。 [侧剖核验记录](erste002-engineering-visual-evidence/button-v4-v5-side-audit.json)',
