@@ -246,10 +246,9 @@ function setLanguage(value, notify = false) {
   lang = value === "en" ? 1 : 0;
   document.documentElement.lang = lang ? "en" : "zh-CN";
   $("#lang").textContent = lang ? "中" : "EN";
-  $(".identity").setAttribute(
-    "aria-label",
-    lang ? "Back to terminal" : "返回终端",
-  );
+  const terminalReturn = lang ? "Back to Terminal" : "返回终端";
+  $("#return-terminal-label").textContent = terminalReturn;
+  $(".identity").setAttribute("aria-label", terminalReturn);
   $(".chapter-controls").setAttribute(
     "aria-label",
     lang ? "Story shots" : "演出镜头",
@@ -303,14 +302,6 @@ function setLanguage(value, notify = false) {
     );
 }
 $("#lang").onclick = () => setLanguage(lang ? "zh" : "en", true);
-$(".identity").onclick = (event) => {
-  if (parent === window) return;
-  event.preventDefault();
-  parent.postMessage(
-    { type: "design-terminal:close-project" },
-    location.origin,
-  );
-};
 addEventListener("message", (event) => {
   if (event.origin !== location.origin || event.source !== parent) return;
   const { type, language, reduced } = event.data ?? {};
