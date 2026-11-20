@@ -246,9 +246,7 @@ function setLanguage(value, notify = false) {
   lang = value === "en" ? 1 : 0;
   document.documentElement.lang = lang ? "en" : "zh-CN";
   $("#lang").textContent = lang ? "中" : "EN";
-  const terminalReturn = lang ? "Back to Terminal" : "返回终端";
-  $("#return-terminal-label").textContent = terminalReturn;
-  $(".identity").setAttribute("aria-label", terminalReturn);
+  $("#return-terminal-label").textContent = lang ? "Back to Terminal" : "返回终端";
   $(".chapter-controls").setAttribute(
     "aria-label",
     lang ? "Story shots" : "演出镜头",
