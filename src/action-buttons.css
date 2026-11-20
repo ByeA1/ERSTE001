@@ -152,6 +152,13 @@ html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-o
  display:grid;align-self:stretch;place-items:center;padding-inline:16px;
  text-align:center;min-width:0;line-height:1.35;translate:none;border:0;
 }
+html:not([data-wallpaper]) #stage[data-layout] button.showcase-open > .action-label {
+ font-size: 15px;
+}
+html:not([data-wallpaper]) #stage[data-detail-actions=mobile] button.showcase-open > .action-label {
+ font-size: 14px;
+ padding-inline: 10px;
+}
 html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button) > .action-icon,
 .project-case .site-navigation button.project-case-close > .action-icon {
  display:grid;align-self:stretch;place-items:center;min-width:0;padding:0;
