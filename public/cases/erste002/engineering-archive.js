@@ -1,5 +1,7 @@
 const root = document.documentElement;
 const scroller = document.querySelector('#scroller');
+const toolbar = document.querySelector('.archive-local-header');
+const productLink = toolbar.querySelector('a');
 const chapters = [...scroller.querySelectorAll('[data-chapter]')];
 const chapterLinks = [...document.querySelectorAll('[data-section-link]')];
 const media = [...scroller.querySelectorAll('[data-open-media]')];
@@ -8,6 +10,7 @@ const previous = document.querySelector('[data-chapter-prev]');
 const next = document.querySelector('[data-chapter-next]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
+const returnShot = /^(?:[1-9]|1[01])$/.test(params.get('from') ?? '') ? params.get('from') : '1';
 const documentKey = 'erste002-engineering-v5';
 const aliases = {
   'eng-prologue': 'eng-overview',
@@ -105,11 +108,15 @@ function store() {
   } }, '', location.href);
 }
 
+function readingTop() {
+  return Math.max(scroller.getBoundingClientRect().top, toolbar.getBoundingClientRect().bottom);
+}
+
 function update() {
   frame = 0;
   if (paused) return;
   const maxScroll = scroller.scrollHeight - scroller.clientHeight;
-  const threshold = scroller.getBoundingClientRect().top + Math.min(155, scroller.clientHeight * .2);
+  const threshold = readingTop() + Math.min(155, scroller.clientHeight * .2);
   const isEnd = maxScroll > 0 && maxScroll - scroller.scrollTop < 3;
   current = isEnd ? chapters.length - 1 : Math.max(0, chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= threshold));
   chapterLinks.forEach((link, index) => {
@@ -146,7 +153,7 @@ function go(id, { push = true, scroll, focus = true } = {}) {
     const fragment = id === target.dataset.mediaId ? id : target.id;
     history.pushState({ ...history.state, archiveRead: { document: documentKey, target: fragment } }, '', `#${fragment}`);
   }
-  const top = Number.isFinite(scroll) ? scroll : scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16;
+  const top = Number.isFinite(scroll) ? scroll : scroller.scrollTop + target.getBoundingClientRect().top - readingTop() - 16;
   scroller.scrollTo({ top: Math.max(0, top), behavior: push && !motion.matches && !parentReduced ? 'smooth' : 'instant' });
   if (focus) {
     if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
@@ -238,11 +245,12 @@ document.addEventListener('error', (event) => {
 
 function setLanguage(value, notify = false) {
   if (!['zh', 'en'].includes(value)) return;
-  const viewportTop = scroller.getBoundingClientRect().top;
+  const viewportTop = readingTop();
   const anchor = [...scroller.querySelectorAll('[data-chapter],[data-topic]')].findLast(node => node.getBoundingClientRect().top <= viewportTop + 50);
   const before = anchor?.getBoundingClientRect().top;
   language = value;
   root.lang = value === 'zh' ? 'zh-CN' : 'en';
+  productLink.href = `./index.html?lang=${value}#product/${returnShot.padStart(2, '0')}`;
   for (const node of document.querySelectorAll('[data-zh][data-en]')) node.textContent = node.dataset[value];
   for (const node of document.querySelectorAll('[data-alt-zh]')) node.alt = value === 'zh' ? node.dataset.altZh : node.dataset.altEn;
   for (const node of document.querySelectorAll('[data-aria-zh]')) node.setAttribute('aria-label', value === 'zh' ? node.dataset.ariaZh : node.dataset.ariaEn);

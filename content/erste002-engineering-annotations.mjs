@@ -69,7 +69,7 @@ export const annotatedChapters = {
     method:['V2 / V3 上盖 STL · 同机位、同尺度、同裁切','V2 / V3 upper-shell STL · matched camera, scale and crop'],
     slots:['v2-span','v3-span'],
     notes:[
-      { id:'eng-support-checks', label:['实物装配','PHYSICAL ASSEMBLY'], text:['为限制前部相对变形而加的杆件与 PCB 干涉。一次拆杆后装配成功，整机仍偏软。','The bridge was added to limit front flex, but it fouled the PCB. One build went together with the rod removed and still flexed.'] },
+      { id:'eng-support-checks', label:['装配记录','ASSEMBLY RECORD'], text:['为限制前部相对变形而加的跨接杆挡住了 PCB。设计者剪掉跨接杆后完成装配，整机仍偏软。','The bridge added to limit front flex fouled the PCB. The designer cut it away and completed assembly, but the mouse still flexed.'] },
     ],
     boundary:['STL 未包含 PCB，图中仅定位杆件。','The STL does not contain the PCB; the overlay locates the rod only.'],
   },

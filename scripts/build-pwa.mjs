@@ -44,6 +44,7 @@ const deferred = files.filter(path =>
   // Optional audio, font provenance and unused authoring/vendor modules should
   // not compete with a first visit. The case's bundled runtime stays atomic.
   /^audio\//.test(path) || /^fonts\//.test(path) ||
+  /^cases\/erste002\/assets\/engineering\//.test(path) ||
   (/^cases\/erste002\/vendor\//.test(path) &&
     !/\/draco\/(?:draco_wasm_wrapper\.js|draco_decoder\.wasm)$/.test(path)) ||
   (/^cases\/erste002\/[^/]+\.js$/.test(path) && !path.endsWith('/story-app.js')) ||

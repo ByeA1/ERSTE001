@@ -1173,5 +1173,5 @@ archive = createEngineeringArchive({
   seekShot: (number) => { if (shots[number - 1]) seek(shots[number - 1].hold); },
 });
 body.dataset.mode = "chapter";
-setLanguage("zh");
+setLanguage(new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh");
 start();

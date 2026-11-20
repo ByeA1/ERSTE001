@@ -36,6 +36,9 @@ assert.ok(!manifest.precache.some((f) => f.endsWith('.woff2')), 'fonts stay runt
 assert.ok(manifest.deferred.some((f) => f.startsWith('assets/archive-assembly.')));
 assert.ok(manifest.deferred.some((f) => f.endsWith('.glb.bin')));
 assert.ok(manifest.deferred.some((f) => f.includes('/erste001/assets/opt/')));
+assert.ok(manifest.deferred.includes('cases/erste002/assets/engineering/route-v5-upper.webp'));
+assert.ok(manifest.deferred.includes('cases/erste002/assets/engineering/p4238-1536.webp'));
+assert.ok(!manifest.precache.some((f) => f.startsWith('cases/erste002/assets/engineering/')));
 assert.ok(manifest.precache.some((f) => /\/hero-1-\d+\.avif$/.test(f)));
 assert.deepEqual([...manifest.precache, ...manifest.deferred].sort(), manifest.files);
 assert.ok(manifest.precacheBytes < manifest.bytes);
