@@ -5,6 +5,25 @@ import { ProjectInterface, waitForProjectReady } from './project-interface';
 import {PROJECT_RETURN_DURATION,projectReturnAt} from './project-entry-motion';
 import {t,localize,currentLanguage,setTerminalLanguage} from './terminal-language';
 import { siteNavigation } from './site-navigation';
+import { isWallpaper } from './wallpaper';
+
+const terminalUrl = location.href;
+const terminalState = history.state;
+type ProjectRoute = { id: string; section: string };
+const historyProject = (): ProjectRoute | undefined => history.state?.terminalProject;
+const sectionId = (section: string) => {
+  const value = section.replace(/^#/, '');
+  return /^[A-Za-z][\w:.-]{0,79}$/.test(value) ? value : '';
+};
+
+export function projectPageUrl(id: string | undefined, section = '') {
+  const page = getProject(id)?.page;
+  if (!page?.startsWith('/') || page.startsWith('//')) return;
+  const url = new URL(page, terminalUrl);
+  url.searchParams.set('lang', currentLanguage());
+  url.hash = sectionId(section);
+  return url.pathname + url.search + url.hash;
+}
 
 let panel: HTMLDialogElement | undefined;
 let opener: HTMLElement | null = null;
@@ -37,9 +56,14 @@ function finishProjectClose() {
   window.dispatchEvent(new Event('design-terminal:case-return'));
   window.dispatchEvent(new Event('resize'));
   window.dispatchEvent(new CustomEvent('design-terminal:case-showcase', { detail: { projectId } }));
-  if (opener && opener !== document.body && opener.getClientRects().length && !opener.closest('[hidden],[inert]'))
-    opener.focus({ preventScroll: true });
+  // Changing the terminal language can re-render the link behind the dialog.
+  const focusTarget = !opener?.isConnected && opener?.matches('a.showcase-open')
+    ? document.querySelector<HTMLElement>('#detail-ui a.showcase-open') : opener;
+  if (focusTarget && focusTarget !== document.body && focusTarget.getClientRects().length && !focusTarget.closest('[hidden],[inert]'))
+    focusTarget.focus({ preventScroll: true });
   else document.querySelector<HTMLButtonElement>('#stage .back-button')?.focus({ preventScroll: true });
+  // Forward can restore a project entry while the return animation is running.
+  if (historyProject()) restoreProjectFromHistory();
 }
 /** Cached case iframes keep their own RAF; tell them to stop when hidden. */
 function tellCase(type: 'pause' | 'resume') {
@@ -50,6 +74,11 @@ function tellCase(type: 'pause' | 'resume') {
   try { frame.contentWindow.postMessage({ type: `design-terminal:${active ? 'resume' : 'pause'}` }, location.origin); } catch {}
 }
 export function closeProject() {
+  if (!panel?.open || panel.dataset.casePhase === 'returning') return;
+  if (!isWallpaper && historyProject()) history.pushState(terminalState, '', terminalUrl);
+  closeProjectPanel();
+}
+function closeProjectPanel() {
   if(!panel?.open || panel.dataset.casePhase==='returning')return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced || !document.querySelector('#three-scene canvas')){panel.close();return;}
@@ -153,24 +182,37 @@ function caseFrame(projectId: string, page: string, title: string) {
   return frame;
 }
 
-/** Open a registered same-site case without changing the terminal URL. */
+/** Open a registered case in the terminal while keeping a shareable URL. */
 export function openProject(projectId: string, section = ''): boolean {
+  const route = { id: projectId, section: sectionId(section) };
+  if (!showProject(route)) return false;
+  const url = projectPageUrl(route.id, route.section);
+  if (!isWallpaper && url && url !== location.pathname + location.search + location.hash) {
+    // Switching within the same open panel keeps one entry for that visit.
+    const method = historyProject() ? 'replaceState' : 'pushState';
+    history[method]({ ...terminalState, terminalProject: route }, '', url);
+  }
+  return true;
+}
+
+function showProject({ id: projectId, section }: ProjectRoute, restoring = false): boolean {
   finishProjectClose();
   if (panel?.dataset.casePhase === 'returning' && panel.open) return false;
   const project = getProject(projectId);
   if (!project?.page || !project.page.startsWith('/') || project.page.startsWith('//')) return false;
   if (!caseIsOpen()) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  if (caseIsOpen() && activeFrame?.dataset.projectId === projectId && !section) return true;
+  if (caseIsOpen() && activeFrame?.dataset.projectId === projectId && activeFrame.dataset.section === section) {
+    if (section && !restoring) scrollToSection(activeFrame);
+    return true;
+  }
   tellCase('pause');
   if (activeFrame && activeFrame.dataset.projectId !== projectId && getProject(activeFrame.dataset.projectId)?.releaseOnClose)
     releaseFrame(activeFrame);
   for (const frame of frames.values()) frame.hidden = true;
-  const sectionId = section.replace(/^#/, '');
-  const validSection = /^[A-Za-z][\w:.-]{0,79}$/.test(sectionId) ? sectionId : '';
   const frame = caseFrame(project.id, project.page, project.title);
   frame.hidden = false;
   frame.inert = true;
-  frame.dataset.section = validSection;
+  frame.dataset.section = section;
   activeFrame = frame;
   const approach=!caseIsOpen() && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.classList.contains('cassette-showcase') && Boolean(document.querySelector('#three-scene canvas'));
   activeSignal = loading.begin(project, approach);
@@ -184,6 +226,16 @@ export function openProject(projectId: string, section = ''): boolean {
   panel!.focus({ preventScroll: true });
   return true;
 }
+
+function restoreProjectFromHistory() {
+  const project = historyProject();
+  if (!project) { closeProjectPanel(); return; }
+  const language = new URLSearchParams(location.search).get('lang');
+  if ((language === 'zh' || language === 'en') && language !== currentLanguage()) setTerminalLanguage(language);
+  showProject(project, true);
+}
+
+if (!isWallpaper) window.addEventListener('popstate', restoreProjectFromHistory);
 
 async function prepareProject(frame: HTMLIFrameElement, signal: AbortSignal) {
   const work = new AbortController();
@@ -256,7 +308,13 @@ function syncCaseLanguage() {
   }
   if (activeFrame) interfaces.get(activeFrame)?.localize();
 }
-window.addEventListener('design-terminal:language',syncCaseLanguage);
+window.addEventListener('design-terminal:language', () => {
+  syncCaseLanguage();
+  const project = historyProject();
+  if (isWallpaper || !project) return;
+  const url = projectPageUrl(project.id, project.section);
+  if (url) history.replaceState(history.state, '', url);
+});
 document.addEventListener('visibilitychange', () => tellCase(document.hidden ? 'pause' : 'resume'));
 
 function waitForDocument(frame: HTMLIFrameElement, signal: AbortSignal) {
@@ -330,7 +388,6 @@ function bounded<T>(work: Promise<T>, signal: AbortSignal, progress?: () => stri
 function scrollToSection(frame: HTMLIFrameElement) {
   if (frame.dataset.section) {
     frame.contentDocument?.getElementById(frame.dataset.section)?.scrollIntoView({ behavior: 'instant' });
-    delete frame.dataset.section;
   }
 }
 

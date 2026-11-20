@@ -6,7 +6,9 @@ html:not([data-wallpaper]) #stage[data-layout] {
   --action-glass-paper: #f4ead7;
   --action-glass-rule: #82674e85;
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button) {
+.showcase-open { font-family: inherit; text-decoration: none; touch-action: manipulation; }
+.showcase-open:focus-visible { outline: 2px solid var(--theme-accent, #947444); outline-offset: 4px; }
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button) {
   border: 1px solid #70583f65;
   background-color: var(--action-command-fill, #37271cba);
   color: var(--action-glass-paper);
@@ -17,7 +19,7 @@ html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-o
   scale: none;
   transition: background-color 160ms ease, border-color 160ms ease, scale 160ms ease, translate 110ms ease;
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open) {
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open) {
   min-height: max(52px, var(--access-target, 52px));
   border-inline-start-width: 1px;
   padding-inline: 22px 12px;
@@ -27,8 +29,8 @@ html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-o
   background-repeat: no-repeat;
   font-weight: 650;
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open)::before { content: none; }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open) > span:last-child {
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open)::before { content: none; }
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open) > span:last-child {
   color: inherit;
   border-inline-start-color: #f4ead740;
   transition: translate 160ms ease;
@@ -49,7 +51,7 @@ html:not([data-wallpaper]) #stage[data-layout] .column-navigation > button {
   -webkit-backdrop-filter: blur(6px) saturate(105%);
   backdrop-filter: blur(6px) saturate(105%);
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button, .project-step, .detail-project-step).terminal-clicked {
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button, .project-step, .detail-project-step).terminal-clicked {
   animation: action-glass-confirm 240ms ease-out;
 }
 @keyframes action-glass-confirm {
@@ -57,14 +59,14 @@ html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-o
   to { box-shadow: inset 0 0 0 1px #f4ead700; }
 }
 @media (hover: hover) {
-  html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open):not(:disabled):hover {
+  html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open):not(:disabled):hover {
     background-color: var(--action-command-hover, #37271cd1);
     border-color: #70583f85;
     color: var(--action-glass-paper);
     scale: 1.015;
     filter: none;
   }
-  html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open):not(:disabled):hover > span:last-child {
+  html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open):not(:disabled):hover > span:last-child {
     color: inherit;
     translate: 2px -1px;
   }
@@ -80,13 +82,13 @@ html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-o
     scale: none;
   }
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button):not(:disabled):active {
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button):not(:disabled):active {
   background-color: var(--action-command-active, #302317c7);
   color: var(--action-glass-paper);
   scale: .985;
   translate: 0 1px;
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button):disabled {
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button):disabled {
   color: #756754;
   border-color: #a48c7280;
   background-color: #d6c3a518;
@@ -127,13 +129,13 @@ html:not([data-wallpaper]) #stage[data-layout=desktop][data-mode=detail] > .powe
   .project-case .site-navigation button.project-case-close { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button, .project-step, .detail-project-step, .viewer-open),
+  html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button, .project-step, .detail-project-step, .viewer-open),
   .project-case .site-navigation button.project-case-close { transition: none; animation: none; }
 }
 
 /* One command layout: centered text slot, separate arrow, diagonal hairlines.
    Tea belongs to the terminal; project commands inherit their own palette. */
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button),
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button),
 .project-case .site-navigation button.project-case-close {
  --command-corner: currentColor;
  display:inline-grid;grid-template-columns:minmax(0,1fr) 33px;align-items:stretch;
@@ -145,21 +147,21 @@ html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-o
 }
 html:not([data-wallpaper]) #stage[data-layout] button.back-button {background-color:var(--action-command-fill,#37271cba);grid-template-columns:33px minmax(0,1fr) auto;}
 .project-case .site-navigation button.project-case-close {grid-template-columns:26px minmax(0,1fr);}
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button)::before,
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button)::after {content:none;}
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button) > .action-label,
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button)::before,
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button)::after {content:none;}
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button) > .action-label,
 .project-case .site-navigation button.project-case-close > .action-label {
  display:grid;align-self:stretch;place-items:center;padding-inline:16px;
  text-align:center;min-width:0;line-height:1.35;translate:none;border:0;
 }
-html:not([data-wallpaper]) #stage[data-layout] button.showcase-open > .action-label {
+html:not([data-wallpaper]) #stage[data-layout] .showcase-open > .action-label {
  font-size: 15px;
 }
-html:not([data-wallpaper]) #stage[data-detail-actions=mobile] button.showcase-open > .action-label {
+html:not([data-wallpaper]) #stage[data-detail-actions=mobile] .showcase-open > .action-label {
  font-size: 14px;
  padding-inline: 10px;
 }
-html:not([data-wallpaper]) #stage[data-layout] button:is(.read-file, .showcase-open, .back-button) > .action-icon,
+html:not([data-wallpaper]) #stage[data-layout] :is(.read-file, .showcase-open, .back-button) > .action-icon,
 .project-case .site-navigation button.project-case-close > .action-icon {
  display:grid;align-self:stretch;place-items:center;min-width:0;padding:0;
  border:0;border-inline-start:1px solid #f4ead740;font:18px/1 Consolas,monospace;
@@ -175,7 +177,7 @@ html:not([data-wallpaper]) #stage[data-detail-actions=desktop][data-mode=detail]
  --action-command-active:#302317bf;
  --action-glass-paper:#fff9ed;
 }
-html:not([data-wallpaper]) #stage[data-detail-actions=desktop] #detail-ui button:is(.showcase-open,.back-button,.viewer-open) {
+html:not([data-wallpaper]) #stage[data-detail-actions=desktop] #detail-ui :is(.showcase-open,.back-button,.viewer-open) {
  -webkit-backdrop-filter:blur(10px) saturate(115%);
  backdrop-filter:blur(10px) saturate(115%);
 }

@@ -1,7 +1,7 @@
 import {terminalIcon} from "./terminal-icons";
 import {createProjectDirectory} from './project-directory';
 import { createRollingClock } from "./rolling-clock";
-import { openProject, caseIsOpen, caseIsApproaching } from "./project-viewer";
+import { openProject, projectPageUrl, caseIsOpen, caseIsApproaching } from "./project-viewer";
 import {collectionAtLane, collectionLane, collectionNumberAtLane, projectCollections} from './project-collections';
 import {t, localize, currentLanguage, languageControls} from './terminal-language';
 import { terminalMarkup, localizeTerminalCopy } from './terminal-ui-copy';
@@ -1014,7 +1014,7 @@ function syncProjectDetailActions() {
   if (isWallpaper) return;
   const caption = document.querySelector<HTMLElement>('.object-caption');
   const actions = document.querySelector<HTMLElement>('#detail-content .detail-actions');
-  const entry = document.querySelector<HTMLButtonElement>('#detail-ui .showcase-open');
+  const entry = document.querySelector<HTMLAnchorElement>('#detail-ui .showcase-open');
   const inspect = document.querySelector<HTMLButtonElement>('#detail-ui .viewer-open');
   if (!caption || !actions || !entry || !inspect) return;
   const mobile = $('#stage').dataset.detailActions === 'mobile';
@@ -1026,6 +1026,7 @@ function syncProjectDetailActions() {
 }
 function renderProjectDetail() {
   const r=records[selected], project=getProject(r.projectId)!;
+  const pageUrl = projectPageUrl(project.id, r.section);
   // Preserve the actual inspection control while replacing the document.
   // Render the desktop order first, then exchange controls only on mobile.
   const inspect=document.querySelector<HTMLButtonElement>('.viewer-open')!;
@@ -1050,7 +1051,7 @@ function renderProjectDetail() {
     <dl class="metadata"><div><dt>${t('DISCIPLINE / 设计方向','DISCIPLINE')}</dt><dd>${t('独立产品设计','Independent product design')}</dd></div><div><dt>${t('COLLECTION / 项目集','COLLECTION')}</dt><dd>${t("游戏鼠标","GAMING MOUSE")}</dd></div><div><dt>${t('DESIGNER / 设计师','DESIGNER')}</dt><dd>${escapeHtml(r.lead)}</dd></div><div><dt>${t('STATUS / 状态','STATUS')}</dt><dd><i></i>${status}</dd></div></dl>
     <div class="detail-tabs" role="tablist"><button id="tab-overview" role="tab" aria-controls="tab-panel" data-tab="overview">01 <span>${t('概述','Overview')}</span></button><button id="tab-notes" role="tab" aria-controls="tab-panel" data-tab="notes">02 <span>${t('研究记录','Research')}</span></button><button id="tab-history" role="tab" aria-controls="tab-panel" data-tab="history">03 <span>${t('访问记录','Access log')}</span></button><i class="tab-indicator" aria-hidden="true"></i></div>
     <div id="tab-panel" class="tab-panel" role="tabpanel"></div>
-    <div class="detail-actions"><button class="solid-button showcase-open" data-project="${escapeHtml(project.id)}"><span class="action-label">${t('进入项目','ENTER PROJECT')}</span><span class="action-icon" aria-hidden="true">↗</span></button><button class="export-button" data-action="bookmark" aria-pressed="${saved.has(r.id)}">${saved.has(r.id)?t('已保存','SAVED'):t('保存档案','SAVE')}<span>${saved.has(r.id)?'−':'+'}</span></button></div>
+    <div class="detail-actions">${pageUrl ? `<a class="solid-button showcase-open" href="${escapeHtml(pageUrl)}" data-project="${escapeHtml(project.id)}" data-section="${escapeHtml(r.section ?? '')}"><span class="action-label">${t('进入项目','ENTER PROJECT')}</span><span class="action-icon" aria-hidden="true">↗</span></a>` : ''}<button class="export-button" data-action="bookmark" aria-pressed="${saved.has(r.id)}">${saved.has(r.id)?t('已保存','SAVED'):t('保存档案','SAVE')}<span>${saved.has(r.id)?'−':'+'}</span></button></div>
     <div class="detail-footnote"><span>${escapeHtml(projectSubtitle(r.projectId))}</span><span>${project.number} / 002</span></div>`;
   $('.object-caption').append(inspect);
   syncProjectDetailActions();
@@ -1349,7 +1350,7 @@ document.addEventListener("click", (e) => {
   }
   if (!started) return;
   if (modalClosing) return;
-  const el = (e.target as Element).closest<HTMLElement>("button");
+  const el = (e.target as Element).closest<HTMLElement>("button, a.showcase-open");
   if (!el) return;
   if (el.dataset.action === "motion-preset") {
     const preset = el.dataset.preset;
@@ -1408,7 +1409,13 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (el.dataset.project) {
-    openProject(el.dataset.project, el.dataset.section);
+    if (el instanceof HTMLAnchorElement) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      el.focus({ preventScroll: true });
+      if (openProject(el.dataset.project, el.dataset.section)) e.preventDefault();
+    } else {
+      openProject(el.dataset.project, el.dataset.section);
+    }
     return;
   }
   if (action === "toggle-three") {
