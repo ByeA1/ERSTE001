@@ -12,7 +12,7 @@ import {
   smooth,
   blendPose,
 } from "./story-timeline.js";
-import { compileStory, editFrame } from "./story-segments.js";
+import { compileStory } from "./story-segments.js";
 import { loadStoryModel } from "./model-load.js";
 import { applyAssemblyFinish } from "./assembly-finish.js";
 import { StoryAssembly } from "./story-assembly.js";
@@ -20,7 +20,6 @@ import { LIGHT_NAMES, LIGHT_PRESETS } from "./story-lighting.js";
 import { SectionCut } from "./story-section.js";
 import { createStudioEnvironment } from "./studio-environment.js";
 import { createSurfaceGeometry } from "./surface-normals.js";
-import { createEditor } from "./story-editor.js";
 import { RenderFrameLimiter } from "../shared/render-frame.js";
 
 import { StoryInterfaceMotion } from "./story-interface-motion.js";
@@ -165,21 +164,18 @@ const looks = {
   "04 / REASSEMBLED": "hero",
 };
 let story = DEFAULT_STORY,
-  source = DEFAULT_STORY,
   chapters = [],
   shots = [],
   shotIndex = 0;
 let p = 0,
   playback = null,
   draft = null,
-  free = false,
-  helper = false;
+  free = false;
 let renderer, scene, camera, controls, ambient, lights, section, model;
 let studioEnvironment;
 let originalFov = 32,
   lang = 0,
-  lastCaption = null,
-  triangles = 0;
+  lastCaption = null;
 let ready = false,
   visible = true,
   parentPaused = parent !== window,
@@ -199,7 +195,6 @@ let raf = 0,
   pixelRatio = 0,
   renderWidth = 0,
   renderHeight = 0;
-let editor = { update() {} };
 
 function reducedMotion() {
   return motion.matches || parentReduced;
@@ -343,7 +338,6 @@ addEventListener("message", (event) => {
 motion.addEventListener("change", invalidate, { signal: lifetime.signal });
 function configureStory(value) {
   const compiled = compileStory(value);
-  source = value;
   story = compiled;
   chapters =
     compiled.ranges ??
@@ -426,7 +420,7 @@ function startPresentation() {
   if (!presented || openingPlayed || body.dataset.projectReady === "loading") return;
   openingPlayed = true;
   body.dataset.presented = "true";
-  if (!new URLSearchParams(location.search).has("editor") && !archive?.opening()) playToShot(0);
+  if (!archive?.opening()) playToShot(0);
 }
 function playToShot(index) {
   const shot = shots[index];
@@ -475,7 +469,7 @@ addEventListener("keydown", (event) => {
     event.ctrlKey ||
     event.metaKey ||
     free ||
-    event.target.closest("button, input, select, textarea, a, #editor")
+    event.target.closest("button, input, select, textarea, a")
   )
     return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -881,7 +875,7 @@ function apply(value) {
     energy = Math.max(energy, emissive);
   }
   if (value.cut.enabled && partsMoved) model.updateMatrixWorld(true);
-  const cutFaces = section.update(value.cut, helper);
+  const cutFaces = section.update(value.cut);
   const cutState = value.cut.enabled ? `${value.cut.target}:${value.cut.cap}` : "";
   if (shadowMoved || partsMoved || cutState !== shadowCut || (cutState && !shadowPlane.equals(section.plane)))
     lights[shadowName].shadow.needsUpdate = true;
@@ -891,14 +885,6 @@ function apply(value) {
   host.dataset.sectionFaces = cutFaces;
   body.dataset.cut = String(value.cut.enabled);
   body.dataset.emissive = energy.toFixed(4);
-  editor.update(p, {
-    mode: draft ? "手动预览" : playback ? "镜头演出" : "章节停留",
-    light: lights.focus.intensity,
-    emissive: energy,
-    cut: value.cut.enabled ? "ON" : "OFF",
-    cutFaces,
-    triangles,
-  });
 }
 function tick(now) {
   raf = 0;
@@ -1100,9 +1086,6 @@ async function start() {
       object.material.emissive.set(0);
       object.material.emissiveIntensity = 0;
       meshes.push(object);
-      triangles +=
-        (object.geometry.index?.count ||
-          object.geometry.attributes.position.count) / 3;
     });
     scene.add(model);
     section = new SectionCut(scene, meshes, sectionSources);
@@ -1121,38 +1104,6 @@ async function start() {
     apply(sampleStory(story, 0));
     await renderer.compileAsync(scene, camera);
     if (lifetime.signal.aborted) return;
-    editor = createEditor({
-      capture,
-      aim,
-      seek,
-      progress: () => p,
-      story: () => story,
-      source: () => source,
-      setDraft: (value) => {
-        playback = null;
-        draft = clone(value);
-        setFree(false);
-        updateNavigation();
-        apply(draft);
-        invalidate();
-      },
-      setHelper: (value) => {
-        helper = value;
-        invalidate();
-      },
-      follow: () => {
-        draft = null;
-        setFree(false);
-        invalidate();
-      },
-      replace: (value) => {
-        draft = null;
-        playback = null;
-        configureStory(value);
-      },
-      saveFrame: (at, frame, lightingOnly) =>
-        configureStory(editFrame(source, story, at, frame, lightingOnly)),
-    });
     setReady(true);
     startPresentation();
   } catch (error) {

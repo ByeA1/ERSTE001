@@ -98,7 +98,10 @@ function createPanel() {
   window.addEventListener('message', event => {
     if (!caseIsOpen() || event.origin !== location.origin || event.source !== activeFrame?.contentWindow) return;
     if (event.data?.type === 'design-terminal:close-project') closeProject();
-    if(event.data?.type === 'design-terminal:case-ready')syncCaseLanguage();
+    if (event.data?.type === 'design-terminal:case-ready' && activeFrame) {
+      syncCaseDocument(activeFrame);
+      syncCaseLanguage();
+    }
     if(event.data?.type === 'design-terminal:case-language' && (event.data.language==='zh'||event.data.language==='en') && event.data.language!==currentLanguage())setTerminalLanguage(event.data.language);
     if (event.data?.type === 'design-terminal:open-project' && typeof event.data.projectId === 'string') {
       openProject(event.data.projectId, typeof event.data.section === 'string' ? event.data.section : '');
@@ -115,6 +118,20 @@ function releaseFrame(frame: HTMLIFrameElement) {
   frame.remove();
 }
 
+// Documents linked within an open case keep the same frame and terminal chrome.
+function syncCaseDocument(frame: HTMLIFrameElement) {
+  const doc = frame.contentDocument;
+  const previous = interfaces.get(frame);
+  if (previous?.document === doc) return;
+  previous?.destroy();
+  interfaces.delete(frame);
+  if (!doc?.body || doc.getElementById('stage') || frame !== activeFrame ||
+    frame.inert || panel?.dataset.casePhase !== 'open') return;
+  interfaces.set(frame, new ProjectInterface(frame, closeProject));
+  syncCaseLanguage();
+  presentFrame(frame, activeSignal);
+}
+
 function caseFrame(projectId: string, page: string, title: string) {
   if (!panel) createPanel();
   let frame = frames.get(projectId);
@@ -128,9 +145,7 @@ function caseFrame(projectId: string, page: string, title: string) {
     frame.src = page;
     frame.addEventListener('load', () => {
       frame!.dataset.loaded = 'true';
-      if (interfaces.get(frame!)?.document !== frame!.contentDocument) {
-        interfaces.get(frame!)?.destroy(); interfaces.delete(frame!);
-      }
+      syncCaseDocument(frame!);
     });
     frames.set(projectId, frame);
     panel!.append(frame);

@@ -47,7 +47,7 @@ const deferred = files.filter(path =>
   /^cases\/erste002\/assets\/engineering\//.test(path) ||
   (/^cases\/erste002\/vendor\//.test(path) &&
     !/\/draco\/(?:draco_wasm_wrapper\.js|draco_decoder\.wasm)$/.test(path)) ||
-  (/^cases\/erste002\/[^/]+\.js$/.test(path) && !path.endsWith('/story-app.js')) ||
+  (/^cases\/erste002\/[^/]+\.js$/.test(path) && !/\/(?:story-app|route-transition)\.js$/.test(path)) ||
   (/^cases\/erste001\/assets\/opt\/.*\.(?:avif|webp|png|jpe?g)$/.test(path) &&
     !/\/hero-1-\d+\.avif$/.test(path))
 );

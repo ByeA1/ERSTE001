@@ -241,6 +241,7 @@ export class ProjectInterface {
   }
   destroy() {
     this.events.abort();
+    this.document.head.querySelector('style[data-terminal-interface]')?.remove();
     delete this.document.documentElement.dataset.projectHosted;
     this.toolbar?.disconnect();
     this.document.documentElement.style.removeProperty('--project-toolbar-inset');
