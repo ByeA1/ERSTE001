@@ -36,9 +36,12 @@ try{for(const channel of (process.env.REVIEW_CHANNELS||'chrome,msedge').split(',
    await page.locator('#skip').click();
    await page.evaluate(()=>window.DesignTerminal.openProject('erste001'));
    await page.waitForFunction(()=>document.querySelector('.project-case')?.dataset.casePhase==='open');
-   const frame=page.frames().find(f=>f.url().includes('/cases/erste001/index.html'));assert.ok(frame);
+   const frame=page.frames().find(f=>f.parentFrame()&&new URL(f.url()).pathname==='/cases/erste001/index.html');assert.ok(frame);
    const scroll=()=>frame.locator('#scroller').evaluate(el=>el.scrollTop);
    assert.equal(await scroll(),0);
+   await page.keyboard.press('PageDown');
+   await frame.waitForFunction(()=>document.querySelector('#scroller').scrollTop>100);
+   await frame.locator('#scroller').evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
    if(mobile){
     const cdp=await context.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:170,y:580}]});
@@ -61,11 +64,13 @@ try{for(const channel of (process.env.REVIEW_CHANNELS||'chrome,msedge').split(',
    assert.ok(Math.abs((await scroll())-beforeClose)<2,'Re-entry preserves the reading position');
    await page.mouse.move(mobile?180:650,mobile?440:470);await page.mouse.wheel(0,350);
    await frame.waitForFunction(at=>document.querySelector('#scroller').scrollTop>at+50,beforeClose);
-   await page.locator('.project-case [data-terminal-language="en"]').click();await frame.waitForFunction(()=>document.documentElement.lang==='en');
+   const english=page.locator('.project-case [data-terminal-language="en"]');
+   if(!(await english.isVisible()))await page.locator('.project-case .site-nav-toggle').click();
+   await english.click();await frame.waitForFunction(()=>document.documentElement.lang==='en');
    await page.locator('.project-case-close').click();await page.waitForFunction(()=>!document.querySelector('.project-case').open);
    await page.evaluate(()=>window.DesignTerminal.openProject('erste002'));
    await page.waitForFunction(()=>document.querySelector('.project-case')?.dataset.casePhase==='open',null,{timeout:60000});
-   const second=page.frames().find(f=>f.url().includes('/cases/erste002/index.html'));
+   const second=page.frames().find(f=>f.parentFrame()&&new URL(f.url()).pathname==='/cases/erste002/index.html');assert.ok(second);
    assert.equal(await second.evaluate(()=>document.documentElement.dataset.terminalPerformanceMode),'low');
    assert.equal(await second.locator('#scene-root').getAttribute('data-adaptive-tier'),'low');
    await second.waitForFunction(()=>document.body.dataset.playing==='false');

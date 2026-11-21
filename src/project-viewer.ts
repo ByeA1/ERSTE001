@@ -298,8 +298,15 @@ function presentFrame(frame: HTMLIFrameElement, signal: AbortSignal) {
   // visibility at presentation, when the project's message listeners exist.
   tellCase('resume');
   frame.contentWindow?.postMessage({ type: 'design-terminal:case-presented' }, location.origin);
-  if (panel?.contains(document.activeElement) === false || document.activeElement === panel)
-    siteNavigation.focus();
+  const active = document.activeElement;
+  const caseFocus = doc?.activeElement;
+  const needsFocus = active === panel || !panel?.contains(active);
+  // After a route switch the frame can have focus without a focused element inside it.
+  const frameHasNoFocusTarget = active === frame &&
+    (!caseFocus || caseFocus === doc?.body || caseFocus === doc?.documentElement);
+  const scroller = doc?.querySelector<HTMLElement>('#scroller[tabindex]');
+  if (scroller && (needsFocus || frameHasNoFocusTarget)) scroller.focus({ preventScroll: true });
+  else if (needsFocus) siteNavigation.focus();
 }
 function syncCaseLanguage() {
   const project = getProject(activeFrame?.dataset.projectId);
