@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "albert_z0413@hotmail.com · Design Terminal",
-  "short_name": "Albert · Design",
-  "description": "albert_z0413@hotmail.com 的产品设计档案",
+  "name": "Design Terminal",
+  "short_name": "Terminal",
+  "description": "莱茵生命交互式三维研究档案终端",
   "lang": "zh-CN",
   "start_url": "./?source=pwa",
   "scope": "./",

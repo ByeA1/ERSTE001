@@ -27,12 +27,12 @@
             ['INDEPENDENT PRODUCT DEVELOPMENT / 2026', '独立产品开发 / 2026'],
             ['FPS GAMING MOUSE | SPEED · AGGRESSION · PRECISION', 'FPS 游戏鼠标 | SPEED · AGGRESSION · PRECISION'],
             ['02 — WHY I MADE IT', '02 — 项目动机'],
-            ['Why make another gaming mouse?', '为什么再做一款游戏鼠标？'],
+            ['Why design my first gaming mouse?', '为什么设计第一款游戏鼠标？'],
             ['I have always been interested in gaming peripherals, not only as a player, but also as someone who pays attention to how they are shaped, assembled and used.', '我一直关注游戏外设。不只以玩家的身份，也从产品如何成形、装配与使用的角度观察它们。'],
             ['Instead of designing a mouse around an existing product brief, I started with a simpler question:', '我没有从既定产品任务书出发，而是先提出一个更直接的问题：'],
             ['"What kind of mouse would I genuinely want to use?"', '“我真正想用的鼠标，应该是什么样？”'],
             ['[ SEE FIG 02.1 ]', '[ 见图 02.1 ]'],
-            ['ERSTE001 began as a personal FPS mouse project. What started as an exploration of form gradually became a much more complete product development process, involving ergonomics, electronics, mechanical structure, assembly and physical prototyping.', 'ERSTE001 最初是一项个人 FPS 鼠标设计。它从形态探索逐步扩展为较完整的产品开发过程，涵盖人体工学、电子硬件、机械结构、装配与实体原型。'],
+            ['ERSTE001 began as my first gaming mouse design, built around my own FPS grip habits. What started as an exploration of form gradually became a much more complete product development process, involving ergonomics, electronics, mechanical structure, assembly and physical prototyping.', 'ERSTE001 是我的第一款游戏鼠标设计，从个人 FPS 握持习惯出发。它从形态探索逐步扩展为较完整的产品开发过程，涵盖人体工学、电子硬件、机械结构、装配与实体原型。'],
             ['From something I wanted to use, to something I had to learn how to build.', '从一款我真正想用的鼠标，到真正学会如何把它造出来。'],
             ['FIG 02.1 — EXPLODED ASSEMBLY VIEW: COMPONENT STACK & INTERACTION ARCHITECTURE', '图 02.1 — 爆炸装配视图：部件堆叠与交互架构'],
             ['Exploded Assembly View', '爆炸装配视图'],
@@ -355,38 +355,124 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     const sections = document.querySelectorAll('.case-section');
-    const navItems = document.querySelectorAll('.side-nav .nav-item');
+    const navItems = [...document.querySelectorAll('.side-nav .nav-item')];
+    const root = document.documentElement;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const scroller = document.querySelector('#scroller') || document.scrollingElement;
+    const number = value => String(value).padStart(2, '0');
+    let current = 0;
+    let pending;
+    let settleTimer;
 
-    const observerOptions = {
-        root: null,
-        threshold: 0.5
+    // Align against the unobstructed reading area, not nested CSS scroll offsets.
+    function readingViewport() {
+        const nested = scroller !== document.scrollingElement;
+        const box = nested ? scroller.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+        const toolbarInset = parseFloat(getComputedStyle(root).getPropertyValue('--project-toolbar-inset')) || 0;
+        let top = Math.max(0, box.top, toolbarInset) + 24;
+        const bottom = Math.min(innerHeight, box.bottom) - 24;
+        for (const bar of document.querySelectorAll('.top-profile-bar, .side-nav')) {
+            const rect = bar.getBoundingClientRect();
+            const position = getComputedStyle(bar).position;
+            if (!rect.height || rect.width < innerWidth / 2) continue;
+            if (position === 'sticky') {
+                const stickyTop = parseFloat(getComputedStyle(bar).top) || 0;
+                const barBottom = nested && !scroller.contains(bar) ? rect.bottom : Math.max(0, box.top, stickyTop) + rect.height;
+                top = Math.max(top, barBottom + 20);
+            }
+            else if (position === 'fixed') top = Math.max(top, rect.bottom + 20);
+        }
+        return { top, bottom, height: Math.max(1, bottom - top) };
+    }
+
+    function chapterContent(target) {
+        const container = target.id === 's07' ? target : target.querySelector(':scope > .section-inner') || target;
+        const children = [...container.children].filter(element => {
+            const style = getComputedStyle(element);
+            return element.getBoundingClientRect().height > 0 && style.display !== 'none' &&
+                style.position !== 'absolute' && style.position !== 'fixed';
+        });
+        if (!children.length) return target.getBoundingClientRect();
+        const boxes = children.map(element => {
+            const box = element.getBoundingClientRect();
+            const transform = getComputedStyle(element).transform;
+            const offset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+            return { top: box.top - offset, bottom: box.bottom - offset };
+        });
+        const top = Math.min(...boxes.map(box => box.top));
+        const bottom = Math.max(...boxes.map(box => box.bottom));
+        return { top, bottom, height: bottom - top };
+    }
+    let scheduled = false;
+    const updateChapter = () => {
+        scheduled = false;
+        const viewport = readingViewport();
+        const readingLine = (viewport.top + viewport.bottom) / 2;
+        let id = sections[0]?.id;
+        sections.forEach((section) => {
+            if (section.getBoundingClientRect().top <= readingLine) id = section.id;
+        });
+        if (id === 's05-b' || id === 's05-c') id = 's05';
+        const index = navItems.findIndex(item => item.hash === `#${id}`);
+        if (index >= 0) current = index;
+        navItems.forEach((item, i) => {
+            const active = i === current;
+            item.classList.toggle('active', active);
+            if (active) item.setAttribute('aria-current', 'location');
+            else item.removeAttribute('aria-current');
+        });
+        if (pending && Math.abs(scroller.scrollTop - pending.top) < 2) finishJump();
     };
+    const scheduleChapter = () => {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(updateChapter);
+    };
+    (scroller === document.scrollingElement ? document : scroller).addEventListener('scroll', scheduleChapter, { passive: true });
+    window.addEventListener('resize', scheduleChapter);
+    window.addEventListener('load', scheduleChapter);
+    updateChapter();
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                let id = entry.target.getAttribute('id');
-                if (id === 's05-b' || id === 's05-c') id = 's05';
-                navItems.forEach((item) => {
-                    item.classList.remove('active');
-                    if (item.getAttribute('href') === `#${id}`) {
-                        item.classList.add('active');
-                    }
-                });
-            }
+    function labelChapters() {
+        navItems.forEach((item, index) => {
+            item.setAttribute('aria-label', `${number(index + 1)} ${item.querySelector('.label').textContent.trim()}`);
         });
-    }, observerOptions);
+    }
 
-    sections.forEach((sec) => observer.observe(sec));
+    function finishJump() {
+        clearTimeout(settleTimer);
+        if (!pending) return;
+        const { control } = pending;
+        pending = undefined;
+        control.removeAttribute('aria-busy');
+    }
 
-    navItems.forEach((item) => {
-        item.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            const targetSec = document.querySelector(targetId);
-            if (targetSec) {
-                targetSec.scrollIntoView({ behavior: 'smooth' });
-            }
+    function jump(index, control) {
+        if (index < 0 || index >= navItems.length) return;
+        finishJump();
+        const instant = reducedMotion.matches || root.dataset.terminalMotion === 'reduced';
+        const target = document.querySelector(navItems[index].hash);
+        const viewport = readingViewport();
+        const content = chapterContent(target);
+        const desiredTop = viewport.top + Math.max(0, (viewport.height - content.height) / 2);
+        const maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        // The cover retains its original centered product composition.
+        const top = index === 0 ? 0 : Math.max(0, Math.min(maximum, scroller.scrollTop + content.top - desiredTop));
+        pending = { control, top };
+        if (!instant && Math.abs(scroller.scrollTop - top) >= 2) control.setAttribute('aria-busy', 'true');
+        scroller.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' });
+        if (instant) updateChapter();
+        else scheduleChapter();
+        if (Math.abs(scroller.scrollTop - top) < 2) finishJump();
+        else settleTimer = setTimeout(finishJump, 1600);
+    }
+
+    for (const item of [...navItems, ...document.querySelectorAll('.process-footer a')]) {
+        item.addEventListener('click', event => {
+            event.preventDefault();
+            jump(navItems.findIndex(chapter => chapter.hash === item.hash), item);
         });
-    });
+    }
+    new MutationObserver(labelChapters).observe(root, { attributes: true, attributeFilter: ['lang'] });
+    labelChapters();
 });

@@ -19,7 +19,7 @@ function waitForState(worker, states) {
 }
 button.addEventListener('click', async () => {
   button.disabled = true;
-  status.textContent = '正在检查并下载终端框架，请保持联网…';
+  status.textContent = '正在检查并下载完整资源，请保持联网…';
   try {
     if (!window.isSecureContext || !('serviceWorker' in navigator)) throw new Error('unsupported');
     const base = new URL('./', location.href);

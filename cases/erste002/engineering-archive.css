@@ -85,6 +85,7 @@ img { display: block; width: 100%; height: auto; }
   overflow-x: clip;
   overflow-anchor: none;
   overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
   scrollbar-width: thin;
   scrollbar-color: #4b3b3a var(--bg);
 }
