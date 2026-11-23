@@ -1,147 +1,72 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta
-      name="description"
-      content="ERSTE002 右手人体工学游戏鼠标。通过三维运镜与动态剖切，查看无底壳设计与一体式加强结构。"
-    />
-    <meta name="theme-color" content="#101012" />
-    <title>ERSTE002 · 右手人体工学与结构设计</title>
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "./vendor/three.module.min.js",
-          "three/addons/": "./vendor/addons/"
-        }
-      }
-    </script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="./story.css" />
-    <link rel="stylesheet" href="./story-action-buttons.css" />
-    <link rel="stylesheet" href="./engineering.css" />
-    <link rel="stylesheet" href="./route-transition.css" />
-    <script defer src="./route-transition.js"></script>
-    <link rel="preload" as="fetch" crossorigin data-story-model href="./assets/shell-full.9f40ed37e36c370f.glb.bin" />
-  </head>
-  <body data-project-ready="loading" data-look="hero">
-    <main id="story" aria-label="ERSTE002">
-      <div id="scene-root" aria-hidden="true">
-        <div id="button-height-markers" hidden>
-          <svg id="button-height-guide" aria-hidden="true" hidden>
-            <path class="datum"></path>
-            <path class="difference"></path>
-          </svg>
-          <span class="height-marker" id="left-button-height"></span>
-          <span class="height-marker" id="right-button-height"></span>
-          <span class="height-marker" id="high-shell-shoulder" hidden></span>
-          <span class="height-marker" id="low-shell-shoulder" hidden></span>
-          <span class="height-marker" id="left-palm-height" hidden></span>
-          <span class="height-marker" id="right-palm-height" hidden></span>
-          <span class="height-marker" id="rib-section-marker" hidden></span>
-        </div>
-      </div>
-      <header class="topbar">
-        <div class="identity" data-project-local-navigation><span>ERSTE / DESIGN ARCHIVE</span><b>ERSTE002</b></div>
-        <div class="tools">
-          <a class="tool terminal-return" href="/" data-project-local-navigation data-project-close>
-            <span aria-hidden="true">←</span><span id="return-terminal-label">返回终端</span>
-          </a>
-          <button id="lang" data-project-local-navigation type="button">EN</button>
-          <button id="auto" type="button" aria-pressed="false" disabled>自动观看</button>
-          <button id="mode" type="button" aria-pressed="false" disabled>
-            自由查看
-          </button>
-          <button id="initial-assembly" type="button" disabled>初始总装</button>
-        </div>
-      </header>
-      <section class="caption" id="caption" aria-labelledby="cap-title">
-        <div id="cap-content">
-          <div class="eyebrow">
-            <span id="cap-index" aria-hidden="true">01</span>
-            <span id="cap-tag">PRODUCT FORM</span>
-          </div>
-          <h1 id="cap-title">ERSTE002</h1>
-          <p id="cap-body">
-            为右手设计的超轻量游戏鼠标。非对称曲面从分离式按键延伸到掌心隆起，形成连贯轮廓。
-          </p>
-        </div>
-      </section>
-      <div id="loading" role="status">
-        <p id="loading-copy">正在载入三维模型…</p>
-        <button id="retry" type="button" hidden>重新载入</button>
-      </div>
-      <div class="free-controls" id="free-controls" hidden>
-        <label
-          ><span id="part-label">部件</span
-          ><select id="part">
-            <option value="">整体</option>
-            <option value="shell_top">上盖</option>
-            <option value="button_cover">按键盖</option>
-            <option value="wheel">滚轮</option>
-            <option value="pcb">主板</option>
-            <option value="battery">电池</option>
-          </select></label
-        >
-        <label
-          ><span id="assembly-label">装配</span
-          ><input
-            id="assembly"
-            type="range"
-            min="0"
-            max="1"
-            step=".001"
-            value="0"
-            disabled
-        /></label>
-        <details id="free-tools">
-          <summary id="free-tools-label">更多操作</summary>
-          <div class="free-tool-actions">
-            <button id="explode" type="button">展开</button>
-            <button id="extract-part" type="button" disabled>提取部件</button>
-            <button id="turn-part" type="button" disabled>翻转部件</button>
-            <button id="isolate-part" type="button" aria-pressed="false" disabled>
-              仅看此件
-            </button>
-            <button id="reset" type="button">复位</button>
-            <a
-              class="tool"
-              id="assembly-link"
-              href="./assembly.html"
-              target="_blank"
-              rel="noopener"
-              >装配图 ↗</a
-            >
-          </div>
-        </details>
-      </div>
-      <nav id="chapter-nav" class="chapter-nav" aria-label="章节导航"></nav>
-      <footer class="story-footer">
-        <div class="chapter-readout">
-          <span id="chapter-number">01 / 11</span><b id="chapter-title">外观</b>
-        </div>
-        <div class="progress-meter">
-          <span class="meter-track" aria-hidden="true"><span></span></span>
-          <output id="progress" aria-live="off">000%</output>
-        </div>
-        <nav class="chapter-controls" aria-label="演出镜头">
-          <button id="prev-chapter" type="button" disabled>
-            <span aria-hidden="true">←</span><span>上一镜</span>
-          </button>
-          <button id="next-chapter" type="button" disabled>
-            <span class="action-label">下一镜</span><span class="action-icon" aria-hidden="true">→</span>
-          </button>
-          <button id="restart-story" type="button" hidden>
-            <span class="action-icon" aria-hidden="true">↺</span><span class="action-label">回到开头</span>
-          </button>
-        </nav>
-      </footer>
-      <span id="shot-announcement" class="shot-announcement" role="status"></span>
-    </main>
-    <script type="module" src="./story-app.js"></script>
-  </body>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERSTE002 · 结构迭代</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeece5;color:#23261f;font:15px/1.9 system-ui,sans-serif}main{max-width:1120px;padding:60px 32px 90px;margin:auto}.meta{font:10px Consolas,monospace;letter-spacing:.16em;color:#7a7c6c}h1{font-size:clamp(44px,8vw,100px);line-height:1;margin:22px 0;letter-spacing:-.05em}p{max-width:780px;color:#666b5c}.intro{font-size:clamp(16px,2vw,22px);margin-bottom:40px}iframe{display:block;width:100%;height:clamp(360px,55vw,600px);border:1px solid #d2cfc1}section{border-top:1px solid #cdcabb;padding-top:25px;margin-top:35px}h2{font-size:19px;font-weight:550}.note{font:11px Consolas,monospace;letter-spacing:.1em;color:#7a7c6c}@media(max-width:600px){main{padding:30px 22px 60px}iframe{height:420px}h1{font-size:56px}}
+.model-preview{position:relative;margin:35px 0}
+.model-toggle{
+  position:absolute;z-index:1;inset-block-start:40px;inset-inline-end:10px;
+  min-height:44px;padding:6px 12px;border:1px solid #74766a;border-radius:4px;
+  background:#f6f4ed;color:#23261f;font:inherit;font-size:14px;cursor:pointer;
+  touch-action:pan-y pinch-zoom;
+}
+.model-toggle:focus-visible{outline:2px solid #9d2019;outline-offset:3px}
+@media (any-pointer:coarse){
+  .model-preview:not([data-interacting]) iframe{pointer-events:none}
+  .model-preview:not([data-interacting])::after{
+    content:"";position:absolute;inset:0;touch-action:pan-y pinch-zoom;
+  }
+}
+</style>
+</head>
+<body><main>
+<div class="meta">INDEPENDENT PRODUCT DESIGN / 2026 · WORK IN PROGRESS</div>
+<h1>ERSTE002</h1>
+<p class="intro">低矮壳体内的结构重排：把传感器光心、PCB 与滚轮压缩在同一段垂直空间里。当前处于结构迭代与打样阶段，页面随进度更新。</p>
+<div class="model-preview">
+  <button type="button" class="model-toggle" aria-controls="model-frame" hidden>操作三维模型</button>
+  <iframe id="model-frame" src="preview/index.html" title="ERSTE002 壳体三维展示"></iframe>
+</div>
+<div class="note" id="model-hint">拖拽旋转 · 滚轮缩放 · 拆解查看分件</div>
+<section><h2>当前状态</h2><p>壳体已完成首轮打印，前后耳片在展示模型中被移除，底部以 1.6mm 底板封闭，并按中线偏前留出传感器开口、尾段右侧留出开关槽。</p></section>
+<section><h2>后续内容</h2><p>滚轮与 PCB 模型、传感器轴线图示、打样照片与装配顺序。等最终模型到手后替换当前占位件。</p></section>
+</main>
+<script>
+  const preview = document.querySelector('.model-preview');
+  const frame = document.getElementById('model-frame');
+  const toggle = preview.querySelector('.model-toggle');
+  const hint = document.getElementById('model-hint');
+  const touchInput = matchMedia('(any-pointer:coarse)');
+
+  function setInteracting(active) {
+    const touch = touchInput.matches;
+    preview.toggleAttribute('data-interacting', touch && active);
+    frame.inert = touch && !active;
+    toggle.hidden = !touch;
+    toggle.textContent = active ? '恢复页面滚动' : '操作三维模型';
+    hint.textContent = !touch ? '拖拽旋转 · 滚轮缩放 · 拆解查看分件'
+      : active ? '单指旋转 · 双指缩放 · 点按“恢复页面滚动”退出操作'
+      : '可在模型上滑动页面。点按“操作三维模型”可旋转和缩放。';
+  }
+
+  setInteracting(false);
+  touchInput.addEventListener('change', () => setInteracting(false));
+  toggle.addEventListener('click', () => setInteracting(!preview.hasAttribute('data-interacting')));
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && preview.hasAttribute('data-interacting')) setInteracting(false);
+  });
+  observer.observe(preview);
+
+  if (window.parent !== window) {
+    const closeProject = () => window.parent.postMessage({type: 'design-terminal:close-project'}, location.origin);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeProject(); });
+    window.addEventListener('message', event => {
+      if (event.origin === location.origin && event.source === frame.contentWindow &&
+          event.data?.type === 'design-terminal:close-project') closeProject();
+    });
+  }
+</script>
+</body>
 </html>

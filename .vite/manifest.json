@@ -1,0 +1,70 @@
+{
+  "src/fonts-full.css": {
+    "file": "assets/fonts-full-DvtBjUgn.css",
+    "src": "src/fonts-full.css"
+  },
+  "_OrbitControls-COcH-9fx.js": {
+    "file": "assets/OrbitControls-COcH-9fx.js",
+    "name": "OrbitControls",
+    "imports": [
+      "_three-gltf-GM6bCt3M.js",
+      "_three-core--HxS1yoS.js"
+    ]
+  },
+  "_modulepreload-polyfill-B5Qt9EMX.js": {
+    "file": "assets/modulepreload-polyfill-B5Qt9EMX.js",
+    "name": "modulepreload-polyfill"
+  },
+  "_three-core--HxS1yoS.js": {
+    "file": "assets/three-core--HxS1yoS.js",
+    "name": "three-core"
+  },
+  "_three-gltf-GM6bCt3M.js": {
+    "file": "assets/three-gltf-GM6bCt3M.js",
+    "name": "three-gltf",
+    "imports": [
+      "_three-core--HxS1yoS.js"
+    ]
+  },
+  "cases/erste002/preview/index.html": {
+    "file": "assets/erste002-BiltS4vl.js",
+    "name": "erste002",
+    "src": "cases/erste002/preview/index.html",
+    "isEntry": true,
+    "imports": [
+      "_modulepreload-polyfill-B5Qt9EMX.js"
+    ],
+    "dynamicImports": [
+      "src/erste002-preview.js"
+    ]
+  },
+  "index.html": {
+    "file": "assets/home-B1GbY6gB.js",
+    "name": "home",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_modulepreload-polyfill-B5Qt9EMX.js",
+      "_OrbitControls-COcH-9fx.js",
+      "_three-core--HxS1yoS.js",
+      "_three-gltf-GM6bCt3M.js"
+    ],
+    "css": [
+      "assets/home-BQpJx4pp.css"
+    ],
+    "assets": [
+      "assets/fonts-full-DvtBjUgn.css"
+    ]
+  },
+  "src/erste002-preview.js": {
+    "file": "assets/erste002-preview-CCDd3SdD.js",
+    "name": "erste002-preview",
+    "src": "src/erste002-preview.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_three-core--HxS1yoS.js",
+      "_OrbitControls-COcH-9fx.js",
+      "_three-gltf-GM6bCt3M.js"
+    ]
+  }
+}
