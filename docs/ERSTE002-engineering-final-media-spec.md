@@ -23,6 +23,8 @@
 | [IMG-V5-MT](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-MT) | STL 正式工程渲染 · 前部安装区。前杆改为转折跨接；开放底缘的折边；前杆接入上盖的区域 | `route-v5-mounting.webp` | `D:/素材/stl/5 · M008` |
 | [IMG-V4-SIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V4-SIDE) | STL 正式工程渲染 · 按键盖侧向剖视。V4 按键盖 · 侧剖同位置取样 | `route-v4-button-side.svg` | `D:/素材/stl/4.zip · M007` |
 | [IMG-V5-SIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-SIDE) | STL 正式工程渲染 · 按键盖侧向剖视。V5 按键盖 · 侧剖同位置取样 | `route-v5-button-side.svg` | `D:/素材/stl/5 · M009` |
+| [IMG-V5-PHOTO](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-PHOTO) | 档案实拍 · V5 整机装配。用斜前视实拍记录整机外形和装配状态。 | `v5-build-1536.webp` | `2026-12-05 / IMG_4702 / 设计者实拍` |
+| [IMG-V5-UNDERSIDE](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-UNDERSIDE) | 档案实拍 · V5 侧壁刚度初算。显示实体样机开放式底部的斜向加强筋、后部网格和安装位置。 | `v5-underside-1536.webp` | `2026-12-05 / IMG_4701 / 设计者实拍` |
 | [IMG-V5-UP](http://127.0.0.1:5210/cases/erste002/engineering.html#IMG-V5-UP) | STL 正式工程渲染 · 整体斜俯。外部轮廓维持，主要改变集中在内侧。 | `route-v5-upper.webp` | `D:/素材/stl/5 · M008, M009` |
 
 工程图生成记录含镜头参数、裁切、历史 ZIP 和原始 STL 哈希。 [网格核验记录](erste002-engineering-visual-evidence/route-stl-audit.json)

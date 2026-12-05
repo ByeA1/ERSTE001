@@ -38,6 +38,8 @@ const photographs = {
   'evo-built': { id: 'IMG-P04', section: 'V4 装配', ratio: '4 / 3', purpose: '记录红滚轮样机的整机装配状态。' },
   'stiffness-photo': { id: 'IMG-S01', section: 'V4 装配', ratio: '4 / 3', purpose: '在实物上定位裸壳筋板、跨接杆与安装柱。' },
   'front-openings': { id: 'IMG-Q01', section: '路线复盘', ratio: '4 / 3', purpose: '用裸壳实物定位前部开口和安装区域。' },
+  'v5-build-photo': { id: 'IMG-V5-PHOTO', section: 'V5 整机装配', ratio: '4 / 3', purpose: '用斜前视实拍记录整机外形和装配状态。' },
+  'v5-underside-photo': { id: 'IMG-V5-UNDERSIDE', section: 'V5 侧壁刚度初算', ratio: '3 / 2', purpose: '显示实体样机开放式底部的斜向加强筋、后部网格和安装位置。' },
 };
 
 export const mediaSpecs = {

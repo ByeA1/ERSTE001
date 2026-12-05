@@ -11,7 +11,7 @@ const markup=renderArchive(assets);
 assert.equal((markup.match(/data-topic="/g)||[]).length,topics.length);
 assert.equal((markup.match(/class="e-chapter"/g)||[]).length,4);
 for(const t of topics)assert.ok(markup.includes(`data-related-product="${t.id}"`));
-assert.equal(assets.photos.length,8);
+assert.equal(assets.photos.length,10);
 for(const p of assets.photos){assert.match(p.sha256,/^[a-f0-9]{64}$/);for(const v of p.variants)assert.ok(existsSync(new URL('../public/cases/erste002/assets/engineering/'+v.file,import.meta.url)));}
 assert.ok(!markup.includes('D:\\'));assert.ok(!markup.includes('_archive/'));
-console.log('PASS: linked content graph, 11 shot targets, 15 topics, bilingual metadata, 8 sourced photos and safe route parsing');
+console.log('PASS: linked content graph, 11 shot targets, 15 topics, bilingual metadata, 10 sourced photos and safe route parsing');

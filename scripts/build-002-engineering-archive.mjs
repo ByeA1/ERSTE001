@@ -178,7 +178,7 @@ ${annotatedChapter('eng-support')}
 <section class="chapter" data-chapter id="eng-v5-current">
   <div class="archive-split">
     ${sectionTitle('eng-v5-current',['V5 整机装配 · 35.99 g','V5 assembled · 35.99 g'],['上盖 1.7.3，按键盖 1.7.2。整机装配后实测 35.99 g。与 V4 手压对比，V5 握持区侧壁的刚性明显提升，手感接近市售量产鼠标。','Upper shell 1.7.3 and button covers 1.7.2. The assembled prototype weighed 35.99 g. In a hand-press comparison with V4, the grip sidewalls of V5 felt noticeably stiffer and closer in feel to a mass-produced mouse.'])}
-    ${picture('v5-upper',{noLabel:true,captionHidden:true})}
+    ${picture('v5-build-photo',{contain:true})}
   </div>
   <section class="stiffness-study" id="eng-v5-stiffness" data-topic aria-labelledby="stiffness-study-title">
     ${t('侧壁刚度初算','Preliminary sidewall stiffness analysis','h3','id="stiffness-study-title"')}
@@ -190,6 +190,10 @@ ${annotatedChapter('eng-support')}
     </table>
     ${t('前、后侧采用 0.90 mm 网格，中部采用 0.75 mm 网格。前侧复算的变形降幅为约 34%–88%，说明具体比例对网格敏感。这些结果用于判断裸上盖的局部改善趋势。','The front and rear use a 0.90 mm grid and the mid grip uses a 0.75 mm grid. Repeat runs gave a roughly 34%–88% reduction at the front, showing sensitivity to the grid. The results indicate local trends for the upper shell alone.','p','class="plate-boundary"')}
     ${t('上盖 STL 实体体积由 14.93 cm³ 增至 17.18 cm³，约增加 15.0%。','The solid volume from the upper-shell STL increased from 14.93 cm³ to 17.18 cm³, about 15.0%.','p','class="plate-boundary"')}
+    <div class="archive-pair v5-structure-views">
+      ${picture('v5-underside-photo',{contain:true})}
+      ${picture('v5-upper')}
+    </div>
   </section>
 </section>`;
 

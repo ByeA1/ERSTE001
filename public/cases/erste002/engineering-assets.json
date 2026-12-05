@@ -245,6 +245,66 @@
           "bytes": 310018
         }
       ]
+    },
+    {
+      "id": "P4702",
+      "source": "2026-12-05 / IMG_4702 / 设计者实拍",
+      "sha256": "3cbd036d221c8a7e045eb38985194393c6a5351a6e4569b49ec278075dd822e8",
+      "title": [
+        "V5 整机斜前视实拍",
+        "V5 assembled prototype, front three-quarter view"
+      ],
+      "caption": [
+        "V5 实物装配。可见右手非对称上盖、主键分缝、侧键与红色滚轮。",
+        "Assembled V5 prototype showing the asymmetric upper shell, separate main buttons, side buttons and red scroll wheel."
+      ],
+      "versions": [
+        "V5"
+      ],
+      "variants": [
+        {
+          "file": "v5-build-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 17328
+        },
+        {
+          "file": "v5-build-1536.webp",
+          "width": 1536,
+          "height": 1152,
+          "bytes": 93810
+        }
+      ]
+    },
+    {
+      "id": "P4701",
+      "source": "2026-12-05 / IMG_4701 / 设计者实拍",
+      "sha256": "be5a4d600fd277776f72b393cd6417bc4e7d96d100f08fe474aa88246cabe326",
+      "title": [
+        "V5 开放式底部实拍",
+        "V5 prototype, open underside"
+      ],
+      "caption": [
+        "V5 开放式底部结构实拍，可见斜向加强筋、后部网格和安装位置。",
+        "The open underside of V5 shows diagonal ribs, the rear lattice and mounting locations."
+      ],
+      "versions": [
+        "V5"
+      ],
+      "variants": [
+        {
+          "file": "v5-underside-640.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 81884
+        },
+        {
+          "file": "v5-underside-1536.webp",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 421154
+        }
+      ]
     }
   ],
   "cad": [

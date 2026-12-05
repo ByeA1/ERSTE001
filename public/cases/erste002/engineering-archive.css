@@ -174,6 +174,7 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
 .stiffness-study th:first-child { padding-inline-start: 0; }
 .stiffness-study th:not(:first-child), .stiffness-study td { width: 25%; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stiffness-study .plate-boundary + .plate-boundary { margin-top: 5px; }
+.v5-structure-views { align-items: start; margin-top: 18px; }
 
 .annotated-chapter .chapter-title { margin-bottom: 24px; }
 .marked-study, .marked-grid { display: grid; gap: clamp(12px,1.2vw,20px); }
@@ -204,6 +205,7 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
 }
 @media (max-width: 650px) {
   .marked-grid, .annotated-chapter .study-readout { grid-template-columns: 1fr; }
+  .v5-structure-views { grid-template-columns: 1fr; }
   .plate-legend li, .study-readout p { font-size: 14px; }
 }
 .archive-rail { z-index: 15; position: fixed; inset: 50% clamp(10px,1.7vw,33px) auto auto; translate: 0 -50%; display: grid; gap: 3px; }
