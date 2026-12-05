@@ -28,7 +28,7 @@ const excluded=path=>
   /^fonts\/.*\.woff2$/.test(path)||
   /^cases\/_template\//.test(path)||
   path === rawModel ||
-  /^cases\/erste002\/assets\/shell-(?:full\.(?:rev2|vva-backup)|hi(?:\.three-part\.backup)?)\.glb$/.test(path)||
+  path === `${casePath}/assets/shell-hi.glb` ||
   /^assets\/archive-(cassette|assembly)\.glb$/.test(path);
 
 const files=all.map(path=>path.replaceAll('\\','/')).filter(path=>
