@@ -133,7 +133,7 @@ const body = `
     <p class="eyebrow">ERSTE002 / ENGINEERING</p>
     <h1>THE COST OF<br><em>LIGHTNESS.</em></h1>
     ${t('轻量化的结构代价','The structure behind an open-base mouse','h2')}
-    ${t('省去底壳后，薄壁与筋板能否撑住整机？五版设计和多轮样机装配检验了这个假设。','Could thin walls and ribs support a mouse without its lower shell? Five revisions and multiple prototype builds put that idea to the test.','p')}
+    ${t('ERSTE002 采用原创模具，右手外形曲面与壳体结构均为自主设计。五版设计与多轮样机装配探索了开放式底部如何兼顾轻量化与整机刚性。','ERSTE002 uses an original shell design. Its right-handed shape and shell structure were developed specifically for the project. Five revisions and multiple prototype builds explored how an open base could balance low weight with assembly stiffness.','p')}
   </div>${picture('cover', {className:'cover-image',captionHidden:true})}</div>
 </section>
 
@@ -166,13 +166,13 @@ ${annotatedChapter('eng-support')}
 </section>
 
 <section class="chapter current-chapter" data-chapter id="eng-current">
-  ${sectionTitle('eng-current',['局部筋板有效，不等于整机刚度足够','Effective ribs do not guarantee a stiff assembly'],['对 ERSTE002 而言，用跨接杆弥补开放结构的传力中断，会挤占装配空间。综合样机反馈，设计者倾向传统上下壳，以获得更连续的承载路径和安装基础。','On ERSTE002, bridging interruptions in the open shell’s load path took up assembly space. Based on the prototype builds, the designer favours a conventional upper and lower shell for a more continuous load path and mounting base.'])}
-  ${t('这是针对本项目的工程判断；两种结构未做同条件重量或刚度对照。','This is a judgement about this design. Mass and stiffness were not compared under matched conditions.','p','class="plate-boundary"')}
+  ${sectionTitle('eng-current',['开放式底部的装配取舍','Assembly trade-offs of an open base'],['在 ERSTE002 中，跨接杆连接开口两侧，也占用了内部装配空间。若下一版优先考虑安装空间与连续的承载路径，设计者倾向传统上下壳。','The spanning members connect the sides of the opening and take up assembly space. If mounting room and a continuous load path take priority in a future revision, the designer favours a conventional upper and lower shell.'])}
+  ${t('本项目的实物对比基于 V4 和 V5 两版开放式底部样机。','The prototype comparison covers the V4 and V5 open-base builds.','p','class="plate-boundary"')}
 </section>
 
 <section class="chapter" data-chapter id="eng-v5-current">
   <div class="archive-split">
-    ${sectionTitle('eng-v5-current',['当前设计 · V5','Current design · V5'],['上盖 1.7.3，按键盖 1.7.2。设计已完成，尚无同版样机或性能验证记录。','Upper shell 1.7.3 and button covers 1.7.2. The design is complete; no matching prototype or performance test is documented.'])}
+    ${sectionTitle('eng-v5-current',['V5 整机装配 · 35.99 g','V5 assembled · 35.99 g'],['上盖 1.7.3，按键盖 1.7.2。整机装配后实测 35.99 g。与 V4 手压对比，V5 握持区侧壁的刚性明显提升，手感接近市售量产鼠标。','Upper shell 1.7.3 and button covers 1.7.2. The assembled prototype weighed 35.99 g. In a hand-press comparison with V4, the grip sidewalls of V5 felt noticeably stiffer and closer in feel to a mass-produced mouse.'])}
     ${picture('v5-upper',{noLabel:true,captionHidden:true})}
   </div>
 </section>`;

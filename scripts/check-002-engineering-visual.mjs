@@ -114,7 +114,10 @@ try {
     assert.deepEqual(await page.locator('figure[data-media-id] figcaption').evaluateAll(nodes=>nodes.map(node=>node.id)),ids);
     assert.doesNotMatch(await page.locator('main').innerText(),/孔位不准|侧键小板|微动配合|电池|misaligned|side-button|switch fit|battery/i);
     assert.match(await page.locator('#eng-current').innerText(),lang === 'zh' ? /倾向传统上下壳/ : /favours a conventional upper and lower shell/);
-    assert.match(await page.locator('#eng-v5-current').innerText(),lang === 'zh' ? /尚无同版样机或性能验证/ : /no matching prototype or performance test is documented/);
+    assert.match(await page.locator('#eng-overview').innerText(),lang === 'zh' ? /原创模具/ : /original shell design/);
+    const currentBuild = await page.locator('#eng-v5-current').innerText();
+    assert.match(currentBuild,/35\.99 g/);
+    assert.match(currentBuild,lang === 'zh' ? /与 V4 手压对比/ : /hand-press comparison with V4/);
     assert.match(await page.locator('#eng-case-button').innerText(),lang === 'zh' ? /按键盖未做折边/ : /button cover has no added flange/);
     assert.equal(await page.locator('#eng-case-stiffness .mark-pin').count(),4);
     const overviewCrops = await page.locator('.version-card .overview-focus').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('viewBox')));
