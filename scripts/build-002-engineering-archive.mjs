@@ -127,6 +127,11 @@ const thicknessNotes = [
   ['02',['盖片后段','Rear of panel']],
   ['03',['后连接片','Rear mounting tab']],
 ].map(([n,label],i)=>`<li><b>${n}</b>${localized(label)}<span aria-label="V4 to V5">${sideAudit.figures.map(figure=>figure.verticalSectionIntercepts[i].toFixed(2)).join(' → ')} mm</span></li>`).join('');
+const stiffnessRows = [
+  [['前侧握持区', 'Front grip area'], '1.20', '0.14'],
+  [['中部握持区', 'Mid grip area'], '0.32', '0.21'],
+  [['后侧握持区', 'Rear grip area'], '0.19', '0.12'],
+].map(([position, v4, v5])=>`<tr><th scope="row">${localized(position)}</th><td>${v4} mm</td><td>${v5} mm</td></tr>`).join('');
 const body = `
 <section class="overview chapter" data-chapter id="eng-overview">
   <div class="hero-grid"><div class="hero-copy">
@@ -175,6 +180,17 @@ ${annotatedChapter('eng-support')}
     ${sectionTitle('eng-v5-current',['V5 整机装配 · 35.99 g','V5 assembled · 35.99 g'],['上盖 1.7.3，按键盖 1.7.2。整机装配后实测 35.99 g。与 V4 手压对比，V5 握持区侧壁的刚性明显提升，手感接近市售量产鼠标。','Upper shell 1.7.3 and button covers 1.7.2. The assembled prototype weighed 35.99 g. In a hand-press comparison with V4, the grip sidewalls of V5 felt noticeably stiffer and closer in feel to a mass-produced mouse.'])}
     ${picture('v5-upper',{noLabel:true,captionHidden:true})}
   </div>
+  <section class="stiffness-study" id="eng-v5-stiffness" data-topic aria-labelledby="stiffness-study-title">
+    ${t('侧壁刚度初算','Preliminary sidewall stiffness analysis','h3','id="stiffness-study-title"')}
+    ${t('基于 V4 上盖 1.6 和 V5 上盖 1.7.3 的原始 STL。两版采用相同的线弹性材料假设（弹性模量 1 GPa，泊松比 0.35），一侧沿加载方向约束，对侧施加 4 N。表中为加载区的平均位移。','The model uses the original STL files for V4 upper shell 1.6 and V5 upper shell 1.7.3. Both use the same linear elastic properties (Young’s modulus 1 GPa, Poisson’s ratio 0.35). One side is restrained in the loading direction and 4 N is applied to the other. The table shows mean displacement in the loaded area.','p','class="chapter-lead"')}
+    <table>
+      ${t('4 N 侧向加载下的模拟位移','Simulated displacement under a 4 N lateral load','caption')}
+      <thead><tr><th scope="col">${t('加载位置','Load position')}</th><th scope="col">V4</th><th scope="col">V5</th></tr></thead>
+      <tbody>${stiffnessRows}</tbody>
+    </table>
+    ${t('前、后侧采用 0.90 mm 网格，中部采用 0.75 mm 网格。前侧复算的变形降幅为约 34%–88%，说明具体比例对网格敏感。这些结果用于判断裸上盖的局部改善趋势。','The front and rear use a 0.90 mm grid and the mid grip uses a 0.75 mm grid. Repeat runs gave a roughly 34%–88% reduction at the front, showing sensitivity to the grid. The results indicate local trends for the upper shell alone.','p','class="plate-boundary"')}
+    ${t('上盖 STL 实体体积由 14.93 cm³ 增至 17.18 cm³，约增加 15.0%。','The solid volume from the upper-shell STL increased from 14.93 cm³ to 17.18 cm³, about 15.0%.','p','class="plate-boundary"')}
+  </section>
 </section>`;
 
 if (new Set(usedSlots).size !== usedSlots.length) throw new Error('Duplicate page figure');

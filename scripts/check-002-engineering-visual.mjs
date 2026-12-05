@@ -97,7 +97,10 @@ try {
     }
     assert.deepEqual(await page.locator('.version-card h3 b').allTextContents(),versions);
     assert.deepEqual(await page.locator('[data-section-link] > span:first-child').allTextContents(),chapters.map(chapter=>chapter[1]));
-    assert.equal(await page.locator('main table, main details, main nav').count(),0);
+    assert.equal(await page.locator('main details, main nav').count(),0);
+    assert.equal(await page.locator('main table').count(),1);
+    assert.equal(await page.locator('#eng-v5-stiffness tbody tr').count(),3);
+    assert.match(await page.locator('#eng-v5-stiffness').innerText(),/34%–88%/);
     assert.equal(await page.locator('figure[data-media-kind="stl"]').count(),14);
     assert.deepEqual(await page.locator('#eng-case-button figure img').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('src').split('/').at(-1))),sideAudit.figures.map(figure=>figure.file));
     assert.equal(await page.locator('main > section:last-child').getAttribute('id'),'eng-v5-current');
@@ -180,7 +183,7 @@ try {
       await visit(phone,lang,id);
       assert.ok(await phone.locator('#'+id).evaluate(section=>{
         const width=document.documentElement.clientWidth;
-        return [...section.querySelectorAll('img, .chapter-lead, .plate-legend, .thickness-notes')].every(node=>{
+        return [...section.querySelectorAll('img, .chapter-lead, .plate-legend, .thickness-notes, table, th, td')].every(node=>{
           const {left,right}=node.closest('.image-open')?.getBoundingClientRect() ?? node.getBoundingClientRect();
           return left>=-1 && right<=width+1 && node.scrollWidth<=node.clientWidth+1;
         });

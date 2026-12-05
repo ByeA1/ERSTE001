@@ -9,7 +9,7 @@ import {
 import { escapeHtml } from "../src/html.ts";
 
 const content = await loadContent();
-test("all forty downloads match the shared content, including the UTF-8 BOM", async () => {
+test("all downloads match the shared content, including the UTF-8 BOM", async () => {
   for (const record of content.records) {
     assert.equal(
       (
@@ -63,18 +63,20 @@ const invalidCases = [
     /未知分类/,
   ],
   [
-    "unbalanced columns",
+    "empty archive column",
     (c) => {
-      c.records[0].category = c.columns[0];
+      for (const record of c.records) {
+        if (record.category === c.columns[0]) record.category = c.columns[1];
+      }
     },
-    /八份档案/,
+    /每列支持一至二十份档案/,
   ],
   [
-    "missing record",
+    "empty archives",
     (c) => {
-      c.records.pop();
+      c.records = [];
     },
-    /四十份档案/,
+    /必须至少包含一份档案/,
   ],
   [
     "null record",

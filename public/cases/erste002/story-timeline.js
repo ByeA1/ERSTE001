@@ -73,8 +73,8 @@ export const DEFAULT_STORY = {
       tag: "ERSTE002 / DESIGN STUDY",
       title: ["ERSTE002", "ERSTE002"],
       body: [
-        "右手人体工学，无底壳设计。约 33 g 为设计目标。",
-        "Right-hand ergonomics with an open underside. Approx. 33 g design target.",
+        "原创模具设计。右手非对称外形，开放式底部。V5 整机实测 35.99 g。",
+        "Original shell design. Right-handed shape, open base. V5 assembled weight: 35.99 g.",
       ],
     },
   ],

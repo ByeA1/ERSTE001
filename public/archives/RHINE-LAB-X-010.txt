@@ -11,7 +11,7 @@ CONTACT & ARCHIVE
 
 研究记录
 1. ERSTE001：FPS 游戏鼠标设计与实体原型。
-2. ERSTE002：右手非对称曲面、开放式底部与特殊加强筋；约 33 g 为设计目标，电子件为装配参考模型。
+2. ERSTE002：原创模具、右手非对称曲面与开放式底部。V5 整机装配实测 35.99 g。
 3. 联系邮箱：albert_z0413@hotmail.com
 
 ABSTRACT
@@ -19,7 +19,7 @@ This index brings together the ERSTE projects and contact information. ERSTE001 
 
 RESEARCH NOTES
 1. ERSTE001 — FPS gaming mouse design and physical prototype.
-2. ERSTE002 — right-hand asymmetric surfaces, an open underside and special reinforcement ribs. Approximately 33 g is a design target; electronics are assembly reference models.
+2. ERSTE002 — original shell design, a right-handed asymmetric shape and an open base. The assembled V5 weighed 35.99 g.
 3. Contact — albert_z0413@hotmail.com
 
 完整项目：https://www.zlf666.xyz/projects/erste002.html

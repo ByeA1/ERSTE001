@@ -1039,7 +1039,9 @@ function renderProjectDetail() {
     const label=direction<0?t('上一个项目','Previous project'):t('下一个项目','Next project');
     return `<button type="button" class="detail-project-step" data-showcase-project="${escapeHtml(target.projectId!)}" data-detail-direction="${direction}" aria-label="${label}" ${collectionProjects.length<2?'disabled':''}><span aria-hidden="true">${direction<0?'←':'→'}</span><span class="detail-project-step-label">${label}</span></button>`;
   };
-  const status=r.projectId==='erste001'?t('已打样 · 可读取','PROTOTYPED · READABLE'):t('结构迭代中 · 可读取','IN PROGRESS · READABLE');
+  const status=project.status?.startsWith('PROTOTYPED')
+    ? t('已打样 · 可读取','PROTOTYPED · READABLE')
+    : t('结构迭代中 · 可读取','IN PROGRESS · READABLE');
   $('#object-id').textContent=`NO.${project.number}`;
   $('.back-button .action-label').textContent=t('返回项目集','BACK TO COLLECTIONS');
   $('.back-button').setAttribute('aria-label',t('返回项目集','Back to collections'));

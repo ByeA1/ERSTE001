@@ -165,6 +165,15 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
 .current-chapter { padding-bottom: clamp(60px,9vh,105px); }
 .current-chapter .plate-boundary { margin-top: 10px; }
 #eng-v5-current { padding-bottom: clamp(55px,8vh,95px); }
+.stiffness-study { max-width: 760px; margin-top: clamp(24px,5vw,56px); }
+.stiffness-study h3 { font-size: clamp(22px,3.2vw,30px); line-height: 1.2; }
+.stiffness-study .chapter-lead { margin-top: 8px; font-size: 15px; }
+.stiffness-study table { width: 100%; margin-block: 13px 11px; border-collapse: collapse; font-size: 14px; }
+.stiffness-study caption { padding-bottom: 6px; color: var(--muted); text-align: start; }
+.stiffness-study th, .stiffness-study td { border-bottom: 1px solid var(--line); padding: 8px 4px; text-align: start; }
+.stiffness-study th:first-child { padding-inline-start: 0; }
+.stiffness-study th:not(:first-child), .stiffness-study td { width: 25%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stiffness-study .plate-boundary + .plate-boundary { margin-top: 5px; }
 
 .annotated-chapter .chapter-title { margin-bottom: 24px; }
 .marked-study, .marked-grid { display: grid; gap: clamp(12px,1.2vw,20px); }
