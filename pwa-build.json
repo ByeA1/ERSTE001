@@ -1,6 +1,6 @@
 {
-  "version": "b1a1e8f1e990bc2d",
-  "bytes": 23549213,
+  "version": "ef0ccd689c2d8fcb",
+  "bytes": 24168912,
   "files": [
     "archives/RHINE-LAB-X-001.txt",
     "archives/RHINE-LAB-X-002.txt",
@@ -121,6 +121,10 @@
     "cases/erste002/assets/engineering/route-v5-inside.webp",
     "cases/erste002/assets/engineering/route-v5-mounting.webp",
     "cases/erste002/assets/engineering/route-v5-upper.webp",
+    "cases/erste002/assets/engineering/v5-build-1536.webp",
+    "cases/erste002/assets/engineering/v5-build-640.webp",
+    "cases/erste002/assets/engineering/v5-underside-1536.webp",
+    "cases/erste002/assets/engineering/v5-underside-640.webp",
     "cases/erste002/assets/erste002-hero-front-left-v01.webp",
     "cases/erste002/assets/erste002-hero-front-right-v01.webp",
     "cases/erste002/assets/shell-full.9f40ed37e36c370f.glb.bin",
@@ -239,7 +243,7 @@
     "licenses/rolling-number.txt",
     "manifest.webmanifest"
   ],
-  "precacheBytes": 4460468,
+  "precacheBytes": 4465991,
   "deferred": [
     "assets/archive-assembly.d411170676f55a32.glb",
     "audio/atmosphere.ogg",
@@ -335,6 +339,10 @@
     "cases/erste002/assets/engineering/route-v5-inside.webp",
     "cases/erste002/assets/engineering/route-v5-mounting.webp",
     "cases/erste002/assets/engineering/route-v5-upper.webp",
+    "cases/erste002/assets/engineering/v5-build-1536.webp",
+    "cases/erste002/assets/engineering/v5-build-640.webp",
+    "cases/erste002/assets/engineering/v5-underside-1536.webp",
+    "cases/erste002/assets/engineering/v5-underside-640.webp",
     "cases/erste002/assets/shell-full.9f40ed37e36c370f.glb.bin",
     "cases/erste002/engineering-app.js",
     "cases/erste002/engineering-archive.js",
