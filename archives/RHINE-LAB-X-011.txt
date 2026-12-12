@@ -1,0 +1,26 @@
+﻿albert_z0413@hotmail.com · DESIGN ARCHIVE
+FILE X-011 / Project A.R.M.
+ADAPTIVE GRIPPER
+
+科室：机械设计 / 机器人末端执行器
+编目范围：2026
+相关人物：albert_z0413@hotmail.com
+访问范围：IN PROGRESS / 2026
+
+一台舵机牵引三根双关节手指。某根手指先碰到物体后，腕部两级差动继续向其余手指分配行程。
+
+研究记录
+1. 驱动层用单舵机和卷线轮收放主腱绳。
+2. 第一级分配单指与双指组的行程，第二级允许组内两指异步弯曲。
+3. 当前完成三维布局与离散干涉检查，抓持能力待样机验证。
+
+ABSTRACT
+A single servo drives three articulated fingers. As each finger meets the object, a two-stage wrist differential redistributes travel to the remaining fingers.
+
+RESEARCH NOTES
+1. One servo winds the input tendon on a drum.
+2. The first stage divides travel between one finger and a pair. The second lets the pair flex independently.
+3. The CAD layout has been checked at sampled poses. Grip performance awaits prototype tests.
+
+完整项目：https://www.zlf666.xyz/cases/arm/
+albert_z0413@hotmail.com · 独立产品设计 / 2026

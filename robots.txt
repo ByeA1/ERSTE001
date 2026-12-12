@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.zlf666.xyz/sitemap.xml
