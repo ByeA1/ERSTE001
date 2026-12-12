@@ -26,7 +26,7 @@ self.addEventListener("install", event => {
       const workers = Array.from({ length: 6 }, async () => {
         while (next < urls.length) {
           const url = urls[next++];
-          const immutable = /\/fonts\/misans-webfont-4\.3\.1\//.test(url) || /\/assets\/(?:archive-(cassette|assembly)\.[a-f0-9]{16}\.glb|shell-full\.[a-f0-9]{16}\.glb\.bin)$/.test(url);
+          const immutable = /\/assets\/index-[\w-]+\.(css|js)$/.test(url) || /\/fonts\/misans-webfont-4\.3\.1\//.test(url) || /\/assets\/(?:archive-(cassette|assembly)\.[a-f0-9]{16}\.glb|shell-full\.[a-f0-9]{16}\.glb\.bin)$/.test(url);
           if (url === index) {
             // Pages redirects index.html to the directory URL. Keep the release's
             // cache key, but fetch the canonical page without a followed redirect.
@@ -110,7 +110,7 @@ self.addEventListener("fetch", event => {
     const cached = await cache.match(key);
     // A navigation uses redirect: manual and cannot consume a response whose
     // URL list contains a followed redirect (including older cached releases).
-    if (navigation && cached?.redirected) {
+    if (event.request.mode === "navigate" && cached?.redirected) {
       return new Response(cached.body, {
         status: cached.status,
         statusText: cached.statusText,

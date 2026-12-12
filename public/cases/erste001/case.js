@@ -242,6 +242,8 @@
     const normalize = (value) => value.trim().replace(/\s+/g, ' ');
 
     function getStoredLanguage() {
+        const requested = new URLSearchParams(location.search).get('lang');
+        if (requested === 'zh' || requested === 'en') return requested;
         try {
             return localStorage.getItem(STORAGE_KEY) === 'zh' ? 'zh' : 'en';
         } catch (error) {
@@ -344,6 +346,17 @@
         });
 
         if (persist) storeLanguage(language);
+        if (window === window.top) {
+            const back = document.querySelector('[data-project-close]');
+            const target = new URL(back.href);
+            target.searchParams.set('lang', language);
+            back.href = target.href;
+            if (persist) {
+                const url = new URL(location.href);
+                url.searchParams.set('lang', language);
+                history.replaceState(history.state, '', url);
+            }
+        }
     }
 
     document.querySelectorAll('[data-language]').forEach((button) => {

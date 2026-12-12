@@ -103,6 +103,9 @@ export class ProjectLoading {
     await pause(matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : PROJECT_ENTRY.confirm*1000, signal);
     if (signal.aborted) return;
     this.panel.dataset.casePhase = 'revealing';
+    // Start optional case choreography in sync with the host crossfade.
+    this.panel.querySelector<HTMLIFrameElement>('.project-case-frame:not([hidden])')
+      ?.contentWindow?.postMessage({ type: 'design-terminal:case-revealing' }, location.origin);
     this.logoPlayer.setActive(false);
     this.panel.setAttribute('aria-busy', 'false');
     await pause(matchMedia('(prefers-reduced-motion: reduce)').matches ? 80 : PROJECT_ENTRY.fade*1000, signal);

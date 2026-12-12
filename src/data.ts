@@ -29,10 +29,12 @@ const portfolio = import.meta.env?.MODE !== 'wallpaper';
 const completeRecords = fillMissingProjectOverviews(content.records, projects);
 const projectRecords: ArchiveRecord[] = projects.map(project=>{
   const overview=completeRecords.find(record=>record.projectId===project.id && record.title===project.title && !record.section)!;
-  return {...overview,id:`X-${project.number}`,title:project.title,category:'GAMING MOUSE',collectionId:'gamingmouse',section:undefined};
+  const collection = projectCollections.find(c => c.projectIds.includes(project.id));
+  if (!collection) throw new Error('Unknown project collection for ' + project.id);
+  return {...overview,id:`X-${project.number}`,title:project.title,category:collection.title,collectionId:collection.id,section:undefined};
 });
-const reserved: ArchiveRecord[] = projectCollections.filter(c=>!c.projectIds.length).map((collection,index)=>({
-  id:`R-${String(index+2).padStart(3,'0')}`,title:collection.zh,en:collection.title,
+const reserved: ArchiveRecord[] = projectCollections.filter(c=>!c.projectIds.length).map(collection=>({
+  id:`R-${String(projectCollections.indexOf(collection)+1).padStart(3,'0')}`,title:collection.zh,en:collection.title,
   category:collection.title,collectionId:collection.id,placeholder:true,department:'',date:'',lead:'',
   clearance:'COMING SOON',abstract:'这个项目集尚未开放，之后会在这里加入新的项目。',findings:[],source:'',
 }));

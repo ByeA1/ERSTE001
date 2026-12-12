@@ -12,10 +12,11 @@ for (const project of registry.projects) {
   if (project.shortcut !== undefined && typeof project.shortcut !== 'boolean') throw Error(`shortcut 必须为布尔值：${project.id}`);
   if (project.navigationTheme !== undefined && !['light', 'dark'].includes(project.navigationTheme)) throw Error(`导航主题无效：${project.id}`);
   if (project.releaseOnClose !== undefined && typeof project.releaseOnClose !== 'boolean') throw Error(`releaseOnClose 必须为布尔值：${project.id}`);
-  if (project.page !== null) {
-    if (typeof project.page !== 'string' || !/^\/cases\/[a-zA-Z0-9_/-]+\.html$/.test(project.page) || project.page.includes('..')) throw Error(`page 必须是 /cases/ 下的本站 HTML 路径：${project.id}`);
-    const file = await stat(resolve('public', project.page.slice(1))).catch(() => null);
-    if (!file?.isFile()) throw Error(`项目页面不存在：${project.page}`);
+  for (const page of [project.page, project.archivePage ?? null]) {
+    if (page === null) continue;
+    if (typeof page !== 'string' || !/^\/cases\/[a-zA-Z0-9_/-]+\.html$/.test(page) || page.includes('..')) throw Error(`page 必须是 /cases/ 下的本站 HTML 路径：${project.id}`);
+    const file = await stat(resolve('public', page.slice(1))).catch(() => null);
+    if (!file?.isFile()) throw Error(`项目页面不存在：${page}`);
   }
   if (project.externalUrl && new URL(project.externalUrl).protocol !== 'https:') throw Error(`外链必须为 HTTPS：${project.id}`);
 }

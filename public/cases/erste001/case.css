@@ -3287,11 +3287,13 @@ BULLETPROOF SCROLL REVEAL & HERO TIMING
 @keyframes hero-smooth-fade {
     from {
         opacity: 0;
-        transform: translateY(35px) scale(0.98);
+        translate: 0 35px;
+        scale: .98;
     }
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        translate: 0 0;
+        scale: 1;
     }
 }
 

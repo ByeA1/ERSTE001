@@ -42,7 +42,9 @@ assert.ok(!manifest.precache.some((f) => f.startsWith('cases/erste002/assets/eng
 assert.ok(manifest.precache.some((f) => /\/hero-1-\d+\.avif$/.test(f)));
 assert.deepEqual([...manifest.precache, ...manifest.deferred].sort(), manifest.files);
 assert.ok(manifest.precacheBytes < manifest.bytes);
-assert.ok(manifest.precacheBytes < 4.5 * 1024 * 1024, 'optional resources must not grow the startup cache again');
+assert.ok(manifest.precache.includes('cases/erste002/engineering-motion.js'));
+assert.ok(manifest.precache.includes('cases/erste002/engineering-archive.js'), 'archive controls must work offline');
+assert.ok(manifest.precacheBytes < 3.9 * 1024 * 1024, 'optional resources must not grow the startup cache again');
 assert.ok(manifest.deferred.includes('audio/atmosphere.ogg'));
 assert.ok(manifest.deferred.some(f=>f.endsWith('/vendor/three.core.min.js')));
 const caseRuntime = await fs.readFile('dist/cases/erste002/story-app.js','utf8');

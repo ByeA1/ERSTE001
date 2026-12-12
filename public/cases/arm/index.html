@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Project A.R.M. — 三指自适应夹爪</title>
+    <meta
+      name="description"
+      content="单电机如何驱动三根手指包络不同物体？通过三维模型观察腕部两级差动、腱绳牵引和六个被动关节。"
+    />
+    <link rel="stylesheet" href="arm.css" />
+  </head>
+  <body data-project-ready="loading">
+    <div id="scroller" tabindex="0">
+      <main>
+        <section id="overview">
+          <header>
+            <div class="brand">
+              <span data-rhine-logo aria-hidden="true"></span>ROBOTICS &nbsp; /
+              &nbsp; 01
+            </div>
+            <span data-zh="结构迭代中　·　2026" data-en="IN PROGRESS　·　2026"
+              >结构迭代中　·　2026</span
+            >
+            <a
+              data-project-close
+              data-project-local-navigation
+              href="/"
+              data-zh="返回终端 ↗"
+              data-en="TERMINAL ↗"
+              >返回终端 ↗</a
+            >
+          </header>
+          <div class="plate">
+            <div class="copy">
+              <div class="eyebrow"><i></i> UNDERACTUATED GRIPPER</div>
+              <h1>Project <br />A.R.M.</h1>
+              <h2
+                data-zh="三指自适应夹爪"
+                data-en="Adaptive three-finger gripper"
+              >
+                三指自适应夹爪
+              </h2>
+              <p
+                data-zh="一台电机牵引三根手指。第一根手指碰到物体后，腕部差动让另外两根继续弯曲。"
+                data-en="One motor pulls three fingers. When the first finger touches the object, a differential in the wrist lets the other two keep closing."
+              >
+                一台电机牵引三根手指。第一根手指碰到物体后，腕部差动让另外两根继续弯曲。
+              </p>
+              <a class="jump" href="#motion"
+                ><span data-zh="观察抓取过程" data-en="Explore the mechanism"
+                  >观察抓取过程</span
+                ><b>↓</b></a
+              >
+            </div>
+            <figure>
+              <img id="hero" src="arm-D.webp" alt="Project A.R.M." />
+              <figcaption>FIG. 01　 /　 OPEN TRUSS</figcaption>
+            </figure>
+          </div>
+          <div class="finishes">
+            <div class="finish-key">
+              <div
+                class="eyebrow"
+                data-zh="开放桁架 · 配色"
+                data-en="OPEN TRUSS · FINISHES"
+              >
+                开放桁架 · 配色
+              </div>
+              <small
+                data-zh="8 根销轴与 2 根导向光轴均镀硬铬"
+                data-en="8 pivot pins and 2 guide shafts in hard chrome"
+                >8 根销轴与 2 根导向光轴均镀硬铬</small
+              >
+            </div>
+            <div id="colors">
+              <button data-color="A" aria-pressed="false">
+                <i></i><b>A</b
+                ><span data-zh="深海钛金" data-en="Abyss">深海钛金</span>
+              </button>
+              <button data-color="B" aria-pressed="false">
+                <i></i><b>B</b
+                ><span data-zh="陶瓷白橙" data-en="Porcelain">陶瓷白橙</span>
+              </button>
+              <button data-color="C" aria-pressed="false">
+                <i></i><b>C</b
+                ><span data-zh="石墨信号红" data-en="Graphite">石墨信号红</span>
+              </button>
+              <button data-color="D" aria-pressed="true">
+                <i></i><b>D</b
+                ><span data-zh="松绿香槟" data-en="Juniper">松绿香槟</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section id="motion">
+          <div class="lab">
+            <div class="display">
+              <div class="eyebrow">02　/　KINEMATICS</div>
+              <div id="model">
+                <img hidden src="inside.webp" alt="Wrist differential" />
+              </div>
+              <div class="modes">
+                <button aria-pressed="true" data-zh="整机" data-en="Assembly">
+                  整机</button
+                ><button
+                  aria-pressed="false"
+                  data-zh="透视腕部"
+                  data-en="Inside"
+                >
+                  透视腕部</button
+                ><button
+                  aria-pressed="false"
+                  data-zh="指尖视角"
+                  data-en="Fingertips"
+                >
+                  指尖视角
+                </button>
+              </div>
+            </div>
+            <div class="controls">
+              <div class="eyebrow">
+                <i></i
+                ><span
+                  data-zh="偏心圆柱　/　Ø34 mm"
+                  data-en="OFFSET CYLINDER　/　Ø34 mm"
+                  >偏心圆柱　/　Ø34 mm</span
+                >
+              </div>
+              <h2
+                data-zh="三根手指，依次接触"
+                data-en="Three fingers, one at a time"
+              >
+                三根手指，依次接触
+              </h2>
+              <p class="note" id="status"></p>
+              <div class="transport">
+                <button id="play" aria-label="播放 / Play">▶</button
+                ><input
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  aria-label="抓取进度 / Grip progress"
+                /><button id="reset" aria-label="复位 / Reset">↺</button>
+              </div>
+              <div class="read">
+                <span data-zh="主绳收量" data-en="Tendon take-up">主绳收量</span
+                ><b id="travel">0.00 mm</b
+                ><span data-zh="卷轮转角" data-en="Drum angle">卷轮转角</span
+                ><b id="turn">0.0°</b>
+              </div>
+              <div class="channels">
+                <div>A<meter min="0" max="9"></meter><output></output></div>
+                <div>B<meter min="0" max="9"></meter><output></output></div>
+                <div>C<meter min="0" max="9"></meter><output></output></div>
+              </div>
+              <small
+                data-zh="拖动模型旋转。三条读数为绕线轴的轴向位移。指节按假设的角度关系联动，接触位置由几何估算，未模拟绳索弹性和抓持力。"
+                data-en="Drag to orbit. The bars show axial motion at each output. Joint angles follow an assumed coupling and contact is estimated from geometry. Tendon elasticity and grip forces are outside the model."
+                >拖动模型旋转。三条读数为绕线轴的轴向位移。指节按假设的角度关系联动，接触位置由几何估算，未模拟绳索弹性和抓持力。</small
+              >
+            </div>
+          </div>
+        </section>
+        <section id="process">
+          <div class="eyebrow">03　/　MECHANISM STUDIES</div>
+          <div class="details">
+            <article>
+              <img src="motor.webp" loading="lazy" alt="Servo and drum" />
+              <h2
+                data-zh="收绳 · 单电机驱动"
+                data-en="Actuation · Single servo"
+              >
+                收绳 · 单电机驱动
+              </h2>
+              <p
+                data-zh="横置舵机带动有效半径 5 mm 的卷线轮。主绳沿腕轴牵引拉叉，预留 11 mm 收绳行程，对应约 126° 转角。驱动座按候选舵机 STS3215-C001 的外形布置。"
+                data-en="A cross-mounted servo turns a drum with a 5 mm effective radius. About 126° of rotation takes up the full 11 mm design stroke. The cradle follows the envelope of the proposed STS3215-C001 servo."
+              >
+                横置舵机带动有效半径 5 mm 的卷线轮。主绳沿腕轴牵引拉叉，预留 11
+                mm 收绳行程，对应约 126° 转角。驱动座按候选舵机 STS3215-C001
+                的外形布置。
+              </p>
+            </article>
+            <article>
+              <img
+                src="inside.webp"
+                loading="lazy"
+                alt="Two-stage differential"
+              />
+              <h2
+                data-zh="分配 · 腕内两级差动"
+                data-en="Distribution · Two-stage differential"
+              >
+                分配 · 腕内两级差动
+              </h2>
+              <p
+                data-zh="一级差动连接 A 指和 B、C 指组。A 指先接触时，一级摆动让指组继续收绳。B 指也接触后，二级围绕横销摆动，把余下行程交给 C 指。"
+                data-en="The first stage links A to the B–C pair. As A contacts the part, the first stage pivots so the pair can keep moving. When B contacts it, the second stage pivots to let C close the gap."
+              >
+                一级差动连接 A 指和 B、C 指组。A
+                指先接触时，一级摆动让指组继续收绳。B
+                指也接触后，二级围绕横销摆动，把余下行程交给 C 指。
+              </p>
+            </article>
+          </div>
+          <section class="material-study">
+            <img
+              src="truss.webp"
+              loading="lazy"
+              alt="A.R.M. / Open truss detail"
+            />
+            <div>
+              <div class="eyebrow">04　/　MATERIALS</div>
+              <h2
+                data-zh="开放桁架 · 松绿香槟"
+                data-en="Open truss · Juniper &amp; champagne"
+              >
+                开放桁架 · 松绿香槟
+              </h2>
+              <p
+                data-zh="透过三根松绿色立柱的镂空，可以看到两级差动。浅香槟色标出第一级，深香槟色标出连接两指的第二级。"
+                data-en="The open green struts reveal both stages of the wrist differential. Pale champagne marks the first stage. A deeper shade identifies the second stage, which links two fingers."
+              >
+                透过三根松绿色立柱的镂空，可以看到两级差动。浅香槟色标出第一级，深香槟色标出连接两指的第二级。
+              </p>
+              <ul>
+                <li
+                  style="
+                    --chip: linear-gradient(110deg, #828e99, #f7fbff, #84909c);
+                  "
+                  data-zh="镀硬铬　·　8 根销轴、2 根导向光轴"
+                  data-en="Hard chrome · 8 pivot pins and 2 guide shafts"
+                >
+                  镀硬铬　·　8 根销轴、2 根导向光轴
+                </li>
+                <li
+                  style="
+                    --chip: linear-gradient(90deg, #cbd4dc 50%, #41464a 50%);
+                  "
+                  data-zh="钢本色螺钉　·　深灰色挡圈"
+                  data-en="Steel-tone screws · Dark grey retaining rings"
+                >
+                  钢本色螺钉　·　深灰色挡圈
+                </li>
+                <li
+                  style="--chip: #c99d57"
+                  data-zh="拟用黄铜　·　双孔导向套、上饰圈、立柱饰钮"
+                  data-en="Proposed brass · Guide bushing, trim ring and strut inserts"
+                >
+                  拟用黄铜　·　双孔导向套、上饰圈、立柱饰钮
+                </li>
+              </ul>
+            </div>
+          </section>
+          <footer>
+            <span
+              data-zh="概念样机设计　/　负载与复位待实测"
+              data-en="CAD STUDY　/　LOAD AND RETURN TESTS PENDING"
+              >概念样机设计　/　负载与复位待实测</span
+            ><a href="#overview" data-zh="回到顶部 ↑" data-en="Back to top ↑"
+              >回到顶部 ↑</a
+            >
+          </footer>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="arm.js"></script>
+  </body>
+</html>

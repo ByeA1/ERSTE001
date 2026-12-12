@@ -190,12 +190,12 @@ html:not([data-wallpaper]) #stage[data-detail-actions=desktop] #detail-ui :is(.s
 }
 /* Mobile return is a quiet, direct exit within the compact shared bar. */
 @media (max-width:640px), (pointer:coarse) and (orientation:portrait) and (max-width:1000px) {
- .project-case .site-navigation[data-theme] button.project-case-close {
+ html .project-case .site-navigation[data-theme] button.project-case-close {
   grid-template-columns:20px minmax(0,1fr);padding:0 5px 0 0;gap:0;
   border:0;background:transparent;box-shadow:none;color:var(--nav-ink);
   -webkit-backdrop-filter:none;backdrop-filter:none;
  }
  .project-case .site-navigation[data-theme] button.project-case-close > .action-label {padding:0 2px;font-size:11px;font-weight:550;line-height:1.25;}
  .project-case .site-navigation[data-theme] button.project-case-close > .action-icon {border:0;font-size:17px;}
- .project-case .site-navigation[data-theme] button.project-case-close:not(:disabled):hover {background:transparent;color:var(--nav-accent);}
+ html .project-case .site-navigation[data-theme] button.project-case-close:not(:disabled):hover {background:transparent;color:var(--nav-accent);}
 }

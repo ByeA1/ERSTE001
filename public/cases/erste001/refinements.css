@@ -194,3 +194,53 @@ html[data-terminal-motion=reduced] .process-dialog[open] { animation: none; }
  #s01 .hero-category {font-size:12px;}
  #s01 .hero-traits {font-size:7px;letter-spacing:.035em;}
 }
+
+/* In a standalone tab the case owns the toolbar, outside the reading scroller. */
+html:not([data-project-hosted]) { --project-toolbar-inset: 52px; }
+body .top-profile-bar {
+  position: relative; inset: auto; width: 100%; height: 52px; margin: 0;
+  padding: 0 clamp(14px, 3vw, 48px); gap: 20px; background: #fffffff2;
+  border: 0; border-bottom: 1px solid #1112; box-shadow: none;
+  opacity: 1; animation: none; transform: none;
+}
+.top-profile-bar .terminal-return {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 44px;
+  color: var(--ink); font: 600 12px/1.3 var(--font-mono); letter-spacing: .04em;
+  text-decoration: none; white-space: nowrap;
+}
+.terminal-return [aria-hidden] { font-size: 18px; transition: translate .24s ease; }
+.terminal-return:hover [aria-hidden] { translate: -3px 0; }
+.terminal-return:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.top-profile-bar .profile-chip { margin-right: auto; }
+.top-profile-bar .profile-meta { align-items: center; }
+.top-profile-bar .language-option { min-height: 44px; min-width: 32px; font-size: 12px; }
+@media (max-width: 980px) {
+  .top-profile-bar .profile-meta > span { display: none; }
+}
+@media (max-width: 640px) {
+  .top-profile-bar .profile-chip { display: none; }
+}
+
+/* Only the cover participates in the terminal's presentation handoff. */
+#s01 .hero-title-group > * { animation: cover-line .85s cubic-bezier(.16,1,.3,1) .18s both; }
+#s01 .hero-title-group h1 { animation-delay: .28s; }
+#s01 .hero-title-group .sub-title { animation-delay: .4s; }
+@keyframes cover-line {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+html[data-project-pending] #s01 .hero-wallhack-stage { opacity: 0; }
+html[data-project-pending] #s01 :is(img, .floor-watermark, .watermark-row, .hero-title-group > *) {
+  animation: none !important;
+}
+html[data-terminal-motion=reduced] #s01 :is(img, .floor-watermark, .watermark-row, .hero-title-group > *) {
+  animation: none !important; opacity: 1; translate: none;
+}
+html[data-terminal-motion=reduced] #s01 .watermark-row { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #s01 :is(img, .floor-watermark, .watermark-row, .hero-title-group > *) {
+    animation: none !important; opacity: 1; translate: none;
+  }
+  #s01 .watermark-row { transform: none; }
+  .terminal-return [aria-hidden] { transition: none; }
+}

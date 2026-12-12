@@ -7,17 +7,29 @@ import {t,localize,currentLanguage,setTerminalLanguage} from './terminal-languag
 import { siteNavigation } from './site-navigation';
 import { isWallpaper } from './wallpaper';
 
+// Standalone case pages can return to a specific catalogue entry after a reload.
+// Consume the request once so subsequent opens and closes keep a clean home URL.
+const entryUrl = new URL(location.href);
+export const returnProject = !isWallpaper ? getProject(entryUrl.searchParams.get('returnProject') ?? undefined) : undefined;
+if (returnProject) {
+  const language = entryUrl.searchParams.get('lang');
+  if (language === 'zh' || language === 'en') setTerminalLanguage(language);
+  entryUrl.searchParams.delete('returnProject');
+  entryUrl.searchParams.delete('lang');
+  history.replaceState(history.state, '', entryUrl);
+}
 const terminalUrl = location.href;
 const terminalState = history.state;
-type ProjectRoute = { id: string; section: string };
+type ProjectRoute = { id: string; section: string; archive?: boolean };
 const historyProject = (): ProjectRoute | undefined => history.state?.terminalProject;
 const sectionId = (section: string) => {
   const value = section.replace(/^#/, '');
   return /^[A-Za-z][\w:.-]{0,79}$/.test(value) ? value : '';
 };
 
-export function projectPageUrl(id: string | undefined, section = '') {
-  const page = getProject(id)?.page;
+export function projectPageUrl(id: string | undefined, section = '', archive = false) {
+  const project = getProject(id);
+  const page = archive ? project?.archivePage : project?.page;
   if (!page?.startsWith('/') || page.startsWith('//')) return;
   const url = new URL(page, terminalUrl);
   url.searchParams.set('lang', currentLanguage());
@@ -57,8 +69,10 @@ function finishProjectClose() {
   window.dispatchEvent(new Event('resize'));
   window.dispatchEvent(new CustomEvent('design-terminal:case-showcase', { detail: { projectId } }));
   // Changing the terminal language can re-render the link behind the dialog.
-  const focusTarget = !opener?.isConnected && opener?.matches('a.showcase-open')
-    ? document.querySelector<HTMLElement>('#detail-ui a.showcase-open') : opener;
+  const focusTarget = opener?.matches('a.archive-direct')
+    ? document.querySelector<HTMLElement>('#detail-ui a.archive-direct')
+    : !opener?.isConnected && opener?.matches('a.showcase-open')
+      ? document.querySelector<HTMLElement>('#detail-ui a.showcase-open') : opener;
   if (focusTarget && focusTarget !== document.body && focusTarget.getClientRects().length && !focusTarget.closest('[hidden],[inert]'))
     focusTarget.focus({ preventScroll: true });
   else document.querySelector<HTMLButtonElement>('#stage .back-button')?.focus({ preventScroll: true });
@@ -112,9 +126,10 @@ function createPanel() {
     if (!activeFrame) return;
     const id = activeFrame.dataset.projectId!;
     const section = activeFrame.dataset.section ?? '';
+    const archive = activeFrame.dataset.archive === 'true';
     releaseFrame(activeFrame);
     activeFrame = undefined;
-    openProject(id, section);
+    openProject(id, section, archive);
   }, () => {
     const frame = activeFrame, signal = activeSignal;
     if (!frame || frame.dataset.loaded !== 'true') return;
@@ -156,6 +171,21 @@ function syncCaseDocument(frame: HTMLIFrameElement) {
   interfaces.delete(frame);
   if (!doc?.body || doc.getElementById('stage') || frame !== activeFrame ||
     frame.inert || panel?.dataset.casePhase !== 'open') return;
+  // A registered companion page navigates inside the existing frame.
+  // Keep the copyable terminal URL, retry target and language in sync.
+  const route = historyProject();
+  const project = getProject(frame.dataset.projectId);
+  if (!isWallpaper && route && route.id === project?.id && project.archivePage && project.page) {
+    const path = new URL(doc.URL).pathname;
+    const archive = path === project.archivePage;
+    if (archive || path === project.page || path === project.page.replace(/index\.html$/, '')) {
+      const next = { id: route.id, archive, section: '' };
+      frame.dataset.archive = String(archive);
+      frame.dataset.section = '';
+      const url = projectPageUrl(next.id, '', archive);
+      if (url) history.replaceState({ ...history.state, terminalProject: next }, '', url);
+    }
+  }
   interfaces.set(frame, new ProjectInterface(frame, closeProject));
   syncCaseLanguage();
   presentFrame(frame, activeSignal);
@@ -183,10 +213,10 @@ function caseFrame(projectId: string, page: string, title: string) {
 }
 
 /** Open a registered case in the terminal while keeping a shareable URL. */
-export function openProject(projectId: string, section = ''): boolean {
-  const route = { id: projectId, section: sectionId(section) };
+export function openProject(projectId: string, section = '', archive = false): boolean {
+  const route = { id: projectId, section: sectionId(section), archive };
   if (!showProject(route)) return false;
-  const url = projectPageUrl(route.id, route.section);
+  const url = projectPageUrl(route.id, route.section, archive);
   if (!isWallpaper && url && url !== location.pathname + location.search + location.hash) {
     // Switching within the same open panel keeps one entry for that visit.
     const method = historyProject() ? 'replaceState' : 'pushState';
@@ -195,11 +225,17 @@ export function openProject(projectId: string, section = ''): boolean {
   return true;
 }
 
-function showProject({ id: projectId, section }: ProjectRoute, restoring = false): boolean {
+function showProject({ id: projectId, section, archive = false }: ProjectRoute, restoring = false): boolean {
   finishProjectClose();
   if (panel?.dataset.casePhase === 'returning' && panel.open) return false;
   const project = getProject(projectId);
-  if (!project?.page || !project.page.startsWith('/') || project.page.startsWith('//')) return false;
+  const page = archive ? project?.archivePage : project?.page;
+  if (!project || !page?.startsWith('/') || page.startsWith('//')) return false;
+  const cached = frames.get(projectId);
+  if (cached && cached.dataset.archive !== String(archive)) {
+    releaseFrame(cached);
+    if (activeFrame === cached) activeFrame = undefined;
+  }
   if (!caseIsOpen()) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   if (caseIsOpen() && activeFrame?.dataset.projectId === projectId && activeFrame.dataset.section === section) {
     if (section && !restoring) scrollToSection(activeFrame);
@@ -209,7 +245,8 @@ function showProject({ id: projectId, section }: ProjectRoute, restoring = false
   if (activeFrame && activeFrame.dataset.projectId !== projectId && getProject(activeFrame.dataset.projectId)?.releaseOnClose)
     releaseFrame(activeFrame);
   for (const frame of frames.values()) frame.hidden = true;
-  const frame = caseFrame(project.id, project.page, project.title);
+  const frame = caseFrame(project.id, archive ? projectPageUrl(projectId, section, true)! : page, project.title);
+  frame.dataset.archive = String(archive);
   frame.hidden = false;
   frame.inert = true;
   frame.dataset.section = section;
@@ -253,6 +290,9 @@ async function prepareProject(frame: HTMLIFrameElement, signal: AbortSignal) {
     syncCaseLanguage();
     loading.preparing();
     scrollToSection(frame);
+    // Re-arm an entrance on a cached cover, preserving a reader's deeper position.
+    const scrollRoot = doc.getElementById('scroller') ?? doc.scrollingElement;
+    doc.documentElement.toggleAttribute('data-project-pending', (scrollRoot?.scrollTop ?? 0) <= 1);
     const images = [...doc.images].filter(image => {
       const rect = image.getBoundingClientRect();
       return rect.bottom > 0 && rect.top < (frame.contentWindow?.innerHeight ?? frame.clientHeight);
@@ -319,7 +359,7 @@ window.addEventListener('design-terminal:language', () => {
   syncCaseLanguage();
   const project = historyProject();
   if (isWallpaper || !project) return;
-  const url = projectPageUrl(project.id, project.section);
+  const url = projectPageUrl(project.id, project.section, project.archive);
   if (url) history.replaceState(history.state, '', url);
 });
 document.addEventListener('visibilitychange', () => tellCase(document.hidden ? 'pause' : 'resume'));

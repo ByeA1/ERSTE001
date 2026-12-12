@@ -84,7 +84,7 @@ function markedPicture(slot) {
   const alt = spec.caption.map((line,i)=>`${line} / ${marks.map(({n,label})=>n+' '+label[i]).join(' · ')}`);
   const pin = (n,[x,y])=>`<span class="mark-pin" aria-hidden="true" style="left:${x/w*100}%;top:${y/h*100}%">${n}</span>`;
   const drawing = `<svg class="mark-lines" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
-    ${marks.map(mark=>mark.paths.map(d=>`<path class="mark-outline" d="${d}"/><path d="${d}"/>`).join('') + mark.targets.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7"/>`).join('')).join('')}
+    ${marks.map(mark=>mark.paths.map(d=>`<path pathLength="1" class="mark-outline" d="${d}"/><path pathLength="1" d="${d}"/>`).join('') + mark.targets.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7"/>`).join('')).join('')}
     </svg>` + marks.map(({n,at,secondAt})=>pin(n,at)+(secondAt ? pin(n,secondAt) : '')).join('');
   const visual = `<p class="plate-heading">${localized(title)}</p>
     <button type="button" class="image-open framed-image" style="--plate-ratio:${asset.width}/${asset.height}" data-open-media data-full="${assetRoot}${asset.file}" ${aria('放大 '+alt[0], 'Enlarge '+alt[1])}>
@@ -127,18 +127,22 @@ const thicknessNotes = [
   ['02',['盖片后段','Rear of panel']],
   ['03',['后连接片','Rear mounting tab']],
 ].map(([n,label],i)=>`<li><b>${n}</b>${localized(label)}<span aria-label="V4 to V5">${sideAudit.figures.map(figure=>figure.verticalSectionIntercepts[i].toFixed(2)).join(' → ')} mm</span></li>`).join('');
-const stiffnessRows = [
+const stiffness = [
   [['前侧握持区', 'Front grip area'], '1.20', '0.14'],
   [['中部握持区', 'Mid grip area'], '0.32', '0.21'],
   [['后侧握持区', 'Rear grip area'], '0.19', '0.12'],
-].map(([position, v4, v5])=>`<tr><th scope="row">${localized(position)}</th><td>${v4} mm</td><td>${v5} mm</td></tr>`).join('');
+];
+const maximum = Math.max(...stiffness.flatMap(row => row.slice(1).map(Number)));
+const valueCell = value => `<td style="--fraction:${Number(value) / maximum}">${value} mm</td>`;
+const stiffnessRows = stiffness.map(([position, v4, v5])=>`<tr><th scope="row">${localized(position)}</th>${valueCell(v4)}${valueCell(v5)}</tr>`).join('');
 const body = `
 <section class="overview chapter" data-chapter id="eng-overview">
   <div class="hero-grid"><div class="hero-copy">
     <p class="eyebrow">ERSTE002 / ENGINEERING</p>
-    <h1>THE COST OF<br><em>LIGHTNESS.</em></h1>
+    <h1><span class="title-line"><span>THE COST OF</span></span> <span class="title-line"><em>LIGHTNESS.</em></span></h1>
     ${t('轻量化的结构代价','The structure behind an open-base mouse','h2')}
     ${t('ERSTE002 采用原创模具，右手外形曲面与壳体结构均为自主设计。五版设计与多轮样机装配探索了开放式底部如何兼顾轻量化与整机刚性。','ERSTE002 uses an original shell design. Its right-handed shape and shell structure were developed specifically for the project. Five revisions and multiple prototype builds explored how an open base could balance low weight with assembly stiffness.','p')}
+    <a class="prototype-jump" href="#eng-v5-current"><b>35.99 <small>g</small></b>${t('V5 整机实测','V5 assembled weight')}<span aria-hidden="true">↘</span></a>
   </div>${picture('cover', {className:'cover-image',captionHidden:true})}</div>
 </section>
 
@@ -216,7 +220,11 @@ const html = `<!doctype html>
 <div id="scroller" tabindex="0" ${aria('ERSTE002 工程档案','ERSTE002 engineering archive')}><main id="engineering-archive">
 ${body}
 </main></div>
-<footer class="reading-progress"><span class="current-section"><b>00</b><span>${t('概览','Overview')}</span></span><div class="reading-track" aria-hidden="true"><span></span></div><output>000%</output><button type="button" data-chapter-prev ${aria('上一章','Previous chapter')} disabled>←</button><button type="button" data-chapter-next ${aria('下一章','Next chapter')}>→</button></footer>
+<dialog class="chapter-picker" id="chapter-picker" aria-labelledby="picker-title">
+  <header><h2 id="picker-title">${t('工程目录','Engineering chapters')}</h2><button type="button" data-picker-close ${aria('关闭目录','Close chapters')}>×</button></header>
+  <nav>${chapters.map(([id,number,name])=>`<a href="#${id}"><b>${number}</b>${localized(name)}<span aria-hidden="true">↗</span></a>`).join('')}</nav>
+</dialog>
+<footer class="reading-progress"><button type="button" class="current-section" aria-haspopup="dialog" aria-controls="chapter-picker"><i aria-hidden="true"></i><b>00</b><span>${t('概览','Overview')}</span></button><div class="reading-track" aria-hidden="true"><span></span></div><output>000%</output><button type="button" data-chapter-prev ${aria('上一章','Previous chapter')} disabled>←</button><button type="button" data-chapter-next ${aria('下一章','Next chapter')}>→</button></footer>
 <dialog class="media-dialog" aria-labelledby="media-dialog-title"><header><span id="media-dialog-title">ERSTE002 / ENGINEERING RECORD</span><button type="button" data-media-close>${t('关闭','Close')} ×</button></header><figure><img alt=""><figcaption></figcaption></figure><footer><button type="button" data-media-step="-1">← ${t('上一张','Previous')}</button><output></output><button type="button" data-media-step="1">${t('下一张','Next')} →</button></footer></dialog>
 <script type="module" src="./engineering-archive.js"></script></body></html>
 `;

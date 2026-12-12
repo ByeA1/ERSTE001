@@ -1,5 +1,5 @@
 import { defineConfig, type HtmlTagDescriptor } from "vite";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import registry from "./content/projects.json";
 
@@ -13,6 +13,32 @@ const models = ["archive-cassette", "archive-assembly"].map(name => {
 const hasNovecento = ["Normal", "DemiBold", "Bold"].every(weight =>
   existsSync(`public/fonts/novecento/webFonts/NovecentoSansWide${weight}/font.woff2`),
 );
+// Keep the original MiSans files, weights and codepoint mapping. Only send
+// declarations for characters the terminal can display. New copy, including
+// registered projects, is picked up on every build. Free text uses the system
+// fallback stack for characters outside the published catalogue.
+function terminalFonts() {
+  const chars = new Set<number>();
+  for (const folder of ['src', 'content']) {
+    for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!/\.(?:[cm]?[jt]s|json|css)$/.test(file) || file === 'fonts.css') continue;
+      const source = readFileSync(folder + '/' + file, 'utf8');
+      for (const char of source) chars.add(char.codePointAt(0)!);
+    }
+  }
+  const rules = readFileSync('src/fonts.css', 'utf8');
+  return rules.replace(/@font-face\{[^}]*unicode-range:([^}]+)\}/g, (rule, ranges: string) => {
+    const used = ranges.split(',').filter(range => {
+      const [start, end = start] = range.slice(2).split('-').map(hex => parseInt(hex, 16));
+      if (!/^U\+[\da-f]+(?:-[\da-f]+)?$/i.test(range)) throw Error('Unexpected font range: ' + range);
+      if (start < 0x250) return true;
+      for (let cp = start; cp <= end; cp++) if (chars.has(cp)) return true;
+      return false;
+    });
+    return used.length ? rule.replace(ranges, used.join(',')) : '';
+  });
+}
+
 const fallbackProjectLinks: HtmlTagDescriptor = {
   tag: 'noscript',
   injectTo: 'body-prepend',
@@ -20,7 +46,9 @@ const fallbackProjectLinks: HtmlTagDescriptor = {
     tag: 'nav',
     attrs: { 'aria-label': '项目档案 / Project archives' },
     children: registry.projects.flatMap(project => project.page?.startsWith('/') && !project.page.startsWith('//')
-      ? [{ tag: 'p', children: [{ tag: 'a', attrs: { href: project.page }, children: project.title }] }]
+      ? [project.page, project.archivePage].flatMap((href, i) => href
+          ? [{ tag: 'p', children: [{ tag: 'a', attrs: { href }, children: project.title + (i ? ' · 工程档案 / Engineering archive' : '') }] }]
+          : [])
       : []),
   }],
 };
@@ -30,7 +58,13 @@ export default defineConfig(({ mode }) => ({
     __RHINE_MODELS__: JSON.stringify(Object.fromEntries(models.map(model => [model.key,model.fileName]))),
     __RHINE_NOVECENTO__: JSON.stringify(hasNovecento),
   },
-  plugins: [...(mode === 'wallpaper' || mode === 'model-review' ? [] : [{
+  plugins: [{
+    name: 'terminal-font-ranges', apply: 'build', enforce: 'pre',
+    transform(css, id) {
+      if (mode !== 'production' || !id.replaceAll('\\', '/').endsWith('/src/style.css')) return;
+      return css.replace('@import "./fonts.css";', terminalFonts);
+    },
+  }, ...(mode === 'wallpaper' || mode === 'model-review' ? [] : [{
     name: 'terminal-project-links',
     transformIndexHtml: () => [fallbackProjectLinks],
   }]), {

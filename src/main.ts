@@ -1,7 +1,7 @@
 import {terminalIcon} from "./terminal-icons";
 import {createProjectDirectory} from './project-directory';
 import { createRollingClock } from "./rolling-clock";
-import { openProject, projectPageUrl, caseIsOpen, caseIsApproaching } from "./project-viewer";
+import { openProject, projectPageUrl, caseIsOpen, caseIsApproaching, returnProject } from "./project-viewer";
 import {collectionAtLane, collectionLane, collectionNumberAtLane, projectCollections} from './project-collections';
 import {t, localize, currentLanguage, languageControls} from './terminal-language';
 import { terminalMarkup, localizeTerminalCopy } from './terminal-ui-copy';
@@ -124,7 +124,7 @@ $("#stage").innerHTML = `
   <svg id="inspection-marks" viewBox="0 0 1920 1080" aria-hidden="true"><path id="inspection-lines"/><g id="inspection-corners"></g><circle id="inspection-point" r="1.8"/></svg>
   <div id="inspection-text" aria-hidden="true">CONFIDENTIALITY:<strong>GENERAL BUSINESS USE</strong></div>
   <section id="archive-ui" class="archive-ui" aria-label="档案选择" data-portfolio="${!isWallpaper}">
-    <div class="archive-callout"><div class="eyebrow"><span class="collection-kicker">PROJECT COLLECTION</span> <span>／</span> <span id="archive-category">GAMING MOUSE</span></div><div class="project-title-row"><button type="button" class="project-step" data-action="prev" aria-label="上一个项目">←</button><button class="file-title" data-action="open"><span class="legacy-file-prefix">FILE NUMBER: </span><span id="selected-id">X-<span id="selected-code">001</span></span><span class="catalogue-project-title">ERSTE001</span><span class="file-open">↗</span></button><button type="button" class="project-step" data-action="next" aria-label="下一个项目">→</button></div><div class="callout-rule"><i></i></div><div class="file-summary"><span id="selected-title">FPS GAMING MOUSE</span><span id="selected-clearance">PROTOTYPED / 2026</span></div><button class="read-file" data-action="open"><span class="read-file-label action-label">查看项目展示</span><span class="action-icon" aria-hidden="true">→</span></button></div>
+    <div class="archive-callout"><div class="eyebrow"><span class="collection-kicker">PROJECT COLLECTION</span> <span>／</span> <span id="archive-category">GAMING MOUSE</span></div><div class="project-title-row"><button type="button" class="project-step" data-action="prev" aria-label="上一个项目">←</button><button class="file-title" data-action="open"><span class="legacy-file-prefix">FILE NUMBER: </span><span id="selected-id">X-<span id="selected-code">001</span></span><span class="catalogue-project-title">ERSTE001</span><span class="file-open">↗</span></button><button type="button" class="project-step" data-action="next" aria-label="下一个项目">→</button></div><div class="callout-rule"><i></i></div><div class="file-summary"><span id="selected-title">FPS GAMING MOUSE</span><span id="selected-clearance">PROTOTYPED / 2026</span></div><div class="archive-actions"><button class="read-file" data-action="open"><span class="read-file-label action-label">查看项目展示</span><span class="action-icon" aria-hidden="true">→</span></button><a class="archive-direct" hidden></a></div></div>
     <div id="hover-label" class="hover-label" hidden>X-<span id="hover-code">001</span> / <span id="hover-title"></span></div>
     <div class="archive-counter"><span class="tiny-label">PROJECT / SELECT</span><div><span id="selected-number">01</span><i>/</i><span class="count-total">02</span></div></div>
     ${isWallpaper?`<div class="archive-navigation"><button data-action="prev" aria-label="上一个档案">↑</button><div id="file-ticks" class="file-ticks"></div><button data-action="next" aria-label="下一个档案">↓</button></div>`:""}
@@ -781,24 +781,46 @@ const projectDirectory = !isWallpaper ? createProjectDirectory($('.archive-direc
   if (open) projectDirectory?.focus();
 }) : undefined;
 // Rolling glyphs use a single line. Keep longer localized copy readable instead.
+const titleMeasure = document.createElement('canvas').getContext('2d');
 function updateSelectionTitle() {
   const r = records[selected];
   const text = isWallpaper ? r.title : r.placeholder ? t('项目集待补充','COLLECTION RESERVED') : projectSubtitle(r.projectId) || r.title;
   const title = $('#selected-title');
   const style = getComputedStyle(title);
-  const measure = document.createElement('canvas').getContext('2d')!;
+  const measure = titleMeasure!;
   measure.font = style.font;
   const textWidth = measure.measureText(text).width + (parseFloat(style.letterSpacing) || 0) * text.length;
   const wraps = !isWallpaper && textWidth > title.parentElement!.clientWidth;
   selectionTitle.update({ text, animated: motionActive('rollingText') && mode === 'archive' && !wraps });
 }
+function projectStatus(id?: string, detail = false) {
+  const raw = getProject(id)?.status ?? '';
+  const [state, year] = raw.split(' / ');
+  const label = state === 'PROTOTYPED' ? t('已打样', state)
+    : state === 'IN PROGRESS' ? t('结构迭代中', state) : state || t('设计档案', 'DESIGN ARCHIVE');
+  return detail ? label + t(' · 可读取', ' · READABLE') : [label, year].filter(Boolean).join(' / ');
+}
+
+function syncArchiveLink(link: HTMLAnchorElement, id?: string) {
+  const href = projectPageUrl(id, '', true);
+  link.hidden = !href;
+  if (!href) {
+    link.removeAttribute('href');
+    delete link.dataset.project;
+    return;
+  }
+  link.href = href;
+  link.dataset.project = id;
+  link.textContent = t('工程档案', 'Engineering archive');
+}
+
 function updateSelection(navigation?: ArchiveNavigation) {
   const r = records[selected];
   const lane = isWallpaper ? fileLocation(selected).lane : wrap(scene?.selectedArchiveCell.lane ?? fileLocation(selected).lane,archiveColumns.length);
   const files = columnFiles(lane);
   updateSelectionTitle();
   clearanceTitle.update({
-    text: isWallpaper ? r.clearance : r.placeholder ? t('尚未开放','NOT AVAILABLE') : r.projectId==='erste001' ? t('已打样 / 2026','PROTOTYPED / 2026') : t('结构迭代中 / 2026','IN PROGRESS / 2026'),
+    text: isWallpaper ? r.clearance : r.placeholder ? t('尚未开放','NOT AVAILABLE') : projectStatus(r.projectId),
     animated: motionActive("rollingText") && mode === "archive",
   });
   categoryTitle.update({
@@ -868,6 +890,7 @@ function updateSelection(navigation?: ArchiveNavigation) {
       motionActive('surfaceTransitions') && mode !== 'boot',
     );
     const empty=Boolean(r.placeholder);
+    syncArchiveLink($<HTMLAnchorElement>('.archive-actions .archive-direct'), empty ? undefined : r.projectId);
     $('.archive-callout').dataset.reserved=String(empty);
     $('.catalogue-project-title').textContent=empty?t('待补充','COMING SOON'):r.title;
     $<HTMLButtonElement>('.file-title').disabled=empty;
@@ -1039,22 +1062,23 @@ function renderProjectDetail() {
     const label=direction<0?t('上一个项目','Previous project'):t('下一个项目','Next project');
     return `<button type="button" class="detail-project-step" data-showcase-project="${escapeHtml(target.projectId!)}" data-detail-direction="${direction}" aria-label="${label}" ${collectionProjects.length<2?'disabled':''}><span aria-hidden="true">${direction<0?'←':'→'}</span><span class="detail-project-step-label">${label}</span></button>`;
   };
-  const status=project.status?.startsWith('PROTOTYPED')
-    ? t('已打样 · 可读取','PROTOTYPED · READABLE')
-    : t('结构迭代中 · 可读取','IN PROGRESS · READABLE');
+  const status=escapeHtml(projectStatus(project.id, true));
   $('#object-id').textContent=`NO.${project.number}`;
   $('.back-button .action-label').textContent=t('返回项目集','BACK TO COLLECTIONS');
   $('.back-button').setAttribute('aria-label',t('返回项目集','Back to collections'));
-  $('.object-caption>div').textContent=t('游戏鼠标 / 设计档案','GAMING MOUSE / DESIGN ARCHIVE');
+  const collection = collectionAtLane(fileLocation(selected).lane);
+  const collectionName = t(collection.zh, collection.title);
+  $('.object-caption>div').textContent=collectionName + t(' / 设计档案',' / DESIGN ARCHIVE');
   inspect.innerHTML=`<span class="action-label">${t('360° 查看档案装置','360° INSPECT ARCHIVE')}</span><span class="action-icon" aria-hidden="true">↗</span>`;
   $('#detail-content').innerHTML=`<div class="detail-kicker"><span>${t("设计档案","DESIGN ARCHIVE")}</span><span>${escapeHtml(project.title)}</span></div>
-    <div class="project-detail-title-row"><h2 class="project-detail-heading">${escapeHtml(project.title)}</h2><nav class="detail-project-navigation" aria-label="${t('切换项目','Project selection')}">${projectStep(-1)}${projectStep(1)}</nav></div><div class="detail-title-cn"><div class="detail-project-subtitle">${escapeHtml(r.projectId==='erste001'?t('FPS 游戏鼠标','FPS Gaming Mouse'):t(project.subtitleZh ?? project.subtitle ?? '', project.subtitle ?? ''))}</div><span>${t("游戏鼠标","GAMING MOUSE")}</span></div>
+    <div class="project-detail-title-row"><h2 class="project-detail-heading">${escapeHtml(project.title)}</h2><nav class="detail-project-navigation" aria-label="${t('切换项目','Project selection')}">${projectStep(-1)}${projectStep(1)}</nav></div><div class="detail-title-cn"><div class="detail-project-subtitle">${escapeHtml(r.projectId==='erste001'?t('FPS 游戏鼠标','FPS Gaming Mouse'):t(project.subtitleZh ?? project.subtitle ?? '', project.subtitle ?? ''))}</div><span>${escapeHtml(collectionName)}</span></div>
     <div class="detail-rule"></div>
-    <dl class="metadata"><div><dt>${t('DISCIPLINE / 设计方向','DISCIPLINE')}</dt><dd>${t('独立产品设计','Independent product design')}</dd></div><div><dt>${t('COLLECTION / 项目集','COLLECTION')}</dt><dd>${t("游戏鼠标","GAMING MOUSE")}</dd></div><div><dt>${t('DESIGNER / 设计师','DESIGNER')}</dt><dd>${escapeHtml(r.lead)}</dd></div><div><dt>${t('STATUS / 状态','STATUS')}</dt><dd><i></i>${status}</dd></div></dl>
+    <dl class="metadata"><div><dt>${t('DISCIPLINE / 设计方向','DISCIPLINE')}</dt><dd>${t('独立产品设计','Independent product design')}</dd></div><div><dt>${t('COLLECTION / 项目集','COLLECTION')}</dt><dd>${escapeHtml(collectionName)}</dd></div><div><dt>${t('DESIGNER / 设计师','DESIGNER')}</dt><dd>${escapeHtml(r.lead)}</dd></div><div><dt>${t('STATUS / 状态','STATUS')}</dt><dd><i></i>${status}</dd></div></dl>
     <div class="detail-tabs" role="tablist"><button id="tab-overview" role="tab" aria-controls="tab-panel" data-tab="overview">01 <span>${t('概述','Overview')}</span></button><button id="tab-notes" role="tab" aria-controls="tab-panel" data-tab="notes">02 <span>${t('研究记录','Research')}</span></button><button id="tab-history" role="tab" aria-controls="tab-panel" data-tab="history">03 <span>${t('访问记录','Access log')}</span></button><i class="tab-indicator" aria-hidden="true"></i></div>
     <div id="tab-panel" class="tab-panel" role="tabpanel"></div>
-    <div class="detail-actions">${pageUrl ? `<a class="solid-button showcase-open" href="${escapeHtml(pageUrl)}" data-project="${escapeHtml(project.id)}" data-section="${escapeHtml(r.section ?? '')}"><span class="action-label">${t('进入项目','ENTER PROJECT')}</span><span class="action-icon" aria-hidden="true">↗</span></a>` : ''}<button class="export-button" data-action="bookmark" aria-pressed="${saved.has(r.id)}">${saved.has(r.id)?t('已保存','SAVED'):t('保存档案','SAVE')}<span>${saved.has(r.id)?'−':'+'}</span></button></div>
-    <div class="detail-footnote"><span>${escapeHtml(projectSubtitle(r.projectId))}</span><span>${project.number} / 002</span></div>`;
+    <div class="detail-actions">${pageUrl ? `<a class="solid-button showcase-open" href="${escapeHtml(pageUrl)}" data-project="${escapeHtml(project.id)}" data-section="${escapeHtml(r.section ?? '')}"><span class="action-label">${t('进入项目','ENTER PROJECT')}</span><span class="action-icon" aria-hidden="true">↗</span></a>` : ''}<a class="archive-direct" hidden></a><button class="export-button" data-action="bookmark" aria-pressed="${saved.has(r.id)}">${saved.has(r.id)?t('已保存','SAVED'):t('保存档案','SAVE')}<span>${saved.has(r.id)?'−':'+'}</span></button></div>
+    <div class="detail-footnote"><span>${escapeHtml(projectSubtitle(r.projectId))}</span><span>${String(projectIndex+1).padStart(3,'0')} / ${String(collectionProjects.length).padStart(3, '0')}</span></div>`;
+  syncArchiveLink($<HTMLAnchorElement>('#detail-content .archive-direct'), project.id);
   $('.object-caption').append(inspect);
   syncProjectDetailActions();
   $('#detail-content').setAttribute('tabindex','-1');
@@ -1352,7 +1376,7 @@ document.addEventListener("click", (e) => {
   }
   if (!started) return;
   if (modalClosing) return;
-  const el = (e.target as Element).closest<HTMLElement>("button, a.showcase-open");
+  const el = (e.target as Element).closest<HTMLElement>("button, a.showcase-open, a.archive-direct");
   if (!el) return;
   if (el.dataset.action === "motion-preset") {
     const preset = el.dataset.preset;
@@ -1414,7 +1438,7 @@ document.addEventListener("click", (e) => {
     if (el instanceof HTMLAnchorElement) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       el.focus({ preventScroll: true });
-      if (openProject(el.dataset.project, el.dataset.section)) e.preventDefault();
+      if (openProject(el.dataset.project, el.dataset.section, el.classList.contains("archive-direct"))) e.preventDefault();
     } else {
       openProject(el.dataset.project, el.dataset.section);
     }
@@ -2093,7 +2117,12 @@ function completeStartup(silent: boolean) {
   started = true;
   if (silent) { prefs.sound = false; prefs.music = false; saveAudioPrefs(); }
   audio.releaseEntry();
-  beginOpening();
+  const resumeId = returnProject?.id;
+  const resumeIndex = resumeId ? records.findIndex(record => record.projectId === resumeId && !record.section) : -1;
+  if (resumeIndex >= 0) {
+    select(resumeIndex);
+    finishWebsiteOpening(true);
+  } else beginOpening();
   $("#stage").inert = false;
   $(".mobile-entry").inert = false;
   if (isWallpaper && (!motionActive("boot") || wallpaperHost()?.properties.boot?.value === false)) setMode("archive");

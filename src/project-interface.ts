@@ -228,6 +228,7 @@ export class ProjectInterface {
     }
   }
   present() {
+    this.document.documentElement.removeAttribute('data-project-pending');
     const scroller=this.document.getElementById('scroller');
     if(!scroller)return;
     // Chromium can retain a non-scrollable input region when an iframe was

@@ -42,7 +42,7 @@ try{for(const[name,width,height,touch]of[['small',320,568,true],['phone',390,740
    }
    await p.locator('.viewer-open').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/${name}-${id}-detail.png`});await p.locator('.viewer-open').click();await p.waitForFunction(()=>document.querySelector('.model-viewer')?.dataset.projectPrint==='true');await p.locator('[data-viewer="close"]').click();await p.waitForTimeout(500);
    await p.locator('.showcase-open').click();await p.waitForFunction(()=>document.querySelector('.project-case')?.dataset.casePhase==='open');
-   const f=p.frames().find(f=>f.url().includes(`/cases/${id}/`));assert.ok(f);
+   const f=p.frames().find(f=>f.parentFrame()===p.mainFrame()&&f.url().includes(`/cases/${id}/`));assert.ok(f);
    const bar=await p.locator('.site-navigation').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),menu:e.querySelector('.site-nav-menu').hidden,active:e.contains(document.activeElement),exit:e.querySelector('.project-case-close').getBoundingClientRect().toJSON()}));assert.ok(bar.box.right<=width&&bar.box.left>=0);assert.ok(bar.exit.top>=bar.box.top&&bar.exit.bottom<=bar.box.bottom);
    if(touch){assert.ok(bar.box.height<=58,'Mobile toolbar must fit one row');assert.equal(await p.locator('.site-nav-project').textContent(),id.toUpperCase());assert.equal(await p.locator('.site-nav-profile').isVisible(),false);}
    if(id==='erste001'){
@@ -67,6 +67,6 @@ try{for(const[name,width,height,touch]of[['small',320,568,true],['phone',390,740
    await p.locator('.project-case-close').click();await p.waitForFunction(()=>!document.querySelector('.project-case').open);await checkOrder(mobileActions);
   }
   assert.deepEqual(errors,[]);console.log(name+' cover, toolbar, responsive detail actions, inspection, language and chapter navigation passed');
- }catch(e){report.push({name,error:e.stack,errors});console.error(name,e.message);await p.screenshot({path:`out/${name}-mobile-layout-failure.png`}).catch(()=>{})}finally{await c.close();await writeFile(`${out}/runtime.json`,JSON.stringify(report,null,2))}
+ }catch(e){report.push({name,error:e.stack,errors});console.error(name,e.message);await p.screenshot({path:`${out}/${name}-mobile-layout-failure.png`}).catch(()=>{})}finally{await c.close();await writeFile(`${out}/runtime.json`,JSON.stringify(report,null,2))}
 }}finally{await browser.close()}
 assert.ok(report.every(r=>!r.error),'See runtime.json');

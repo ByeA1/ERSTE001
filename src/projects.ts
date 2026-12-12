@@ -2,9 +2,11 @@ import registry from '../content/projects.json' with { type: 'json' };
 
 export interface ProjectDefinition {
   id: string;
+  collectionId?: string;
   number: string;
   title: string;
   page: string | null;
+  archivePage?: string;
   shortcut?: boolean;
   externalUrl?: string;
   cover?: string;

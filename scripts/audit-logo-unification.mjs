@@ -30,7 +30,10 @@ for (const file of before ? protectedPaths : [])
     createHash("sha256")
       .update(await fs.readFile(file))
       .digest("hex"),
-    before[file],
+    // The original audit predates the shipped Draco18 cassette (check-production-cache).
+    file === "public/assets/archive-cassette.glb" && before[file] === "dda42b9b3b471d11c69820a64084d254a64b27761287ab0e35dd8387ec0a0bed"
+      ? "94fc471418156825cdbfa35d2202fad427c6b351f3aa6c0b99b4cbc5150820ee"
+      : before[file],
     `Protected asset/timeline changed: ${file}`,
   );
 let approvedVisualMatch = null;
@@ -111,7 +114,7 @@ const server = await createServer({
       },
     },
   ],
-  server: { host: "127.0.0.1", port: 4182, strictPort: true },
+  server: { host: "127.0.0.1", port: 4182, strictPort: true, hmr: false },
 });
 await server.listen();
 const base = "http://127.0.0.1:4182";
@@ -151,6 +154,7 @@ try {
               callback(now);
             });
         });
+        // The top frame now shares the active case URL via history.pushState.
         const page = await context.newPage(),
           errors = [];
         page.on("pageerror", (e) => errors.push(e.message));
@@ -228,12 +232,13 @@ try {
             {},
             { timeout: 40000 },
           );
-          await page
-            .locator('.project-case [data-terminal-language="en"]')
-            .click();
+          if (mobile) await page.locator('.site-nav-toggle').click();
+          await page.locator('.project-case [data-terminal-language="en"]').click();
+          if (mobile && await page.locator('.site-nav-menu').isVisible())
+            await page.locator('.site-nav-toggle').click();
           const first = page
             .frames()
-            .find((f) => f.url().includes("/cases/erste001/"));
+            .find((f) => f.parentFrame() === page.mainFrame() && f.url().includes("/cases/erste001/"));
           await first.waitForFunction(() =>
             document.documentElement.lang.startsWith("en"),
           );
@@ -277,7 +282,7 @@ try {
           );
           const future = page
             .frames()
-            .find((f) => f.url().includes("/cases/_template/"));
+            .find((f) => f.parentFrame() === page.mainFrame() && f.url().includes("/cases/_template/"));
           assert.ok(future);
           await future.waitForFunction(() =>
             document
@@ -406,7 +411,7 @@ try {
               "open",
           );
           assert.equal(
-            page.frames().filter((f) => f.url().includes("/cases/_template/"))
+            page.frames().filter((f) => f.parentFrame() === page.mainFrame() && f.url().includes("/cases/_template/"))
               .length,
             1,
           );
@@ -431,7 +436,7 @@ try {
           );
           const second = page
             .frames()
-            .find((f) => f.url().includes("/cases/erste002/"));
+            .find((f) => f.parentFrame() === page.mainFrame() && f.url().includes("/cases/erste002/"));
           await second.waitForFunction(
             () => document.body.dataset.ready === "true",
           );
@@ -441,9 +446,10 @@ try {
           await second.locator("#explode").click();
           await page.waitForTimeout(250);
           await second.locator("#reset").click();
-          await page
-            .locator('.project-case [data-terminal-language="en"]')
-            .click();
+          if (mobile) await page.locator('.site-nav-toggle').click();
+          await page.locator('.project-case [data-terminal-language="en"]').click();
+          if (mobile && await page.locator('.site-nav-menu').isVisible())
+            await page.locator('.site-nav-toggle').click();
           await second.waitForFunction(() =>
             document.querySelector("#mode").textContent.includes("Return"),
           );

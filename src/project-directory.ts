@@ -51,11 +51,11 @@ export function createProjectDirectory(
     lastStep = now;
   }, { passive: false });
   host.addEventListener('keydown', event => {
-    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) ||
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) ||
         !enabled() || !(event.target as Element).closest('[data-directory-id]')) return;
     event.preventDefault();
     event.stopPropagation();
-    move(event.key === 'ArrowUp' || event.key === 'Home' ? -1 : 1, event.key === 'Home' || event.key === 'End');
+    move(['ArrowLeft', 'ArrowUp', 'Home'].includes(event.key) ? -1 : 1, event.key === 'Home' || event.key === 'End');
     activeButton()?.focus({ preventScroll: true });
   });
   host.addEventListener('pointerdown', event => {

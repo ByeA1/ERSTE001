@@ -62,7 +62,7 @@
   max-width: calc(100vw - 28px);
   padding: 8px;
   transform-origin: top right;
-  animation: site-nav-in 160ms ease-out;
+  animation: site-nav-in 230ms cubic-bezier(.18,.78,.18,1);
 }
 .site-navigation [hidden] { display: none !important; }
 .site-nav-language { display: flex; justify-content: flex-end; }
@@ -305,4 +305,41 @@ html .project-case .site-navigation[data-theme][data-case-action] button.project
  .project-case .site-nav-menu .site-nav-profile {display:block;font-size:10px;letter-spacing:0;margin:0;min-width:0;overflow-wrap:anywhere;}
  .project-case .site-nav-menu .site-nav-profile span {display:none;}
  .project-case .site-nav-menu .site-nav-language {display:block;}
+}
+
+/* Keep the project menu and toolbar aligned with the archive palette. */
+.project-case .site-nav-links button {
+  position: relative; gap: 12px; font-weight: 600;
+  font-variant-numeric: tabular-nums; letter-spacing: .06em;
+}
+.project-case .site-nav-links button::after {
+  content: "↗"; color: var(--nav-accent); margin-left: auto;
+  font: 16px/1 Consolas, monospace;
+}
+.project-case .site-nav-links button[aria-current] {
+  background: color-mix(in srgb,var(--nav-accent) 9%,transparent);
+  color: var(--nav-ink); opacity: 1;
+}
+.project-case .site-nav-links button[aria-current]::after {
+  content:""; width:6px; height:6px; background:var(--nav-accent);
+}
+.project-case .site-nav-case-action::before { border-radius: 0; }
+.project-case .site-navigation[data-case-action] {
+  box-shadow: 0 6px 24px #0002, inset 0 1px #ffffff08;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .project-case[data-case-phase=open] .site-navigation { animation: nav-arrive .34s cubic-bezier(.2,.78,.2,1); }
+  .project-case .site-nav-links button,
+  .project-case .site-nav-case-action::before { transition: background-color 180ms, border-color 180ms; }
+  .project-case .site-nav-links button::after { transition: transform 220ms ease-out; }
+  .project-case .site-nav-links button:enabled:hover::after { transform: translate(2px,-2px); }
+}
+@keyframes nav-arrive { from { opacity:0; } to { opacity:1; } }
+@media (max-width:370px) {
+  .project-case .site-navigation[data-case-action] .site-nav-project { font-size:10px; letter-spacing: 0; }
+  .project-case .site-nav-links button { gap:4px; padding-inline:6px; }
+}
+
+body:has(#stage:is(.reduce-motion,.reduce-surfaces)) .project-case :is(.site-navigation,.site-nav-menu) {
+  animation: none;
 }

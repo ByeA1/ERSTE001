@@ -33,12 +33,13 @@ const excluded=path=>
 
 const files=all.map(path=>path.replaceAll('\\','/')).filter(path=>
   path==='index.html'||path==='manifest.webmanifest'||path==='favicon.svg'||
-  /^cases\/.*\.(html|css|js|wasm|avif|webp|png|jpe?g|svg|woff2|glb(?:\.bin)?|json)$/.test(path)||
+  /^cases\/.*\.(html|css|js|wasm|bin|avif|webp|png|jpe?g|svg|woff2|glb(?:\.bin)?|json)$/.test(path)||
   /^(assets|icons|archives|licenses)\/[^/]+\.[^/]+$/.test(path)||
   /^fonts\/.*\.(pdf|txt|json|md)$/.test(path)||
   /^audio\/(atmosphere|motif|pulse)\.ogg$/.test(path)
 ).filter(path=>!excluded(path)).sort();
 const deferred = files.filter(path =>
+  (path.startsWith('cases/arm/') && !path.endsWith('/arm-A.webp')) ||
   path === `${casePath}/${packedModel}` ||
   /^assets\/archive-assembly\.[a-f0-9]{16}\.glb$/.test(path) ||
   // Optional audio, font provenance and unused authoring/vendor modules should
@@ -47,20 +48,14 @@ const deferred = files.filter(path =>
   /^cases\/erste002\/assets\/engineering\//.test(path) ||
   (/^cases\/erste002\/vendor\//.test(path) &&
     !/\/draco\/(?:draco_wasm_wrapper\.js|draco_decoder\.wasm)$/.test(path)) ||
-  (/^cases\/erste002\/[^/]+\.js$/.test(path) && !/\/(?:story-app|route-transition)\.js$/.test(path)) ||
+  (/^cases\/erste002\/[^/]+\.js$/.test(path) && !/\/(?:story-app|route-transition|engineering-archive|engineering-motion)\.js$/.test(path)) ||
   (/^cases\/erste001\/assets\/opt\/.*\.(?:avif|webp|png|jpe?g)$/.test(path) &&
     !/\/hero-1-\d+\.avif$/.test(path))
 );
 const deferredSet = new Set(deferred);
 const precache = files.filter(path => !deferredSet.has(path));
 
-// Guard: a precache entry must exist in the build output, otherwise the whole
-// release fails to install (that is what a stale cases/_template entry did).
-const missing=[];
-for(const file of files){
-  try{await readFile(resolve(root,file))}catch{missing.push(file)}
-}
-if(missing.length)throw Error(`Precache lists files that are missing from dist: ${missing.join(', ')}`);
+// Validate the selected files while hashing them below.
 if(!files.some(path=>/^assets\/index-.*\.js$/.test(path)))throw Error('Build the application before generating the offline cache.');
 const worker=await readFile('scripts/pwa-worker.js','utf8');
 const hash=createHash('sha256').update(worker);let bytes=0, precacheBytes=0;

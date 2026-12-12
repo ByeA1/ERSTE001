@@ -1,8 +1,9 @@
 import { projects } from './projects.ts';
 
+const members = (id: string) => projects.filter(p => (p.collectionId ?? 'gamingmouse') === id).map(p => p.id);
 export const projectCollections = [
-  { id: 'gamingmouse', title: 'GAMING MOUSE', zh: '游戏鼠标', projectIds: projects.map(project => project.id) },
-  { id: 'reserved-02', title: 'COMING SOON / 02', zh: '待补充 / 02', projectIds: [] },
+  { id: 'gamingmouse', title: 'GAMING MOUSE', zh: '游戏鼠标', projectIds: members('gamingmouse') },
+  { id: 'robotics', title: 'ROBOTICS', zh: '机器人', projectIds: members('robotics') },
   { id: 'reserved-03', title: 'COMING SOON / 03', zh: '待补充 / 03', projectIds: [] },
   { id: 'reserved-04', title: 'COMING SOON / 04', zh: '待补充 / 04', projectIds: [] },
   { id: 'reserved-05', title: 'COMING SOON / 05', zh: '待补充 / 05', projectIds: [] },

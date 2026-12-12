@@ -1,3 +1,5 @@
+import { createArchiveMotion } from './engineering-motion.js';
+
 const root = document.documentElement;
 const scroller = document.querySelector('#scroller');
 const toolbar = document.querySelector('.archive-local-header');
@@ -6,6 +8,9 @@ const chapters = [...scroller.querySelectorAll('[data-chapter]')];
 const chapterLinks = [...document.querySelectorAll('[data-section-link]')];
 const media = [...scroller.querySelectorAll('[data-open-media]')];
 const dialog = document.querySelector('.media-dialog');
+const picker = document.querySelector('.chapter-picker');
+const pickerButton = document.querySelector('.current-section');
+const pickerLinks = [...picker.querySelectorAll('nav a')];
 const previous = document.querySelector('[data-chapter-prev]');
 const next = document.querySelector('[data-chapter-next]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,6 +94,13 @@ for (const version of ['V2','V3','V4','V5']) {
 
 let language = 'zh';
 let current = 0;
+let displayedChapter;
+let displayedPercent;
+const sectionNumber = document.querySelector('.current-section b');
+const sectionName = document.querySelector('.current-section > span');
+const track = document.querySelector('.reading-track > span');
+const progress = document.querySelector('.reading-progress output');
+progress.setAttribute('aria-live', 'off');
 let imageIndex = 0;
 let opener;
 let frame = 0;
@@ -123,19 +135,31 @@ function update() {
   const threshold = readingTop() + Math.min(155, scroller.clientHeight * .2);
   const isEnd = maxScroll > 0 && maxScroll - scroller.scrollTop < 3;
   current = isEnd ? chapters.length - 1 : Math.max(0, chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= threshold));
-  chapterLinks.forEach((link, index) => {
-    if (index === current) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  });
-  const item = chapterLinks[current];
-  document.querySelector('.current-section b').textContent = item.firstElementChild.textContent;
-  document.querySelector('.current-section > span').textContent = item.querySelector('[data-zh]').dataset[language];
-  previous.disabled = current === 0;
-  next.disabled = current === chapters.length - 1;
-  const percent = Math.round(scroller.scrollTop / Math.max(1, maxScroll) * 100);
-  document.querySelector('.reading-track > span').style.width = `${percent}%`;
-  document.querySelector('.reading-progress output').textContent = `${String(percent).padStart(3, '0')}%`;
-  document.body.dataset.archiveSection = chapters[current].id;
+  const percent = Math.max(0, Math.min(100, Math.round(scroller.scrollTop / Math.max(1, maxScroll) * 100)));
+  if (current !== displayedChapter) {
+    chapterLinks.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    pickerLinks.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const item = chapterLinks[current];
+    sectionNumber.textContent = item.firstElementChild.textContent;
+    sectionName.textContent = item.querySelector('[data-zh]').dataset[language];
+    const heading = sectionName.textContent;
+    pickerButton.setAttribute('aria-label', language === 'zh' ? '打开工程目录，当前为' + heading : 'Open chapters. Current chapter, ' + heading);
+    previous.disabled = current === 0;
+    next.disabled = current === chapters.length - 1;
+    document.body.dataset.archiveSection = chapters[current].id;
+    displayedChapter = current;
+  }
+  if (percent !== displayedPercent) {
+    track.style.transform = `scaleX(${percent / 100})`;
+    progress.textContent = `${String(percent).padStart(3, '0')}%`;
+    displayedPercent = percent;
+  }
 }
 
 function schedule() {
@@ -176,7 +200,28 @@ scroller.addEventListener('scroll', () => {
 document.addEventListener('click', (event) => {
   if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a[href^="#"]');
-  if (link && go(link.hash.slice(1))) event.preventDefault();
+  if (!link) return;
+  if (picker.contains(link)) picker.close();
+  if (go(link.hash.slice(1))) event.preventDefault();
+});
+pickerButton.addEventListener('click', () => {
+  picker.showModal();
+  pickerLinks[current].focus({ preventScroll: true });
+  pickerLinks[current].scrollIntoView({ block: 'nearest' });
+});
+picker.querySelector('[data-picker-close]').onclick = () => picker.close();
+picker.addEventListener('click', event => {
+  if (event.target !== picker) return;
+  const bounds = picker.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) picker.close();
+});
+picker.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    picker.close();
+  }
 });
 previous.addEventListener('click', () => { if (current > 0) go(chapters[current - 1].id); });
 next.addEventListener('click', () => { if (current < chapters.length - 1) go(chapters[current + 1].id); });
@@ -195,11 +240,61 @@ addEventListener('load', () => requestAnimationFrame(restore), { once: true });
 addEventListener('resize', schedule);
 addEventListener('pagehide', store);
 
-function describeImage() {
+const fullImage = dialog.querySelector('img');
+const retryImage = document.createElement('button');
+retryImage.className = 'media-retry';
+retryImage.type = 'button';
+retryImage.hidden = true;
+fullImage.after(retryImage);
+fullImage.addEventListener('load', () => {
+  if (!dialog.open || motion.matches || parentReduced || !fullImage.animate) return;
+  const x = dialog.style.getPropertyValue('--image-step') || '0px';
+  fullImage.getAnimations().forEach(animation => animation.cancel());
+  fullImage.animate([
+    { opacity: .3, transform: 'translateX(' + x + ') scale(.987)' },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 255, easing: 'cubic-bezier(.2,.8,.2,1)' });
+});
+fullImage.addEventListener('error', () => {
+  if (!dialog.open || !fullImage.hasAttribute('src')) return;
+  retryImage.hidden = false;
+  fullImage.hidden = true;
+});
+retryImage.onclick = () => {
+  dialog.querySelector('[data-media-close]').focus({ preventScroll: true });
+  describeImage(true);
+};
+
+// Only claim horizontal swipes inside the lightbox. Leave page scrolling,
+// pinch zoom and multi-touch to the browser.
+let startTouch;
+fullImage.addEventListener('touchstart', event => {
+  startTouch = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+fullImage.addEventListener('touchcancel', () => { startTouch = null; });
+fullImage.addEventListener('touchend', event => {
+  const start = startTouch;
+  startTouch = null;
+  if (!start || event.touches.length || window.visualViewport?.scale > 1) return;
+  const end = event.changedTouches[0];
+  if (end.identifier !== start.identifier) return;
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) stepImage(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+function describeImage(retry = false) {
   const button = media[imageIndex];
-  const image = dialog.querySelector('img');
+  const image = fullImage;
   const figure = button.closest('figure');
-  image.src = button.dataset.full;
+  const url = new URL(button.dataset.full, location.href);
+  if (retry) url.searchParams.set('retry', String(Date.now()));
+  if (retry || image.dataset.slot !== figure.dataset.mediaSlot || !image.hasAttribute('src')) {
+    retryImage.hidden = true;
+    image.hidden = false;
+    image.dataset.slot = figure.dataset.mediaSlot;
+    image.src = url.href;
+  }
   image.alt = button.querySelector('img').alt;
   dialog.querySelector('figcaption').textContent = figure.querySelector('figcaption').innerText.replaceAll('\n', ' · ');
   dialog.querySelector('output').textContent = `${String(imageIndex + 1).padStart(2,'0')} / ${media.length}`;
@@ -207,6 +302,7 @@ function describeImage() {
 }
 
 function stepImage(direction) {
+  dialog.style.setProperty('--image-step', direction > 0 ? '16px' : '-16px');
   imageIndex = (imageIndex + direction + media.length) % media.length;
   describeImage();
 }
@@ -218,6 +314,9 @@ function closeImage() {
 }
 
 for (const [index, button] of media.entries()) {
+  // An eager cover may fail before this module attaches the error listener.
+  const thumbnail = button.querySelector('img');
+  if (thumbnail.complete && !thumbnail.naturalWidth) button.closest('figure').classList.add('image-failed');
   button.addEventListener('click', () => {
     const figure = button.closest('figure');
     if (figure.classList.contains('image-failed')) {
@@ -227,6 +326,7 @@ for (const [index, button] of media.entries()) {
       image.src = `${button.dataset.full}?retry=${Date.now()}`;
       return;
     }
+    dialog.style.setProperty('--image-step', '0px');
     imageIndex = index;
     opener = button;
     describeImage();
@@ -253,6 +353,7 @@ function setLanguage(value, notify = false) {
   const anchor = [...scroller.querySelectorAll('[data-chapter],[data-topic]')].findLast(node => node.getBoundingClientRect().top <= viewportTop + 50);
   const before = anchor?.getBoundingClientRect().top;
   language = value;
+  displayedChapter = undefined;
   root.lang = value === 'zh' ? 'zh-CN' : 'en';
   productLink.href = `./index.html?lang=${value}#product/${returnShot.padStart(2, '0')}`;
   for (const node of document.querySelectorAll('[data-zh][data-en]')) node.textContent = node.dataset[value];
@@ -261,6 +362,7 @@ function setLanguage(value, notify = false) {
   for (const button of document.querySelectorAll('[data-archive-language]')) button.setAttribute('aria-pressed', String(button.dataset.archiveLanguage === value));
   for (const button of media) button.dataset.loadError = value === 'zh' ? '重新载入图片 ↻' : 'Reload image ↻';
   if (anchor) scroller.scrollTop += anchor.getBoundingClientRect().top - before;
+  retryImage.textContent = language === 'zh' ? '图片加载失败，点击重试 ↻' : 'Image unavailable. Retry ↻';
   if (dialog.open) describeImage();
   if (notify) {
     try { localStorage.setItem('portfolio-language', value); } catch {}
@@ -279,7 +381,11 @@ addEventListener('message', (event) => {
   if (event.source !== parent || event.origin !== location.origin) return;
   const data = event.data || {};
   if (data.type === 'design-terminal:case-language') setLanguage(data.language);
-  if (data.type === 'design-terminal:case-policy') parentReduced = Boolean(data.reduced);
+  if (data.type === 'design-terminal:case-policy') {
+    parentReduced = Boolean(data.reduced);
+    if (parentReduced) entrances.finish();
+  }
+  if (data.type === 'design-terminal:case-revealing' || data.type === 'design-terminal:case-presented') entrances.start();
   if (data.type === 'design-terminal:pause') { paused = true; cancelAnimationFrame(frame); frame = 0; }
   if (data.type === 'design-terminal:resume') { paused = false; schedule(); }
 });
@@ -290,3 +396,4 @@ const requestedLanguage = params.get('lang') || savedLanguage;
 setLanguage(requestedLanguage === 'en' ? 'en' : 'zh');
 restore();
 update();
+const entrances = createArchiveMotion(scroller, motion);
