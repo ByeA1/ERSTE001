@@ -7,8 +7,9 @@ const finishes = {
   B: ["#DFE2DC", "#97A5AC", "#EFF1EB", "#EF572B", "#C24B25"],
   C: ["#303439", "#565B61", "#A4AAB1", "#D94136", "#9C3534"],
   D: ["#164743", "#38746B", "#D7DBC8", "#E6BC80", "#B99460"],
+  E: ["#34363A", "#84868B", "#CECFD1", "#FF6906", "#FF9926"],
 };
-let current = "D",
+let current = "E",
   mode = 0,
   reduced = matchMedia("(prefers-reduced-motion:reduce)").matches,
   active = true;
@@ -49,7 +50,7 @@ const fixed = {
   line: "#ff5827",
 };
 const host = $("#model"),
-  range = $("input"),
+  range = $(".transport input"),
   limiter = new RenderFrameLimiter(),
   V = THREE.Vector3,
   Mat = THREE.Matrix4;
@@ -89,8 +90,10 @@ let renderer,
   low = false,
   visible = false;
 function status(n) {
+  all("[data-pose]").forEach((button,i) => button.setAttribute("aria-pressed", String(n === i)));
   const [zh, en] = phases[n],
     node = $("#status");
+  if (node.dataset.zh === zh && node.textContent) return;
   node.dataset.zh = zh;
   node.dataset.en = en;
   const text = document.documentElement.lang.startsWith("en") ? en : zh;
@@ -100,11 +103,20 @@ function finish(id) {
   current = id;
   const [gun, blue, titanium, brass, bronze] = finishes[id],
     colors = { ...fixed, gun, blue, edge: blue, titanium, brass, bronze };
-  $("#hero").src = "arm-" + id + ".webp";
+  if (id === "E") Object.assign(colors, {
+    edge: "#FF5805", goldMetal: "#FF5D00", night: "#171819",
+    caseBlack: "#202126", label: "#5B5D61", silver: "#C7CBD1", rubber: "#1D1E21",
+  });
+  const hero = $("#hero");
+  if (hero.getAttribute("src") !== "arm-" + id + ".webp") hero.src = "arm-" + id + ".webp";
   all("[data-color]").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.color === id)),
   );
-  for (const { mesh, mat } of items) mesh.material.color.set(colors[mat]);
+  for (const { mesh, mat } of items) {
+    mesh.material.color.set(colors[mat]);
+    if (["brass","bronze","goldMetal"].includes(mat))
+      mesh.material.metalness = id === "E" ? .23 : mat === "goldMetal" ? .83 : .6;
+  }
   requestDraw();
 }
 for (const b of all("[data-color]")) {
@@ -169,7 +181,7 @@ function link(nodes, i, start, end) {
 const target = new THREE.Mesh(
   new THREE.CylinderGeometry(17, 17, 32, 80),
   new THREE.MeshStandardMaterial({
-    color: 0x81ad9a,
+    color: 0xb7bbc3,
     roughness: 0.33,
     metalness: 0.2,
   }),
@@ -433,13 +445,7 @@ async function init() {
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   } catch {
-    host.querySelector("img").hidden = false;
-    $(".modes").style.display = "none";
-    markers.forEach((m) => (m.tag.hidden = true));
-    $(".transport").style.display = "none";
-    $(".channels").style.display = "none";
-    $(".read").style.display = "none";
-    $("#status").textContent = "WebGL unavailable · 三维预览不可用";
+    showStaticView();
     return;
   }
   const canvas = renderer.domElement;
@@ -475,21 +481,33 @@ async function init() {
     preset(0);
   };
   range.oninput = () => play(false);
+  all("[data-pose]").forEach((button, i) => {
+    button.onclick = () => {
+      range.value = String(i ? Math.ceil(1000 * caps[i - 1] / caps[2]) : 0);
+      play(false);
+    };
+  });
   all(".modes button").forEach((b, i) => (b.onclick = () => preset(i)));
   new ResizeObserver(resize).observe(host);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     resume();
-  }).observe(host);
+  }).observe($("#motion"));
   finish(current);
   preset(0);
   resize();
   update();
   draw();
 }
-init()
-  .then(() => (document.body.dataset.projectReady = "ready"))
-  .catch((error) => {
-    console.error(error);
-    document.body.dataset.projectReady = "failed";
-  });
+function showStaticView() {
+  host.querySelector("img").hidden = false;
+  all("#model canvas, .modes, .marker, .transport, .stages, .channels, .read, .controls > small, .controls > p:not(#status)").forEach(el => el.hidden = true);
+  const status = $("#status");
+  status.dataset.zh = "三维预览暂不可用。图中为腕部差动机构的静态 CAD 渲染。";
+  status.dataset.en = "3D preview unavailable. This CAD render shows the wrist differential.";
+  status.textContent = document.documentElement.lang.startsWith("en") ? status.dataset.en : status.dataset.zh;
+}
+init().catch(error => {
+  console.warn("A.R.M. motion preview unavailable", error);
+  showStaticView();
+}).finally(() => { document.body.dataset.projectReady = "ready"; });

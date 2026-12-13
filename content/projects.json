@@ -47,18 +47,20 @@
     {
       "id": "arm",
       "collectionId": "robotics",
-      "navigationTheme": "light",
+      "navigationAccent": "#ff731f",
+      "navigationTheme": "dark",
       "releaseOnClose": true,
       "number": "003",
       "title": "Project A.R.M.",
       "page": "/cases/arm/index.html",
       "shortcut": true,
-      "cover": "/cases/arm/arm-D.webp",
+      "cover": "/cases/arm/arm-E.webp",
       "subtitle": "ADAPTIVE GRIPPER / TENDON DIFFERENTIAL",
       "subtitleZh": "三指自适应夹爪 / 腱绳差动",
-      "status": "IN PROGRESS / 2026",
-      "summary": "一台舵机牵引三根双关节手指。某根手指先碰到物体后，腕部两级差动继续向其余手指分配行程。",
-      "summaryEn": "A single servo drives three articulated fingers. As each finger meets the object, a two-stage wrist differential redistributes travel to the remaining fingers."
+      "status": "DESIGN REVIEW / 2026",
+      "summary": "一个执行器通过两级杠杆差动分配三路腱绳行程。整机数字样机进入工程评审，初期目标为抓取并提起 100 g 物体，待实测。",
+      "summaryEn": "One actuator, two lever differentials and three tendons. The digital prototype is under review. Lifting a 100 g object is the initial test goal.",
+      "archivePage": "/cases/arm/engineering.html"
     }
   ]
 }

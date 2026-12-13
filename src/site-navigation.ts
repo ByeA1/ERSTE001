@@ -81,6 +81,8 @@ export class SiteNavigation {
     this.switchProject = select;
     this.back = back;
     this.root.dataset.theme = project.navigationTheme ?? 'light';
+    this.root.style.setProperty('--nav-accent', project.navigationAccent ?? '');
+    this.root.toggleAttribute('data-project-accent', Boolean(project.navigationAccent));
     this.root.querySelector('.site-nav-project')!.textContent=project.title;
     this.projectLinks.querySelectorAll<HTMLButtonElement>('button').forEach(button => {
       const current = button.dataset.navProject === project.id;

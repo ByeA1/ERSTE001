@@ -63,6 +63,12 @@
   --nav-glass: #141417a3;
   --nav-menu-glass: #141417e0;
 }
+.project-case .site-navigation[data-theme][data-project-accent] {
+  --project-command-fill: color-mix(in srgb, var(--nav-accent) 61%, #160b05c9);
+  --project-command-hover: color-mix(in srgb, var(--nav-accent) 67%, #160b05de);
+  --project-command-active: color-mix(in srgb, var(--nav-accent) 53%, #160b05db);
+  --project-command-border: var(--nav-accent);
+}
 .site-navigation :is(.site-nav-toggle,.site-nav-menu) {
   border: 1px solid var(--nav-edge);
   background: var(--nav-menu-glass);

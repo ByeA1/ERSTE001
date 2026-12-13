@@ -11,6 +11,7 @@ for (const project of registry.projects) {
   if (typeof project.title !== 'string' || !project.title.trim() || !/^[A-Z0-9-]{1,12}$/.test(project.number)) throw Error(`项目标题或编号无效：${project.id}`);
   if (project.shortcut !== undefined && typeof project.shortcut !== 'boolean') throw Error(`shortcut 必须为布尔值：${project.id}`);
   if (project.navigationTheme !== undefined && !['light', 'dark'].includes(project.navigationTheme)) throw Error(`导航主题无效：${project.id}`);
+  if (project.navigationAccent !== undefined && !/^#[0-9a-f]{6}$/i.test(project.navigationAccent)) throw Error('导航强调色应为六位十六进制颜色 ' + project.id);
   if (project.releaseOnClose !== undefined && typeof project.releaseOnClose !== 'boolean') throw Error(`releaseOnClose 必须为布尔值：${project.id}`);
   for (const page of [project.page, project.archivePage ?? null]) {
     if (page === null) continue;

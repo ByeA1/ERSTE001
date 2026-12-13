@@ -19,6 +19,7 @@ export interface ProjectDefinition {
   summary?: string;
   summaryEn?: string;
   navigationTheme?: 'light' | 'dark';
+  navigationAccent?: string;
   releaseOnClose?: boolean;
 }
 
