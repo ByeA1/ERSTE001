@@ -1,10 +1,7 @@
+@import "./navigation-language.css";
 .terminal-language-site{position:absolute;z-index:25;right:var(--edge,59px);top:60px;}
 /* The stage clips artwork; only the document pane should scroll on focus. */
 html #viewport,html #stage{overflow:clip;}
-.terminal-language{display:flex;align-items:center;gap:8px;color:var(--theme-ink,#252b20);font:11px MiSans,Arial,sans-serif;letter-spacing:.04em;}
-.terminal-language button{min-height:36px;min-width:32px;cursor:pointer;opacity:.45;border:0;border-bottom:1px solid transparent;background:none;color:inherit;font:inherit;}
-.terminal-language button[aria-pressed=true]{opacity:1;border-bottom-color:currentColor;}
-.terminal-language>span{opacity:.3;}
 button:not(:disabled){cursor:pointer;transition:scale 180ms ease,filter 180ms ease;}
 @media(hover:hover){button:not(:disabled):hover{scale:1.06;filter:brightness(.92);}}
 button:not(:disabled):active{scale:.96;}

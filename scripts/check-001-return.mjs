@@ -54,13 +54,14 @@ try {
       }
     }
     await page.reload();
-    const back = page.locator('[data-project-close]');
+    const back = page.locator('.site-navigation .project-case-close');
     await back.waitFor();
     assert.match(await back.innerText(), /返回终端/);
     assert.equal(await page.locator('#s01 img').evaluate(el => el.getAnimations()[0]?.animationName), 'hero-smooth-fade');
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#s01 img')).opacity === '1');
     if (process.env.REVIEW_OUT) await page.screenshot({path: process.env.REVIEW_OUT + '/standalone-' + width + '.jpg'});
-    await page.locator('[data-language=en]').click();
+    if (mobile) await page.locator('.site-nav-toggle').click();
+    await page.locator('.site-nav-language [data-terminal-language=en]').click();
     await page.reload();
     assert.match(await back.innerText(), /Back to terminal/);
     await page.locator('#scroller').evaluate(el => el.scrollTo({top:el.scrollHeight, behavior:'instant'}));

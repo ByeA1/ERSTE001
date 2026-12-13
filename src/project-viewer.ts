@@ -4,7 +4,8 @@ import { ProjectLoading } from './project-loading';
 import { ProjectInterface, waitForProjectReady } from './project-interface';
 import {PROJECT_RETURN_DURATION,projectReturnAt} from './project-entry-motion';
 import {t,localize,currentLanguage,setTerminalLanguage} from './terminal-language';
-import { siteNavigation } from './site-navigation';
+import './site-navigation.css';
+import { SiteNavigation } from './site-navigation';
 import { isWallpaper } from './wallpaper';
 
 // Standalone case pages can return to a specific catalogue entry after a reload.
@@ -18,6 +19,7 @@ if (returnProject) {
   entryUrl.searchParams.delete('lang');
   history.replaceState(history.state, '', entryUrl);
 }
+const siteNavigation = new SiteNavigation();
 const terminalUrl = location.href;
 const terminalState = history.state;
 type ProjectRoute = { id: string; section: string; archive?: boolean };
@@ -322,17 +324,7 @@ function presentFrame(frame: HTMLIFrameElement, signal: AbortSignal) {
   if (signal.aborted || frame !== activeFrame) return;
   frame.inert = false;
   const doc = interfaces.get(frame)?.document;
-  const action = doc?.querySelector<HTMLAnchorElement>('a[data-project-toolbar-action][href]');
-  const { toolbarZh: zh, toolbarEn: en, toolbarShortZh: shortZh, toolbarShortEn: shortEn } = action?.dataset ?? {};
-  if (action && zh && en) {
-    siteNavigation.setCaseAction({ zh, en, shortZh, shortEn, run: () => {
-      if (frame === activeFrame && !frame.inert && frame.contentDocument === doc) action.click();
-    } });
-    doc?.documentElement.setAttribute('data-project-toolbar-docked', '');
-  } else {
-    siteNavigation.setCaseAction();
-    doc?.documentElement.removeAttribute('data-project-toolbar-docked');
-  }
+  siteNavigation.dockAction(doc, () => frame === activeFrame && !frame.inert && frame.contentDocument === doc);
   interfaces.get(frame)?.present();
   // The host may now attach before a slow module finishes evaluating. Re-send
   // visibility at presentation, when the project's message listeners exist.

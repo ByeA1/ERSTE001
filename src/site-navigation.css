@@ -1,3 +1,34 @@
+.project-case {
+  --case-nav-top: max(18px, env(safe-area-inset-top));
+  --case-nav-height: 56px;
+  --case-nav-edge: max(30px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+@media (max-width: 900px) {
+  .project-case { --case-nav-edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+}
+@media (max-width: 540px) {
+  .project-case {
+    --case-nav-top: max(6px, env(safe-area-inset-top));
+    --case-nav-height: 90px;
+    --case-nav-edge: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 541px) {
+  .project-case { --case-nav-top: max(6px, env(safe-area-inset-top)); }
+}
+
+/* A top-level case has no full-screen viewer dialog. Leave scrolling to the case. */
+.standalone-navigation {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.standalone-navigation .site-navigation { pointer-events: auto; }
+.site-navigation * { box-sizing: border-box; }
+.site-navigation button { margin: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+.site-navigation button:disabled { cursor: default; }
 .site-navigation {
   --nav-paper: #f6f4ef;
   --nav-ink: #22231f;
@@ -66,7 +97,7 @@
 }
 .site-navigation [hidden] { display: none !important; }
 .site-nav-language { display: flex; justify-content: flex-end; }
-.site-navigation .terminal-language { color: var(--nav-ink); }
+.site-navigation .terminal-language { color: var(--nav-ink); font-family: system-ui, sans-serif; }
 .site-nav-links { display: grid; gap: 4px; }
 .site-nav-links {
   max-height: min(36dvh, 250px);
@@ -251,6 +282,17 @@ html .project-case .site-navigation[data-theme][data-case-action] button.project
 .site-nav-menu-meta:empty { display:none; }
 .site-navigation:focus { outline:none; }
 .site-navigation button:focus-visible { outline:2px solid var(--nav-accent);outline-offset:2px; }
+/* Leave room for both return actions in English, including tablet landscape. */
+@media (max-width: 940px) {
+  .project-case .site-navigation[data-case-action] .site-nav-meta { display: none; }
+}
+@media (max-width: 740px), (pointer:coarse) and (orientation:portrait) and (max-width:1000px) {
+ .project-case .site-navigation[data-case-action] :is(.site-nav-action-label,.project-case-close > .action-label) {display:none;}
+ .project-case .site-navigation[data-case-action] .site-nav-compact-label {display:block;white-space:nowrap;}
+ html .project-case .site-navigation[data-theme][data-case-action] button.project-case-close > .site-nav-compact-label {
+  align-self:center;color:inherit;font:inherit;
+ }
+}
 @media (max-width:640px), (pointer:coarse) and (orientation:portrait) and (max-width:1000px) {
  .project-case { --case-nav-top:max(8px,env(safe-area-inset-top));--case-nav-height:56px;--case-nav-edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right)); }
  .project-case .site-navigation {
@@ -267,11 +309,6 @@ html .project-case .site-navigation[data-theme][data-case-action] button.project
  }
  .project-case .site-nav-case-action {
   grid-area:action;justify-self:end;min-width: min(100%,58px);padding-inline:8px;
- }
- .project-case .site-navigation[data-case-action] :is(.site-nav-action-label,.project-case-close > .action-label) {display:none;}
- .project-case .site-navigation[data-case-action] .site-nav-compact-label {display:block;white-space:nowrap;}
- html .project-case .site-navigation[data-theme][data-case-action] button.project-case-close > .site-nav-compact-label {
-  align-self:center;color:inherit;font:inherit;
  }
  .project-case .site-navigation[data-case-action] .site-nav-project {letter-spacing:.075em;font-weight:700;}
  .project-case .site-navigation[data-case-action] .site-nav-toggle {

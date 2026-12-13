@@ -1,8 +1,7 @@
-import './site-navigation.css';
 import { projects, type ProjectDefinition } from './projects';
-import { languageControls, localize, t } from './terminal-language';
+import { languageControls, localize, t } from './navigation-language';
 
-class SiteNavigation {
+export class SiteNavigation {
   readonly root = document.createElement('nav');
   private readonly toggle: HTMLButtonElement;
   private readonly menu: HTMLElement;
@@ -95,7 +94,18 @@ class SiteNavigation {
 
   focus() { this.root.focus({ preventScroll: true }); }
 
-  setCaseAction(action?: { zh: string; en: string; shortZh?: string; shortEn?: string; run: () => void }) {
+  /** Delegate to the page's original link so it retains its route and shot. */
+  dockAction(doc: Document | undefined, active: () => boolean = () => true) {
+    const action = doc?.querySelector<HTMLAnchorElement>('a[data-project-toolbar-action][href]');
+    const { toolbarZh: zh, toolbarEn: en, toolbarShortZh: shortZh, toolbarShortEn: shortEn } = action?.dataset ?? {};
+    doc?.documentElement.toggleAttribute('data-project-toolbar-docked', Boolean(action && zh && en));
+    if (!action || !zh || !en) return this.setCaseAction();
+    this.setCaseAction({ zh, en, shortZh, shortEn, run: () => {
+      if (active()) action.click();
+    } });
+  }
+
+  private setCaseAction(action?: { zh: string; en: string; shortZh?: string; shortEn?: string; run: () => void }) {
     this.runCaseAction = action?.run;
     this.caseAction.hidden = !action;
     this.root.toggleAttribute('data-case-action', Boolean(action));
@@ -138,5 +148,3 @@ class SiteNavigation {
     localize(this.root);
   }
 }
-
-export const siteNavigation = new SiteNavigation();

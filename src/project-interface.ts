@@ -1,10 +1,9 @@
+import { localizeProject, mountProjectLogos, prepareProjectLayout, syncToolbarInset } from './project-layout';
 import {
-  loopingMarkSvg,
   RhineLogoPlayer,
   getRhineLogoPolicy,
 } from "./rhine-logo";
-import logoCss from "./rhine-logo.css?inline";
-import hostedCss from "./project-hosted.css?inline";
+import "./rhine-logo.css";
 import {
   currentLanguage,
   setTerminalLanguage,
@@ -25,16 +24,7 @@ export class ProjectInterface {
     if (this.events.signal.aborted || this.frame.hidden || !this.frame.isConnected) return;
     const bar = this.frame.parentElement?.querySelector<HTMLElement>('.site-navigation');
     if (!bar) return;
-    const bounds = bar.getBoundingClientRect();
-    const frameTop = this.frame.getBoundingClientRect().top;
-    const inset = Math.max(0, Math.ceil(bounds.bottom - frameTop + 6));
-    const top = Math.max(0, Math.floor(bounds.top - frameTop));
-    const root = this.document.documentElement;
-    if (root.style.getPropertyValue('--project-toolbar-inset') === `${inset}px` &&
-      root.style.getPropertyValue('--project-toolbar-top') === `${top}px`) return;
-    root.style.setProperty('--project-toolbar-inset', `${inset}px`);
-    root.style.setProperty('--project-toolbar-top', `${top}px`);
-    this.frame.contentWindow?.dispatchEvent(new Event('resize'));
+    syncToolbarInset(this.document, bar, this.frame.getBoundingClientRect().top);
   };
   private lastPolicy = "";
   readonly document: Document;
@@ -46,19 +36,7 @@ export class ProjectInterface {
   ) {
     this.document = frame.contentDocument!;
     const doc = this.document;
-    doc.documentElement.style.setProperty('--project-body-padding', getComputedStyle(doc.body).paddingTop);
-    for (const main of doc.querySelectorAll<HTMLElement>('body > main')) {
-      const computed = getComputedStyle(main);
-      if (computed.position === 'fixed' && computed.top === '0px' && computed.bottom === '0px')
-        main.dataset.projectFixedRoot = 'true';
-    }
-    doc.documentElement.dataset.projectHosted = 'true';
-    const style = doc.createElement("style");
-    style.dataset.terminalInterface = "true";
-    style.textContent =
-      logoCss + '\n' + hostedCss +
-      '\nhtml[data-terminal-motion="reduced"] *,html[data-terminal-motion="reduced"] *::before,html[data-terminal-motion="reduced"] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important;scroll-behavior:auto!important;}';
-    doc.head.append(style);
+    prepareProjectLayout(doc);
     this.toolbar = new ResizeObserver(this.syncToolbar);
     const bar = frame.parentElement?.querySelector('.site-navigation');
     if (bar) this.toolbar.observe(bar);
@@ -107,7 +85,7 @@ export class ProjectInterface {
         )
       )
         return;
-      this.mountLogos();
+      mountProjectLogos(doc, this.logos, this.active);
       this.localize();
       this.applyPolicy();
       if (!this.active) this.setActive(false);
@@ -126,65 +104,11 @@ export class ProjectInterface {
       this.policyChanged,
     );
     this.media.addEventListener?.("change", this.policyChanged);
-    this.mountLogos();
+    mountProjectLogos(doc, this.logos, this.active);
     this.applyPolicy();
   }
-  private mountLogos() {
-    const doc = this.document;
-    for (const [svg, player] of this.logos)
-      if (!doc.contains(svg)) {
-        player.destroy();
-        this.logos.delete(svg);
-      }
-    doc.querySelectorAll<HTMLElement>("[data-rhine-logo]").forEach((host) => {
-      if (!host.querySelector("svg.rhine-logo"))
-        host.innerHTML = loopingMarkSvg;
-    });
-    doc.querySelectorAll<SVGSVGElement>("svg.rhine-logo").forEach((svg) => {
-      if (this.logos.has(svg)) return;
-      const player = new RhineLogoPlayer(svg);
-      this.logos.set(svg, player);
-      player.setActive(this.active);
-    });
-  }
   localize(language: TerminalLanguage = currentLanguage()) {
-    const doc = this.document;
-    // Keep legacy pages' own rich-content translator and renderer untouched.
-    // All pages receive the same protocol; no project-ID branches are needed.
-    this.frame.contentWindow?.postMessage(
-      { type: "design-terminal:case-language", language },
-      location.origin,
-    );
-    const native = doc.querySelector<HTMLButtonElement>(
-      `[data-language="${language}"]`,
-    );
-    if (native && native.getAttribute("aria-pressed") !== "true")
-      native.click();
-    if (!doc.querySelector("[data-i18n-page]")) {
-      doc
-        .querySelectorAll<HTMLElement>("[data-zh][data-en]")
-        .forEach((node) => {
-          const text = language === "zh" ? node.dataset.zh! : node.dataset.en!;
-          if (node.textContent !== text) node.textContent = text;
-        });
-    }
-    doc
-      .querySelectorAll<HTMLElement>("[data-aria-zh][data-aria-en]")
-      .forEach((node) =>
-        node.setAttribute(
-          "aria-label",
-          language === "zh" ? node.dataset.ariaZh! : node.dataset.ariaEn!,
-        ),
-      );
-    doc
-      .querySelectorAll<HTMLElement>("[data-terminal-language]")
-      .forEach((node) =>
-        node.setAttribute(
-          "aria-pressed",
-          String(node.dataset.terminalLanguage === language),
-        ),
-      );
-    doc.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+    localizeProject(this.document, language);
   }
   private applyPolicy() {
     const policy = getRhineLogoPolicy();

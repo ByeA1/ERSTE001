@@ -1,5 +1,5 @@
 import { defineConfig, type HtmlTagDescriptor } from "vite";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import registry from "./content/projects.json";
 
@@ -39,6 +39,14 @@ function terminalFonts() {
   });
 }
 
+// Case HTML is served from public/ and bypasses Vite's transformIndexHtml.
+// Install the same navigation entry for every registered page, including archives.
+const casePages = new Set(registry.projects.flatMap(p => [p.page, p.archivePage])
+  .filter((path): path is string => !!path?.startsWith('/cases/') && path.endsWith('.html')));
+function withProjectNavigation(html: string, src: string) {
+  return html.replace('</head>', `<script type="module" blocking="render" src="${src}"></script>\n</head>`);
+}
+
 const fallbackProjectLinks: HtmlTagDescriptor = {
   tag: 'noscript',
   injectTo: 'body-prepend',
@@ -59,6 +67,24 @@ export default defineConfig(({ mode }) => ({
     __RHINE_NOVECENTO__: JSON.stringify(hasNovecento),
   },
   plugins: [{
+    name: 'standalone-project-navigation',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split('?')[0].replace(/\/$/, '/index.html');
+        if (!path || !casePages.has(path)) return next();
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.end(withProjectNavigation(readFileSync('public' + path, 'utf8'), '/src/standalone-navigation.ts'));
+      });
+    },
+    writeBundle({ dir }) {
+      if (!dir || mode !== 'production') return;
+      for (const path of casePages) {
+        const file = dir + path;
+        writeFileSync(file, withProjectNavigation(readFileSync(file, 'utf8'), '/cases/shared/toolbar.js'));
+      }
+    },
+  }, {
     name: 'terminal-font-ranges', apply: 'build', enforce: 'pre',
     transform(css, id) {
       if (mode !== 'production' || !id.replaceAll('\\', '/').endsWith('/src/style.css')) return;

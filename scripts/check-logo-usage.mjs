@@ -2,13 +2,14 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = (file) => fs.readFile(file, "utf8");
-const [main, boot, loading, bridge, viewer, template, brand] =
+const [main, boot, loading, bridge, layout, viewer, template, brand] =
   await Promise.all(
     [
       "src/main.ts",
       "src/boot.ts",
       "src/project-loading.ts",
       "src/project-interface.ts",
+      "src/project-layout.ts",
       "src/project-viewer.ts",
       "public/cases/_template/index.html",
       "src/brand.ts",
@@ -36,8 +37,10 @@ assert.ok(
   "Public capabilities must not use per-project ID branches",
 );
 assert.ok(
-  bridge.includes("data-rhine-logo") &&
-    bridge.includes("data-zh") &&
+  bridge.includes("mountProjectLogos(") &&
+    layout.includes("data-rhine-logo") &&
+    bridge.includes("localizeProject(") &&
+    layout.includes("data-zh") &&
     bridge.includes("case-policy"),
 );
 assert.ok(

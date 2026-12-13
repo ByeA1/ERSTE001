@@ -170,7 +170,7 @@ try {
   await centerTarget(page,'eng-comparison');
   await page.goForward();
   await centerTarget(page,'eng-support');
-  await page.locator('[data-archive-language=en]').click();
+  await page.locator('.site-nav-language [data-terminal-language=en]').click();
   await page.waitForFunction(()=>document.documentElement.lang === 'en');
   await page.reload();
   await centerTarget(page,'eng-support');

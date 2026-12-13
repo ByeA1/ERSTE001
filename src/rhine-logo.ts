@@ -1,6 +1,5 @@
 import { bootMarkContour } from "./brand";
 import { bootLogoTrack } from "./boot-logo-tracks";
-import "./rhine-logo.css";
 
 export const LOGO_PERIOD_MS = 6400;
 export type LogoMode = "full" | "light" | "still";

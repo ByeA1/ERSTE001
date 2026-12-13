@@ -7,3 +7,4 @@ html[data-project-hosted] body {
 html[data-project-hosted] [data-project-fixed-root] {
   inset-block-start: var(--project-toolbar-inset, 0px) !important;
 }
+html[data-terminal-motion="reduced"] *,html[data-terminal-motion="reduced"] *::before,html[data-terminal-motion="reduced"] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important;scroll-behavior:auto!important;}

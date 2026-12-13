@@ -209,3 +209,49 @@ html[data-project-hosted] .archive-dialog { inset-block-start:var(--project-tool
   body[data-opening-choices="true"] #caption { bottom:132px !important; }
 }
 @media (prefers-reduced-motion:reduce) { .route-entrance {animation:none} .e-photo img {transition:none} }
+
+/* Put the first shot and the two routes on a single baseline. */
+body[data-route=product] .route-band {
+  letter-spacing:.10em; border-color:#fff3;
+}
+body[data-route=product] .route-current::before { box-shadow:0 0 12px #ff5d516b; }
+body[data-route=product] .route-entrance a {
+  position:relative; padding-inline:0; border-top-color:#ffffff4f; font-weight:600;
+  letter-spacing:.03em;
+}
+body[data-route=product] .route-entrance a::before {
+  content:""; position:absolute; left:0; top:-1px; width:100%; height:2px;
+  background:var(--red); transform-origin:left; transform:scaleX(.16);
+}
+body[data-route=product] .route-entrance a:hover::before,
+body[data-route=product] .route-entrance a:focus-visible::before { transform:scaleX(1); }
+body[data-route=product] .route-entrance a span { color:#e0d9d8; font-weight:450; }
+body[data-route=product] #cap-tag { letter-spacing:.12em; }
+body[data-route=product] #cap-body { text-wrap:pretty; color:#ded8d7; }
+body[data-route=product] .topbar .tools { gap:1px; }
+body[data-route=product] .topbar .tools button:not([aria-pressed=true]) {
+  border-color:transparent; background:#ffffff08; box-shadow:inset 0 -1px #ffffff42;
+}
+body[data-route=product] .topbar .tools button[aria-pressed=true] {
+  color:#fff; background:#ab322c52; border-color:#ff7974;
+}
+body[data-route=product] .topbar .tools button:not(:disabled):hover { box-shadow:inset 0 -2px var(--red); }
+@media (min-width:741px) and (orientation:landscape) and (min-height:481px) {
+  html body[data-look=hero] #caption #cap-title {
+    font:900 clamp(50px,6.55vw,136px)/.95 Arial,sans-serif;
+    letter-spacing:-.074em; margin:14px 0 17px -.045em;
+  }
+  html body[data-look=hero] #caption #cap-body { font-size:clamp(15px,1.14vw,21px); max-width:41ch; }
+  body[data-route=product] .route-entrance { width:min(33vw,570px); gap:clamp(16px,2vw,40px); bottom:calc(var(--bottom) + 78px); }
+  body[data-route=product] .route-entrance a { font-size:clamp(10px,.8vw,14px); padding-block:15px 7px; }
+  body[data-route=product] .route-entrance a span { font-size:clamp(12px,1vw,17px); }
+}
+@media (orientation:portrait) and (max-width:740px) {
+  body[data-route=product] .route-entrance { gap:16px; }
+  body[data-route=product] .route-entrance a { min-height:48px; }
+  body[data-route=product] .route-entrance a span { font-size:12px; }
+  body[data-route=product] #cap-body { line-height:1.6; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-terminal-motion=reduced]) .route-entrance a::before { transition:transform .38s cubic-bezier(.2,.7,.2,1); }
+}
