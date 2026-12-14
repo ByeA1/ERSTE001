@@ -9,6 +9,15 @@ const finishes = {
   D: ["#164743", "#38746B", "#D7DBC8", "#E6BC80", "#B99460"],
   E: ["#34363A", "#84868B", "#CECFD1", "#FF6906", "#FF9926"],
 };
+// Orbit around the same pose, interpolating framing independently of the
+// tendon timeline. A drag takes over from the current camera immediately.
+const views = [
+  { az: -2.03, el: -.23, height: 7, span: 215, fit: .75 },
+  { az: -2.04, el: .34, height: 41, span: 145, fit: .75 },
+  { az: -1.23, el: -1.39, height: -45, span: 132, fit: .94 },
+];
+let cameraMove;
+let { az, el, height, span, fit } = views[0];
 let current = "E",
   mode = 0,
   reduced = matchMedia("(prefers-reduced-motion:reduce)").matches,
@@ -33,7 +42,9 @@ for (const [stop, value] of [
 studioContext.fillStyle = strip;
 studioContext.fillRect(0, 0, 256, 128);
 studioContext.fillStyle = "#fff";
-for (const x of [15, 91, 175, 232]) studioContext.fillRect(x, 22, 12, 85);
+for (const [x,w] of [[15,9], [91,22], [175,6], [232,14]]) studioContext.fillRect(x, 22, w, 85);
+studioContext.fillStyle = "#303945";
+studioContext.fillRect(113, 22, 13, 85);
 const chromeEnvironment = new THREE.CanvasTexture(studio);
 chromeEnvironment.mapping = THREE.EquirectangularReflectionMapping;
 chromeEnvironment.colorSpace = THREE.SRGBColorSpace;
@@ -80,8 +91,6 @@ const phases = [
 const caps = [3.88942, 6.49526, 8.08714],
   deg = Math.PI / 180;
 let renderer,
-  az,
-  el,
   scale = 1,
   playing = false,
   raf = 0,
@@ -275,13 +284,9 @@ function draw() {
   const w = host.clientWidth,
     h = host.clientHeight;
   if (!renderer || !w || !h) return;
-  const [z, span] = [
-    [7, 215],
-    [41, 145],
-    [-45, 132],
-  ][mode];
+  const z = height;
   const h2 =
-      (span / scale / 2) * Math.max(1, (h / w) * (mode === 2 ? 0.94 : 0.75)),
+      (span / scale / 2) * Math.max(1, (h / w) * fit),
     w2 = (h2 * w) / h;
   Object.assign(cam, { left: -w2, right: w2, top: h2, bottom: -h2 });
   cam.updateProjectionMatrix();
@@ -325,13 +330,25 @@ function frame(now) {
     previous = now;
     if (+range.value >= 1000) play(false);
   }
+  if (cameraMove) {
+    const { from, to, startTime } = cameraMove;
+    const t = reduced || low ? 1 : THREE.MathUtils.smootherstep(now - startTime, 0, 460);
+    const mix = key => THREE.MathUtils.lerp(from[key], to[key], t);
+    az = mix("az");
+    el = mix("el");
+    height = mix("height");
+    span = mix("span");
+    fit = mix("fit");
+    scale = mix("scale");
+    if (t === 1) cameraMove = null;
+  }
   if (dirty || playing) {
     update();
     draw();
     dirty = false;
   }
   limiter.recordFrame(performance.now() - start);
-  if (playing) requestDraw();
+  if (playing || cameraMove) requestDraw();
 }
 function play(next) {
   playing = next;
@@ -342,12 +359,18 @@ function play(next) {
 }
 function preset(i) {
   mode = i;
-  scale = 1;
-  [az, el] = [
-    [-2.03, -0.23],
-    [-2.04, 0.34],
-    [-1.23, -1.39],
-  ][i];
+  if (!visible || reduced || low) {
+    cameraMove = null;
+    ({az, el, height, span, fit} = views[i]);
+    scale = 1;
+  } else {
+    const delta = views[i].az - az;
+    cameraMove = {
+      from: {az, el, height, span, fit, scale},
+      to: {...views[i], az: az + Math.atan2(Math.sin(delta), Math.cos(delta)), scale: 1},
+      startTime: performance.now(),
+    };
+  }
   all(".modes button").forEach((b, j) =>
     b.setAttribute("aria-pressed", String(j === i)),
   );
@@ -424,7 +447,8 @@ async function init() {
               : ["silver", "brass", "bronze"].includes(mat)
                 ? 0.6
                 : 0.25,
-        roughness: mat === "chrome" ? 0.16 : mat === "goldMetal" ? 0.26 : 0.36,
+        roughness: mat === "chrome" ? .17 : mat === "rubber" ? .72 :
+          ["silver", "goldMetal"].includes(mat) ? .27 : .38,
         side: THREE.DoubleSide,
       }),
     );
@@ -432,11 +456,11 @@ async function init() {
     scene.add(mesh);
     items.push({ mesh, group, name, mat });
   }
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xdee8fa, 1.55));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd0d9eb, 1.23));
   for (const [x, y, z, p, col] of [
-    [-1, -2, 3, 2.3, 0xfff2dd],
-    [2, 1, 1, 1.8, 0xe3f0ff],
-    [0, 1, -2, 1.3, 0xffffff],
+    [-1, -2, 3, 2.55, 0xfff2dd],
+    [2, 1, 1, 2.05, 0xe3f0ff],
+    [0, 1, -2, 1.42, 0xffffff],
   ]) {
     let l = new THREE.DirectionalLight(col, p);
     l.position.set(x, y, z);
@@ -453,6 +477,7 @@ async function init() {
   canvas.style.cssText = "width:100%;height:100%";
   let drag = null;
   canvas.onpointerdown = (e) => {
+    cameraMove = null;
     drag = [e.clientX, e.clientY];
     canvas.setPointerCapture(e.pointerId);
   };
@@ -468,6 +493,7 @@ async function init() {
   canvas.onwheel = (e) => {
     if (!e.shiftKey) return;
     e.preventDefault();
+    cameraMove = null;
     scale = Math.max(0.7, Math.min(3, scale * Math.exp(-e.deltaY * 0.001)));
     requestDraw();
   };

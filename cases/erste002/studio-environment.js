@@ -35,7 +35,7 @@ export function createStudioEnvironment(renderer) {
       position: [-1.6, 2.75, -2.7],
       size: [4.2, 1.55],
       roll: -0.27,
-      luminance: 5.6,
+      luminance: 5.1,
     },
     {
       position: [2.9, 1.18, -2.0],
@@ -53,12 +53,21 @@ export function createStudioEnvironment(renderer) {
       position: [0.55, -2.5, 2.3],
       size: [3.3, 1.65],
       roll: 0.2,
-      luminance: 0.78,
+      luminance: 1.12,
+    },
+    // A slim return strip describes the button seam and the lower lip
+    // without adding another dynamic light or changing authored spot cues.
+    {
+      position: [2.9, .2, 2.5],
+      size: [.43, 4.1],
+      roll: -.24,
+      luminance: 4.7,
+      tint: [.81, .9, 1],
     },
   ];
-  for (const { position, size, roll, luminance } of cards) {
+  for (const { position, size, roll, luminance, tint = [1, 1, 1] } of cards) {
     const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(luminance, luminance, luminance),
+      color: new THREE.Color(...tint).multiplyScalar(luminance),
       map: diffuser,
       toneMapped: false,
     });

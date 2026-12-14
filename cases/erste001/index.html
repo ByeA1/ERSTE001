@@ -542,44 +542,37 @@ Unburdened from core load-bearing duties, the base shell no longer required an e
     <script src="process.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const selector = `
-                .section-header,
-                .section-heading,
-                .section-intro,
-                .media-figure,
-                .p-card,
-                .spine-fn-card,
-                .proto-card,
-                .impact-transition-box,
-                .decoupling-box,
-                .key-takeaway-box,
-                #s06 .container > *,
-                #s06 .section-inner > *,
-                #s07 .container > *,
-                #s07 .section-inner > *
-            `;
-
-            const elementsToAnimate = document.querySelectorAll(selector);
-
-            elementsToAnimate.forEach((el) => {
-                if (!el.closest('#s01')) {
-                    el.classList.add('reveal-item');
+            // Only reveal the outer reading unit. Nested transforms used to
+            // fight the positioning of figures and their callouts.
+            const root = document.documentElement;
+            const preference = matchMedia('(prefers-reduced-motion: reduce)');
+            if (!('IntersectionObserver' in window) || preference.matches ||
+                root.dataset.terminalMotion === 'reduced') return;
+            const scroller = document.querySelector('#scroller');
+            const selector = [
+                '.section-header', '.section-heading', '.section-intro',
+                '.media-figure', '.p-card', '.spine-fn-card', '.proto-card',
+                '.impact-transition-box', '.decoupling-box', '.key-takeaway-box',
+                '#s06 .section-inner > *', '.process-record', '#s02 .body-text',
+                '#s02 .quote-line', '#s02 .col-media'
+            ].join(',');
+            const observer = new IntersectionObserver(entries => {
+                const rows = new Map();
+                for (const {isIntersecting,target, boundingClientRect:box} of entries) {
+                    if (!isIntersecting) continue;
+                    observer.unobserve(target);
+                    if (box.top < 0 || target.matches(':focus-within')) continue;
+                    const row = Math.round(box.top / 8);
+                    const index = rows.get(row) || 0;
+                    rows.set(row,index + 1);
+                    target.style.setProperty('--plate-delay', Math.min(index,3) * 56 + 'ms');
+                    target.classList.add('plate-arrival');
                 }
-            });
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, {
-                threshold: 0.03,
-                rootMargin: "0px 0px -20px 0px"
-            });
-
-            document.querySelectorAll('.reveal-item').forEach(el => observer.observe(el));
+            }, {root:scroller, rootMargin:'0px 0px -12px 0px'});
+            for (const el of document.querySelectorAll(selector)) {
+                if (!el.closest('#s01,#s07') && !el.parentElement.closest(selector)) observer.observe(el);
+            }
+            preference.addEventListener('change', () => { if (preference.matches) observer.disconnect(); });
         });
     </script>
 <script>

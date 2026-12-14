@@ -1,6 +1,6 @@
 {
-  "version": "feb940cfe34360f4",
-  "bytes": 28425872,
+  "version": "c78ec7d55462fdf5",
+  "bytes": 28426178,
   "files": [
     "archives/RHINE-LAB-X-001.txt",
     "archives/RHINE-LAB-X-002.txt",
@@ -16,8 +16,8 @@
     "assets/archive-assembly.d411170676f55a32.glb",
     "assets/archive-cassette.94fc471418156825.glb",
     "assets/boot-lettering-notice.txt",
-    "assets/index-C0O7yFwt.css",
-    "assets/index-CG0pPiQt.js",
+    "assets/index-BQZk4tqP.js",
+    "assets/index-CXTdlE21.css",
     "audio/atmosphere.ogg",
     "audio/motif.ogg",
     "audio/pulse.ogg",
@@ -229,8 +229,8 @@
     "archives/RHINE-LAB-X-011.txt",
     "assets/archive-cassette.94fc471418156825.glb",
     "assets/boot-lettering-notice.txt",
-    "assets/index-C0O7yFwt.css",
-    "assets/index-CG0pPiQt.js",
+    "assets/index-BQZk4tqP.js",
+    "assets/index-CXTdlE21.css",
     "cases/arm/arm-A.webp",
     "cases/erste001/assets/erste001-hero-front-right-v01.webp",
     "cases/erste001/assets/opt/assets/mouse/hero-1-1440.avif",
@@ -274,7 +274,7 @@
     "licenses/rolling-number.txt",
     "manifest.webmanifest"
   ],
-  "precacheBytes": 3736726,
+  "precacheBytes": 3733822,
   "deferred": [
     "assets/archive-assembly.d411170676f55a32.glb",
     "audio/atmosphere.ogg",

@@ -7,6 +7,11 @@
   <meta name="theme-color" content="#18191b">
   <title>Project A.R.M. — 三指自适应夹爪 / Adaptive Gripper</title>
   <meta name="description" content="独立机器人末端执行器研发。通过数字样机查看单执行器如何经两级差动驱动三根双关节手指。">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>
+    if (window.frameElement?.matches('.project-case-frame[inert]'))
+      document.documentElement.setAttribute('data-project-pending', '');
+  </script>
   <link rel="stylesheet" href="arm.css">
 <script type="module" blocking="render" src="/cases/shared/toolbar.js"></script>
 <link rel="canonical" href="https://www.zlf666.xyz/cases/arm/">
@@ -59,7 +64,9 @@
 </svg>
         <img id="hero" src="arm-E.webp" fetchpriority="high" alt="Project A.R.M. — CAD">
         <svg class="leaders" viewBox="0 0 460 405" aria-hidden="true">
-          <path d="M309 60 266 32H126 M245 187 332 294H431 M146 272 74 180H21"/>
+          <path pathLength="1" d="M309 60 266 32H126"/>
+          <path pathLength="1" d="M245 187 332 294H431"/>
+          <path pathLength="1" d="M146 272 74 180H21"/>
           <circle cx="309" cy="60" r="4"/><circle cx="245" cy="187" r="4"/><circle cx="146" cy="272" r="4"/>
         </svg>
         <a class="tag a" href="#architecture" data-inspect="motor"><b>01</b><span data-zh="单执行器" data-en="Actuator">单执行器</span></a>

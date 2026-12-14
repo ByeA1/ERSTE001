@@ -10,8 +10,8 @@ const finishes = {
 const studioRoughness = {
   Wheel: 0.53,
   Battery_300mAh: 0.66,
-  Buttons: 0.51,
-  Shell: 0.49,
+  Buttons: 0.46,
+  Shell: 0.5,
   PCB_Assembly: 0.55,
 };
 

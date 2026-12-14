@@ -10,14 +10,14 @@
   background: #121216f2;
 }
 .model-annotations[data-entering] .height-marker::before {
-  animation: annotation-point 240ms var(--marker-delay, 0ms) both ease-out;
+  animation: annotation-point 195ms var(--marker-delay, 0ms) both ease-out;
 }
 .model-annotations[data-entering] .height-marker::after {
   transform-origin: bottom;
-  animation: annotation-stem 380ms calc(var(--marker-delay, 0ms) + 70ms) both cubic-bezier(.2,.75,.25,1);
+  animation: annotation-stem 315ms calc(var(--marker-delay, 0ms) + 70ms) both cubic-bezier(.2,.75,.25,1);
 }
 .model-annotations[data-entering] .marker-text {
-  animation: annotation-label 440ms calc(var(--marker-delay, 0ms) + 180ms) both cubic-bezier(.2,.75,.25,1);
+  animation: annotation-label 350ms calc(var(--marker-delay, 0ms) + 235ms) both cubic-bezier(.2,.75,.25,1);
 }
 .model-annotations[data-entering] #button-height-guide {
   animation: annotation-guide 700ms 100ms both cubic-bezier(.2,.75,.25,1);
@@ -32,7 +32,7 @@
 .annotation-ghost .height-marker::before { opacity: var(--ghost-point-opacity, 1); }
 .annotation-ghost .height-marker::after { transform: var(--ghost-stem-transform, none); }
 @keyframes annotation-point {
-  from { opacity: 0; scale: .45; }
+  from { opacity: 0; scale: 1.55; }
   to { opacity: 1; scale: 1; }
 }
 @keyframes annotation-stem {

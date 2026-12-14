@@ -67,10 +67,17 @@ export function createArchiveMotion(scroller, preference) {
   });
   addEventListener('pageshow', event => { if (event.persisted) finish(); });
 
-  // The opening loader can outlive every animation. Wait for the host's
-  // reveal event, with a fallback for older terminal builds.
-  if (window.frameElement?.inert) setTimeout(start, 4200);
-  else if (document.querySelector('.route-curtain')) setTimeout(start, 155);
+  // Never let a slow model or font request consume the entrance behind the
+  // loader. Older hosts also release inert, even if they send no reveal event.
+  const host = window.frameElement;
+  if (host?.inert) {
+    const watch = new MutationObserver(() => {
+      if (host.inert) return;
+      watch.disconnect();
+      start();
+    });
+    watch.observe(host, {attributes:true, attributeFilter:['inert']});
+  } else if (document.querySelector('.route-curtain')) setTimeout(start, 155);
   else start();
   return { start, finish };
 }
