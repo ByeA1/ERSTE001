@@ -33,6 +33,11 @@ function start(isArchive) {
   <meta name="theme-color" content="#18191b">
   <title>Project A.R.M. — ${title}</title>
   <meta name="description" content="${desc}">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>
+    if (window.frameElement?.matches('.project-case-frame[inert]'))
+      document.documentElement.setAttribute('data-project-pending', '');
+  </script>
   <link rel="stylesheet" href="arm.css">
 </head>
 <body class="${isArchive ? 'archive' : 'project'}"${isArchive ? '' : ' data-project-ready="loading"'}>
@@ -131,7 +136,9 @@ const overview = `${start(false)}
         ${dial}
         <img id="hero" src="arm-E.webp" fetchpriority="high" alt="Project A.R.M. — CAD">
         <svg class="leaders" viewBox="0 0 460 405" aria-hidden="true">
-          <path d="M309 60 266 32H126 M245 187 332 294H431 M146 272 74 180H21"/>
+          <path pathLength="1" d="M309 60 266 32H126"/>
+          <path pathLength="1" d="M245 187 332 294H431"/>
+          <path pathLength="1" d="M146 272 74 180H21"/>
           <circle cx="309" cy="60" r="4"/><circle cx="245" cy="187" r="4"/><circle cx="146" cy="272" r="4"/>
         </svg>
         <a class="tag a" href="#architecture" data-inspect="motor"><b>01</b>${t('单执行器','Actuator')}</a>

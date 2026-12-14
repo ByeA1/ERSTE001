@@ -483,11 +483,12 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
   to { transform: none; }
 }
 @keyframes archive-unmask {
-  from { opacity: .1; clip-path: inset(0 100% 0 0); }
+  from { opacity: .22; clip-path: inset(0 0 95%); }
+  58% { opacity: 1; }
   to { opacity: 1; clip-path: inset(0); }
 }
 @keyframes archive-expose {
-  from { opacity: 0; transform: scale(1.045); }
+  from { opacity: .25; transform: scale(1.026); }
   to { opacity: 1; transform: none; }
 }
 @keyframes archive-trace {
@@ -498,6 +499,7 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
   from { opacity: 0; scale: .66; }
   to { opacity: 1; scale: 1; }
 }
+@keyframes archive-rule { from { transform:scaleX(0); } }
 @keyframes archive-value {
   from { transform: scaleX(0); }
   to { transform: scaleX(var(--fraction)); }
@@ -509,7 +511,7 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
     & [data-entry=playing] {
       --start: var(--entry-delay,0ms);
       --lift: archive-rise 510ms var(--ease-out) backwards;
-      --wipe: archive-unmask 680ms var(--ease-out) backwards;
+      --wipe: archive-unmask 605ms cubic-bezier(.29,.06,.12,1) backwards;
     }
     & .hero-copy[data-entry=playing] {
       & .eyebrow { animation: var(--lift); }
@@ -521,6 +523,7 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
     }
     & :is(.chapter-title, .button-study > header)[data-entry=playing] {
       & .section-kicker { animation: var(--lift); }
+      & .section-kicker b::after { animation: archive-rule 400ms var(--ease-out) 110ms backwards; transform-origin:left; }
       & :is(h2,h3) { animation: var(--lift) 75ms; }
       & .chapter-lead { animation: var(--lift) 145ms; }
     }
@@ -534,7 +537,7 @@ html[data-project-hosted][data-project-toolbar-docked] #scroller {
       & :is(.mark-pin,.photo-pin) { animation: archive-pin 310ms var(--ease-out) calc(var(--start) + 535ms) backwards; }
     }
     & .archive-media[data-entry=playing][data-media-kind=photo] img {
-      animation: archive-expose 940ms var(--ease-out) var(--start) backwards;
+      animation: archive-expose 780ms var(--ease-out) var(--start) backwards;
     }
     & :is(.plate-method, .study-readout > li, .plate-boundary, .thickness-notes, .stiffness-study > h3, .stiffness-study > p, table)[data-entry=playing] {
       animation: var(--lift);

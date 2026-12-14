@@ -71,6 +71,12 @@ export class SharedDepthBokeh extends BokehPass {
   private quad: FullScreenQuad;
   constructor(scene: THREE.Scene, camera: THREE.Camera, params: BokehPassParameters, private source: () => SharedDepthAO) {
     super(scene, camera, params);
+    // Keep the complete slanted print in focus. A smooth shoulder lets
+    // nearer and farther rows soften without smearing the type on the glass.
+    this.materialBokeh.fragmentShader = this.materialBokeh.fragmentShader.replace(
+      "factor * aperture",
+      "factor * smoothstep(0.55, 2.8, abs(factor)) * aperture",
+    );
     this.quad = new FullScreenQuad(this.materialBokeh);
   }
   setSize(width: number, height: number) { super.setSize(width, height); this.width = width; this.height = height; }

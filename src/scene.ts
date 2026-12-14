@@ -333,7 +333,6 @@ export class ArchiveScene {
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
     this.renderer.domElement.setAttribute(
       "aria-label",
       "三维研究档案阵列，点击选择，左右拖动切列，上下拖动或滚轮切换列内档案",
@@ -383,7 +382,7 @@ export class ArchiveScene {
       container.clientWidth,
       container.clientHeight,
     );
-    this.ao.kernelRadius = lightingLook === "refined" ? 0.44 : 0.38;
+    this.ao.kernelRadius = lightingLook === "refined" ? 0.44 : 0.42;
     this.ao.minDistance = 0.001;
     this.ao.maxDistance = 0.09;
     this.composer.addPass(this.ao);
@@ -484,7 +483,7 @@ export class ArchiveScene {
       }
       const arrayMat = mat.clone();
       if (name === "Frosted_Polymer") {
-        arrayMat.transmission = 0.78;
+        arrayMat.transmission = 0.72;
         if (this.lightingLook === "refined") {
           // Longer oblique paths pick up the warm body tint, while the thin
           // edges and the extracted clear cover retain a brighter response.
@@ -508,15 +507,15 @@ export class ArchiveScene {
             "#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.40, 0.30, 0.20), vec3(1.0, 0.98, 0.94), smoothstep(0.1, 1.0, vPanelHeight));",
           );
         };
-        arrayMat.roughness = 0.28;
+        arrayMat.roughness = 0.255;
         arrayMat.clearcoat = 0.3;
-        arrayMat.clearcoatRoughness = 0.25;
+        arrayMat.clearcoatRoughness = 0.18;
       }
       if (name === "Optical_Diffuser") arrayMat.color.set("#806447");
       if (name === "Ivory_Edges") {
         arrayMat.transmission = 0;
         arrayMat.color.set(
-          this.lightingLook === "refined" ? "#dcc9b0" : "#fff5e9",
+          this.lightingLook === "refined" ? "#dcc9b0" : "#f9f3ed",
         );
         arrayMat.roughness = 0.38;
       }
@@ -1971,7 +1970,7 @@ export class ArchiveScene {
     // until the camera catches up (a brief white wash that exit never showed).
     const renderedDistance = this.camera.position.distanceTo(this.cameraAim);
     const fogTheme = this.themeAmount;
-    fog.near = renderedDistance + THREE.MathUtils.lerp(5 - 4 * fogTheme, -1, detail);
+    fog.near = renderedDistance + THREE.MathUtils.lerp(5 - 4 * fogTheme, .2, detail);
     fog.far = renderedDistance + THREE.MathUtils.lerp(25 - 9 * fogTheme, 12, detail);
 
     this.camera.updateProjectionMatrix();
@@ -2061,7 +2060,7 @@ export class ArchiveScene {
     >;
     bokehUniforms.focus.value = -focalPoint.z;
     bokehUniforms.aperture.value =
-      (THREE.MathUtils.lerp(0.0003, 0.0008, detail) *
+      (THREE.MathUtils.lerp(0.00057, 0.00105, detail) *
         this.quality.depthOfField) /
       100;
     this.renderer.info.reset();

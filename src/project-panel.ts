@@ -87,7 +87,11 @@ export class ProjectPanel {
   }
   warmTextures(renderer: THREE.WebGLRenderer) {
     this.renderer=renderer;
-    this.textures.forEach(texture=>renderer.initTexture(texture));
+    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    this.textures.forEach(texture => {
+      texture.anisotropy = anisotropy;
+      renderer.initTexture(texture);
+    });
   }
   select(id?:string, show=true, animate=true){
     const active=this.motion.activeId;

@@ -74,6 +74,20 @@ export class CardAppearance {
             "#include <roughnessmap_fragment>",
             `#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(0.28, ${FROSTED_ROUGHNESS}, archiveQuality), 0.025, glassRevealAtHeight(archiveClarity, vArchiveHeight));`,
           );
+          // A narrow softbox reflected by the bevels. The warm caustic
+          // follows the actual glass front in both directions and vanishes
+          // at rest, including on a partially reversed extraction.
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `float clearPart = glassRevealAtHeight(archiveClarity, vArchiveHeight);
+             float rim = 1.0 - saturate(abs(dot(normal, normalize(vViewPosition))));
+             float line = 4.0 * clearPart * (1.0 - clearPart);
+             float edgeLight = pow4(rim) * (0.12 + 0.22 * clearPart);
+             outgoingLight *= 1.0 - 0.16 * rim * (1.0 - clearPart);
+             outgoingLight += (vec3(1.0,.98,.96) * edgeLight +
+               vec3(.16,.10,.052) * line * line * line) * (1.0 - .7 * rhineTheme);
+             #include <opaque_fragment>`,
+          );
         } else if (!palette.low) {
           // Stable screen-space coverage adds internal geometry without an
           // abrupt visibility toggle or a second transparent body.
