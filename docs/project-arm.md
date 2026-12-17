@@ -9,35 +9,18 @@
 - 工程档案交互采用日志中的孔口坐标，单位 mm。J1 的固定孔与动孔初始坐标为 (4.60, −5)、(3.65, 5)，J2 为 (3.65, −5)、(3.25, 4)。按顺时针转动，分别用 −15° 和 0° 起始跨距减去当前跨距。两项先相加再取三位小数。余量按 12 mm 减去合计计算，仅用于三指同步、差动居中的近似。已对照 J1 和 J2 绳路 CSV 全部 562 行。关节间隙另用 Ø0.6 mm 直绳假设，实购 Ø0.55 mm。下单与装配、标定、抓取验证应分开更新。
 - 下次更新时先核对直脚扭簧、销轴与首件记录。采购文件、订单、原始模型和计算包均保留在站外。项目页只引用 R6。12 月 13 日评审属于 Juniper D，`arm.bin` 仅在工程档案的「前版评审」展开时载入，数据不可作为 R6 结果。三种早期造型已退出项目页。
 
-## 复现 R6 装配演示
+## V1 / R6 连续滚动展示（2026.12.17）
 
-- 项目 `#motion` 从完全分解开始，手动播放、反向分解、拖动进度或选四个节点。拖动旋转，Shift 加滚轮缩放，双击还原当前视角。路径只说明结构关系，未校核装配顺序和运动间隙。动画不演示抓取。若不支持 WebGL 或网格不可用则显示 `r6-exploded.webp`。
-- 使用安装了 CadQuery 和 NumPy 的 Python 运行 `python scripts/export-arm-r6.py "R6-总装-试配.STEP"`。导出器核对原始摘要，生成 `r6-bodies.bin`。文件按实体保存坐标和三角面索引，毫米坐标放大 256 倍量化后压缩，仅供展示。请勿加入原始 STEP。换版前先核对实体顺序、颜色、轴线、分组与图像，再更新摘要。
-- `r6-motion.js` 的 `offsets(t)` 使用从 0 到 1 的进度。42 号实体是参考件。四段末尾累计 25、42、69、98 个实体回到 STEP 保存位置。百分比表示动画时间。`r6-viewer.js` 负责三维视图、材质、终端暂停与低画质策略。
-- 项目 `#process` 中的 `r6-layout.webp` 为 3968 × 2336 同比例正交铺开渲染。按从左上到右下排序，框架 17 个（0–15、65），手指 27 个（16–39、95–97），差动 25 个（40–64），驱动 29 个（66–94）。总计 98 个 STEP 实体，含单个舵机模型中的多个实体，未包含未建模的软绳。与 SolidWorks 的 106 个实例和 19 件打印件分别统计。
-- 四区放大由 `reader.js` 驱动。更新时检查四区边界、按钮遮挡、原图链接与中英文图注。`#validation` 指向工程档案 `#assembly` 的本版试装清单。
+保留终端项目 003 的两个入口。产品页 /cases/arm/index.html 与工程档案 /cases/arm/engineering.html 各自独立。旧链接 #motion 落在完整爆炸位，#process 指向铺散位，#architecture 进入腕部，#validation 到尾帧。工程档案可用 #eng-differential、#travel、#assembly、#issues、#tests 等锚点。工程档案按需展开的历史模型只属于 Juniper D。
 
-## 页面与数据
+### 维护与复现
 
-| 内容 | 修改位置 |
-| --- | --- |
-| 终端项目摘要、主题、工程档案入口 | `content/projects.json` 中的 `arm` |
-| 终端档案及导出文本 | `content/archives.json` 的 `X-011`，构建时更新 `public/archives/RHINE-LAB-X-011.txt` |
-| 中英文项目介绍、评审解释、验证计划 | `scripts/build-arm-pages.mjs` |
-| 前版 12 项评审问题 | `content/arm-issues.mjs`，按原表编号排列。阶段表示下一次检查节点 |
-| 审核过的几何轮廓和绳长数据 | `content/arm-review.json`，由 `scripts/export-arm-evidence.py` 生成 |
-| 页内导航、R6 绳路计算、前版曲线和剖面交互 | `public/cases/arm/reader.js` |
-| 前版数字样机、三视角和演示姿态 | `public/cases/arm/arm.js` 和 `arm.bin` |
-| 两页样式 | `public/cases/arm/arm.css` |
-
-`index.html` 和 `engineering.html` 都由生成器输出。改完文案或表格后运行下列命令，并将输出的两页一同保存到源码库。常规构建使用已生成的页面，无需 CAD 软件。
-
-```powershell
-node scripts/build-arm-pages.mjs
-node scripts/build-arm-pages.mjs --check
-npm run build
-npm run preview
-```
+- 展示文案在 scripts/arm-show.mjs，档案正文及生成器在 scripts/build-arm-pages.mjs，旧评审数据来自 content/arm-issues.mjs 与 content/arm-review.json。执行 node scripts/build-arm-pages.mjs 和 node scripts/build-arm-pages.mjs --check。接着 npm run build。Vite 为两个页面注入全站工具栏，宿主 iframe 复用终端本身的工具栏。
+- 展示页独立使用 rolling.css、rolling.js、r6-scene.js，借用站点中的 Three.js r183 库和共享帧率限制器。进度只读取 #scroller 的原生纵向位置，9 屏或 11 屏。无播放时钟，停止滚动即停止渲染。41.5% 到 44.5% 用印刷色遮罩切换两套姿态。62% 到 72% 为平铺到爆炸的直接插值，72% 到 77% 保持爆炸位。拆装只表示结构关系。
+- 以仓库原有 r6-bodies.bin 为几何基准。Python 3 + NumPy + SciPy 运行 python scripts/arm-rig.py 校验网格摘要并生成 parts.json、motion.json 和 assembly-steps.json。坐标为 (X, −Y−20, −Z) mm。装配变换为单位矩阵，平铺为位移加四元数，爆炸位为该实体各通道偏移之和。98 个网格实体按驱动、腕架、指组、差动、回位和标准件分六区，数量和分组用于展示。保留原始 106 个组件实例、19 件打印件的不同口径。
+- node scripts/pack-arm-r6.mjs assembly.glb 从原网格派生移动版及可交换 GLB。GLB 根节点按 0.001 转成米，节点为展示用分组，共用原装配坐标系，未恢复 SolidWorks 特征树或配合。移动版与软件渲染使用同一组 98 个实体和轨迹。GLB 无需放入 public。请勿发布原生 CAD。
+- R6 的开指位由手指铰轴与远节轮廓反算。演示圆柱直径 30 mm，沿 X、Z 偏置 7、2.5 mm。先给定闭合耦合关系，由指垫径向间隙求首触。接触后允许远节继续弯曲，反算近节角，按两段孔口间直绳缩短估算三路位移。拉叉平移与两级杠杆角按三路竖直投影匹配。二级使用一级的随动坐标，主轮按 12 mm 示意有效半径收绳。导向、锚点、扭簧和接触均有简化，未验证绳长闭合、摩擦、弹性、静力平衡、全程干涉、实际装配可行性与持载。不能用作实机控制指令。
+- 页面技术资料只读。原版资料和站外校核来源见上。两页共用原有中英文支持。档案保留 reader.js 与 arm.css，另有打印样式。Anton 仅使用拉丁字符，许可见 anton-OFL.txt。
 
 ## 前版证据与限制（2026 年 12 月 13 日）
 
@@ -48,6 +31,6 @@ npm run preview
 - 复现数据时，使用已安装 CadQuery 的 Python 环境执行 `python scripts/export-arm-evidence.py <资料目录>`。同一目录下需有上面列出的 PDF、证据包及两个 STEP。脚本校验整机摘要、证据包与本地文件的一致性，重新导入并检查实体有效性，导出剖面和原表采样。脚本没有重新运行全面碰撞筛查。
 - 新版模型先独立复核。更新源文件摘要、零件名、剖面坐标、姿态及断言，同时核对正文、图表量程、关键读数和档案摘要。保留旧版结果的日期与适用范围。台架、实物样机、负载与温升数据需附对应试验条件和记录。
 
-## 浏览器检查
+## 验证
 
-将 `REVIEW_ORIGIN` 设为预览服务器地址。`node scripts/check-arm-archive.mjs` 使用仓库现有的 Playwright 环境，可另设 `REVIEW_CHANNEL=chrome` 或 `msedge`。覆盖两种语言、四种视口、真实页面导航、装配与分解、四区查看、零件页刷新定位、前版演示按需加载、问题筛选和模型失败回退。`node scripts/check-project-toolbar.mjs` 复查从终端进入与刷新后的公共工具栏。
+node scripts/check-arm-poses.mjs 校验两套几何、边界、接触与十轮往返。npm run preview 后可运行 node scripts/check-arm-archive.mjs。需本地安装 Playwright，可用环境变量 REVIEW_ORIGIN 指定地址，REVIEW_BROWSER 指定 Chromium 可执行文件。REVIEW_DIRECT_ONLY=1 仅检查直接打开的案例和档案。生成静帧另需 Python Playwright，运行 python scripts/export-arm-frames.py，完成后重新构建。

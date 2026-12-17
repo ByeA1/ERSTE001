@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#18191b">
-  <title>Project A.R.M. — 工程档案 / Engineering Archive</title>
+  <title>Project A.R.M. — V1 工程档案 / Engineering Archive</title>
   <meta name="description" content="Project A.R.M. R6 首版试制。查看收绳量、限位、扭簧间隙、试装计划和前版评审。">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
@@ -27,10 +27,10 @@
   <div class="hero">
     <div class="backplate" aria-hidden="true"><i></i></div>
     <div class="intro">
-      <div class="kicker mono"><b>00</b>ENGINEERING ARCHIVE</div>
+      <div class="kicker mono"><b>00</b>V1 / R6　·　ZHANG LINGFENG</div>
       <h1><span data-zh="工程档案" data-en="Engineering archive">工程档案</span></h1>
-      <h2><span data-zh="R6 首版试制 · 已下单，未装配" data-en="R6 · Parts ordered, assembly pending">R6 首版试制 · 已下单，未装配</span></h2>
-      <p><span data-zh="首批零件于 12 月 16 日下单。手指闭合需要收多少绳？换成直脚扭簧后，松绳能否回位？" data-en="Parts were ordered on 16 December. How much tendon travel closes a finger? Will the straight-leg springs reopen it when tension is released?">首批零件于 12 月 16 日下单。手指闭合需要收多少绳？换成直脚扭簧后，松绳能否回位？</span></p>
+      <h2><span data-zh="三指欠驱动夹爪的结构设计与验证" data-en="Design and verification of a three-finger underactuated gripper">三指欠驱动夹爪的结构设计与验证</span></h2>
+      <p><span data-zh="张凌峰 · 第一版机械与工装设计完成。单台舵机通过两级杠杆和三路腱绳驱动六个关节。首批零件于 12 月 16 日下单，待装配与实测。" data-en="The mechanical design and fixture are complete. One servo drives six joints through two levers and three tendons. Parts ordered on 16 December await assembly and testing.">张凌峰 · 第一版机械与工装设计完成。单台舵机通过两级杠杆和三路腱绳驱动六个关节。首批零件于 12 月 16 日下单，待装配与实测。</span></p>
       <div class="actions"><a class="primary" href="#travel"><span data-zh="计算收绳量" data-en="Explore travel">计算收绳量</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 3V21M4 13L12 21 20 13"/></svg></a><a href="#issues"><span data-zh="前版评审" data-en="Prior review">前版评审</span> / 12</a></div>
     </div>
     <figure class="plate archive-plate">
@@ -53,15 +53,33 @@
 </section>
   <nav class="sequence" aria-label="章节 / Chapters"><div class="shell">
     <a href="#scope" aria-current="location"><b>00</b><span data-zh="首版试制" data-en="First build">首版试制</span></a>
-    <a href="#travel"><b>01</b><span data-zh="绳长分析" data-en="Tendon travel">绳长分析</span></a>
-    <a href="#limits"><b>02</b><span data-zh="运动边界" data-en="Limits">运动边界</span></a>
-    <a href="#assembly"><b>03</b><span data-zh="装配复核" data-en="Assembly">装配复核</span></a>
-    <a href="#issues"><b>04</b><span data-zh="前版评审" data-en="Prior review">前版评审</span></a>
+    <a href="#eng-differential"><b>01</b><span data-zh="设计与传动" data-en="Design">设计与传动</span></a>
+    <a href="#travel"><b>02</b><span data-zh="绳长分析" data-en="Tendon travel">绳长分析</span></a>
+    <a href="#limits"><b>03</b><span data-zh="运动边界" data-en="Limits">运动边界</span></a>
+    <a href="#assembly"><b>04</b><span data-zh="装配复核" data-en="Assembly">装配复核</span></a>
+    <a href="#issues"><b>05</b><span data-zh="前版评审" data-en="Prior review">前版评审</span></a>
+    <a href="#tests"><b>06</b><span data-zh="试验记录" data-en="Tests">试验记录</span></a>
   </div></nav>
+<section class="shell block" id="eng-differential">
+<div class="kicker mono"><b>01</b>V1 / DIFFERENTIAL</div><h2><span data-zh="一根主绳，怎样分成三路？" data-en="How does one line split into three?">一根主绳，怎样分成三路？</span></h2>
+<div class="split">
+<div><p><span data-zh="卷线轮收紧主绳，拉叉沿两根光轴上移。一级杠杆的一端牵引 C 指，另一端带着二级杠杆运动。二级杠杆再把行程分给 A、B 两指。" data-en="The drum pulls the fork along two guides. One end of the primary lever pulls C. The other moves a second lever that splits travel between A and B.">卷线轮收紧主绳，拉叉沿两根光轴上移。一级杠杆的一端牵引 C 指，另一端带着二级杠杆运动。二级杠杆再把行程分给 A、B 两指。</span></p>
+<p><span data-zh="A 指先接触时，二级杠杆可以偏转，让 B 指继续闭合。关节力矩取决于绳张力与当时的垂直力臂。扭簧预紧、孔口摩擦和姿态都会改变各指的闭合次序，三路张力未必相等。" data-en="When A meets the object, the second lever tilts so B can keep moving. Torque depends on tendon tension and the perpendicular moment arm. Spring preload, guide friction and pose affect closure order and tension balance.">A 指先接触时，二级杠杆可以偏转，让 B 指继续闭合。关节力矩取决于绳张力与当时的垂直力臂。扭簧预紧、孔口摩擦和姿态都会改变各指的闭合次序，三路张力未必相等。</span></p></div>
+<figure class="lever"><svg viewBox="0 0 430 235" role="img" aria-label="主绳经两级杠杆分至 C 和 A、B 三指">
+<path d="M216 12V70M60 70V196M295 70V133M213 133V196M377 133V196" fill="none" stroke="#25282a" stroke-width="3"/>
+<path d="M60 70H295M213 133H377" stroke="#ba4307" stroke-width="13"/>
+<g stroke="#111" stroke-width="4" fill="#d1ff32"><circle cx="216" cy="70" r="8"/><circle cx="295" cy="133" r="8"/></g>
+<g font-family="monospace" font-weight="bold" font-size="17"><text x="232" y="27">IN ↑</text><text x="88" y="54">L1</text><text x="227" y="116">L2</text><text x="55" y="221">C</text><text x="208" y="221">A</text><text x="372" y="221">B</text></g></svg>
+<figcaption><b>FIG. 02A</b> <span data-zh="黄绿点为输入支点。示意图未按比例绘制。" data-en="Lime marks the input pivots. Diagram not to scale.">黄绿点为输入支点。示意图未按比例绘制。</span></figcaption></figure></div>
+<div class="record"><div><b>2026.11.12</b><strong><span data-zh="立项" data-en="Kickoff">立项</span></strong><p><span data-zh="从两指构想出发，目标是稳定提起 100 g 物体。" data-en="An initial two-finger concept aimed at a stable 100 g lift.">从两指构想出发，目标是稳定提起 100 g 物体。</span></p></div><div><b>2026.12.06</b><strong><span data-zh="改为三指" data-en="Three fingers">改为三指</span></strong><p><span data-zh="用三处接触包络物体，保留单电机驱动，增加第二级杠杆。" data-en="Three contact regions and a second lever retain the single motor.">用三处接触包络物体，保留单电机驱动，增加第二级杠杆。</span></p></div><div><b>2026.12.13</b><strong><span data-zh="Juniper D" data-en="Juniper D">Juniper D</span></strong><p><span data-zh="旧版评审发现绳长不一致、极限姿态干涉和绕线轴止退问题，详见前版评审。" data-en="Review identified travel mismatch, end-pose interference and winder retention risks.">旧版评审发现绳长不一致、极限姿态干涉和绕线轴止退问题，详见前版评审。</span></p></div><div><b>2026.12.16</b><strong><span data-zh="V1 · R6" data-en="V1 · R6">V1 · R6</span></strong><p><span data-zh="双轴导向与外弓支撑进入首版试制。首件需检查拉叉回中、绕线轴锁紧及装配通道。" data-en="Twin guides and bowed supports entered the first build. Check fork centring, winder locks and tool access.">双轴导向与外弓支撑进入首版试制。首件需检查拉叉回中、绕线轴锁紧及装配通道。</span></p></div></div>
+<figure class="inventory"><a href="fallback/layout.webp"><img loading="lazy" src="fallback/layout.webp" alt="R6 同比例铺散 / R6 orthographic layout"></a>
+<figcaption><b>FIG. 02B</b> <span data-zh="R6 同比例铺散 · 98 个 STEP 实体，含舵机内部件，不含软绳。点击打开原图。" data-en="98 R6 solids, including servo internals and excluding soft tendons. Open full size.">R6 同比例铺散 · 98 个 STEP 实体，含舵机内部件，不含软绳。点击打开原图。</span></figcaption></figure>
+<div class="twins"><article><figure class="photo"><img loading="lazy" src="r6-face.webp" alt="三指与双关节 / Three articulated fingers"></figure><h3><span data-zh="三指与双关节" data-en="Three articulated fingers">三指与双关节</span></h3><p><span data-zh="三根手指围绕掌盘布置，每指由近指节和远指节铰接。设计希望近节先闭合，接触后远节继续包络。这个顺序要在单指台架上确认。" data-en="Each finger has a proximal and a distal link. The aim is for the proximal link to close first and the distal link to wrap around the object after contact. That sequence needs a single-finger test.">三根手指围绕掌盘布置，每指由近指节和远指节铰接。设计希望近节先闭合，接触后远节继续包络。这个顺序要在单指台架上确认。</span></p></article><article><figure class="photo"><img loading="lazy" src="r6-truss.webp" alt="掌盘与外弓支撑 / Palm and bowed supports"></figure><h3><span data-zh="掌盘与外弓支撑" data-en="Palm and bowed supports">掌盘与外弓支撑</span></h3><p><span data-zh="三块外弓支撑板把掌盘和电机安装板隔开 65 mm。支撑向外让出杠杆的摆动空间，两端各用凸台入槽定位。" data-en="Three bowed supports space the palm and motor plate 65 mm apart. The outward curve clears the levers. Tabs at both ends locate the plates.">三块外弓支撑板把掌盘和电机安装板隔开 65 mm。支撑向外让出杠杆的摆动空间，两端各用凸台入槽定位。</span></p></article><article><figure class="photo"><img loading="lazy" src="r6-inside.webp" alt="双轴导向与两级杠杆 / Guides and levers"></figure><h3><span data-zh="双轴导向与两级杠杆" data-en="Guides and levers">双轴导向与两级杠杆</span></h3><p><span data-zh="主绳牵引连接件沿两根光轴滑动。一级杠杆把行程分给一指和另外两指，二级杠杆再平衡后两路。一个圆孔定位，另一个腰孔补偿轴距误差。" data-en="The main tendon pulls a carriage along two rods. The first lever splits travel between one finger and a pair. The second balances the pair. A round bore locates the carriage and a slot accommodates spacing errors.">主绳牵引连接件沿两根光轴滑动。一级杠杆把行程分给一指和另外两指，二级杠杆再平衡后两路。一个圆孔定位，另一个腰孔补偿轴距误差。</span></p></article><article><figure class="photo"><img loading="lazy" src="r6-motor.webp" alt="卷线轮与舵机支架 / Drum and servo bracket"></figure><h3><span data-zh="卷线轮与舵机支架" data-en="Drum and servo bracket">卷线轮与舵机支架</span></h3><p><span data-zh="主卷线轮收放主绳。支架绕开两个插座，实际插头卡扣、线束弯折和工具空间要在试装时核对。" data-en="The drum reels in the main tendon. The bracket clears both sockets in CAD. The first fit will check plug latches, cable bends and tool access.">主卷线轮收放主绳。支架绕开两个插座，实际插头卡扣、线束弯折和工具空间要在试装时核对。</span></p></article></div>
+</section>
 <section id="travel" class="shell">
   <div class="block split">
     <div>
-      <div class="kicker mono"><b>01</b>R6 / TENDON TRAVEL</div><h2><span data-zh="12 mm 行程够用吗？" data-en="Is 12 mm enough?">12 mm 行程够用吗？</span></h2>
+      <div class="kicker mono"><b>02</b>R6 / TENDON TRAVEL</div><h2><span data-zh="12 mm 行程够用吗？" data-en="Is 12 mm enough?">12 mm 行程够用吗？</span></h2>
       <p><span data-zh="从张开到闭合，跨过指根 J1 的直绳段缩短约 5.389 mm，跨过指间 J2 的一段缩短约 5.927 mm。单指合计约 11.316 mm。" data-en="From open to closed, the straight tendon spans shorten by 5.389 mm at the base (J1) and 5.927 mm at the second joint (J2). That totals 11.316 mm per finger.">从张开到闭合，跨过指根 J1 的直绳段缩短约 5.389 mm，跨过指间 J2 的一段缩短约 5.927 mm。单指合计约 11.316 mm。</span></p>
       <p><span data-zh="两级杠杆居中、三指同步时，12 mm 工作行程只剩约 0.684 mm 理论余量。预紧、绕线偏差和弹性伸长都会占用余量。拖动角度，观察两个孔口之间的直线距离如何变化。" data-en="With both levers centred and all three fingers moving together, the theoretical margin is only 0.684 mm. Preload, winding errors and stretch can consume it. Drag either angle to see the span between the two guides change.">两级杠杆居中、三指同步时，12 mm 工作行程只剩约 0.684 mm 理论余量。预紧、绕线偏差和弹性伸长都会占用余量。拖动角度，观察两个孔口之间的直线距离如何变化。</span></p>
     </div>
@@ -123,7 +141,7 @@
 <section id="limits" class="night">
   <div class="shell block split">
     <div>
-      <div class="kicker mono"><b>02</b>R6 / STROKE LIMITS</div><h2><span data-zh="工作终点与机械止挡" data-en="Stroke and hard stop">工作终点与机械止挡</span></h2>
+      <div class="kicker mono"><b>03</b>R6 / STROKE LIMITS</div><h2><span data-zh="工作终点与机械止挡" data-en="Stroke and hard stop">工作终点与机械止挡</span></h2>
       <p><span data-zh="导向座从起点移动 12 mm 到工作终点，再移动 1 mm 才到端面接触位置。13 mm 是机械保护位置。试装要先手推确认双轴没有卡滞，再测实际剩余间隙。" data-en="The carriage travels 12 mm to the working endpoint. The stop faces touch at 13 mm. The last millimetre is reserved for protection. A manual slide test will check binding and the remaining gap.">导向座从起点移动 12 mm 到工作终点，再移动 1 mm 才到端面接触位置。13 mm 是机械保护位置。试装要先手推确认双轴没有卡滞，再测实际剩余间隙。</span></p>
       <p><span data-zh="卷轮芯半径 11.7 mm。按订购的 Ø0.55 mm 绳单层贴合，收进 12 mm 主绳约需转动 57.4°。实际停点要按卷入量标定。" data-en="With a core radius of 11.7 mm and a single layer of the ordered 0.55 mm line, 12 mm of take-up corresponds to about 57.4°. Calibrate the stop using actual take-up.">卷轮芯半径 11.7 mm。按订购的 Ø0.55 mm 绳单层贴合，收进 12 mm 主绳约需转动 57.4°。实际停点要按卷入量标定。</span></p>
     </div>
@@ -157,7 +175,7 @@
   </div>
 </section>
 <section id="assembly" class="block shell">
-  <div class="kicker mono"><b>03</b>R6 / FIRST FIT</div><h2><span data-zh="图纸与实物的差异" data-en="What changed in the order?">图纸与实物的差异</span></h2>
+  <div class="kicker mono"><b>04</b>R6 / FIRST FIT</div><h2><span data-zh="图纸与实物的差异" data-en="What changed in the order?">图纸与实物的差异</span></h2>
   <div class="twins">
     <article>
       <h3><span data-zh="折弯脚模型，直脚试样" data-en="Bent legs in CAD, straight legs on order">折弯脚模型，直脚试样</span></h3>
@@ -201,7 +219,7 @@
 </section>
 <section id="issues" class="tint">
   <div class="shell block">
-    <div class="kicker mono"><b>04</b>JUNIPER / 2026.12.13</div><h2><span data-zh="前版评审记录" data-en="Prior design review">前版评审记录</span></h2>
+    <div class="kicker mono"><b>05</b>JUNIPER / 2026.12.13</div><h2><span data-zh="前版评审记录" data-en="Prior design review">前版评审记录</span></h2>
     <p><span data-zh="以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 7,021 对，未检出正体积干涉。下表不代表 R6 的验收进度。" data-en="These 12 findings and proposed actions refer to the 13 December Juniper D model. All 119 solids were valid on reimport. Screening 7,021 pairs in the saved pose found no volume overlap. These are historical findings, separate from R6 acceptance.">以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 7,021 对，未检出正体积干涉。下表不代表 R6 的验收进度。</span></p>
     <details class="history">
       <summary><span data-zh="12 月 13 日前版运动演示" data-en="Motion study · 13 December">12 月 13 日前版运动演示</span></summary>
@@ -278,14 +296,20 @@
       </details>
     </div>
     <p class="source"><span data-zh="资料依据" data-en="Sources">资料依据</span> &nbsp; / &nbsp; ARM_Engineering_Review.pdf · ARM_Review_Evidence.zip · 2026.12.13</p>
-    <a class="primary" data-case href="index.html#validation"><span data-zh="后续验证计划" data-en="Validation plan">后续验证计划</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+    <a class="primary" href="#tests"><span data-zh="后续验证计划" data-en="Validation plan">后续验证计划</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
   </div>
+</section>
+<section class="shell block" id="tests">
+<div class="kicker mono"><b>06</b>R6 / TEST LOG</div><h2><span data-zh="装配与试验记录" data-en="Assembly and test log">装配与试验记录</span></h2>
+<p><span data-zh="截至 2026 年 12 月 17 日，机械设计已完成。当前选型为 ST3215-C018（12 V），主绳一根、支绳三根。实购绳径为 0.55 mm。以下为试验计划，尚无实物抓取结果。" data-en="17 December 2026. Mechanical design complete. Selected drive: ST3215-C018 (12 V), one main and three branch tendons, 0.55 mm line ordered. These tests are planned. No physical grip results yet.">截至 2026 年 12 月 17 日，机械设计已完成。当前选型为 ST3215-C018（12 V），主绳一根、支绳三根。实购绳径为 0.55 mm。以下为试验计划，尚无实物抓取结果。</span></p>
+<div class="record"><div><b>R6 / 01</b><strong><span data-zh="核收打印件" data-en="Inspect the prints">核收打印件</span></strong><p><span data-zh="按哑黑 8 件、浅灰 5 件、安全橙 6 件核收。检查绳孔、簧脚槽和支撑板两端的定位面。" data-en="Check eight matte black, five light grey and six safety orange parts. Inspect tendon holes, spring slots and the locating faces.">按哑黑 8 件、浅灰 5 件、安全橙 6 件核收。检查绳孔、簧脚槽和支撑板两端的定位面。</span></p></div><div><b>R6 / 02</b><strong><span data-zh="试装单指" data-en="Fit one finger">试装单指</span></strong><p><span data-zh="逐关节试装直脚扭簧，测销轴游隙。松绳后记录回零角，观察簧脚是否滑脱、绳子是否磨损。" data-en="Fit straight-leg springs one joint at a time. Check pin play, return angle, spring seating and tendon wear.">逐关节试装直脚扭簧，测销轴游隙。松绳后记录回零角，观察簧脚是否滑脱、绳子是否磨损。</span></p></div><div><b>R6 / 03</b><strong><span data-zh="校准腕部驱动" data-en="Calibrate the wrist">校准腕部驱动</span></strong><p><span data-zh="空载手推差动，依次挡住一指、两指，记录剩余行程。先脱绳核对舵机方向，再用实际卷入量标定停点。" data-en="Move the unloaded differential by hand. Block one and then two fingers and record remaining travel. Check servo direction off-load before calibrating the stop against measured take-up.">空载手推差动，依次挡住一指、两指，记录剩余行程。先脱绳核对舵机方向，再用实际卷入量标定停点。</span></p></div><div><b>R6 / 04</b><strong><span data-zh="抓取与提起实验" data-en="Grasp and lift tests">抓取与提起实验</span></strong><p><span data-zh="逐级加载，记录电流、温升、滑移和释放表现。以抓取并提起 100 g 物体为初期目标。" data-en="Increase load in stages and record current, temperature rise, slip and release. The initial target is to grasp and lift a 100 g object.">逐级加载，记录电流、温升、滑移和释放表现。以抓取并提起 100 g 物体为初期目标。</span></p></div></div>
+<p><span data-zh="首次负载测试前，先确定提升高度、保持时间、重复次数和成功判据。每次记录物体材质、质量、偏心距、接触顺序、滑移量和释放情况，保留同版视频。" data-en="Define lift height, hold time, repetitions and pass criteria before loading. Record material, mass, offset, contact order, slip and release. Keep video tied to the tested revision.">首次负载测试前，先确定提升高度、保持时间、重复次数和成功判据。每次记录物体材质、质量、偏心距、接触顺序、滑移量和释放情况，保留同版视频。</span></p>
 </section></main>
   <footer class="shell"><span class="mono">PROJECT A.R.M. &nbsp;/&nbsp; 2026.12.16</span>
-    <a data-case href="index.html#validation"><span data-zh="查看验证计划" data-en="Validation plan">查看验证计划</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+    <a href="#tests"><span data-zh="查看验证计划" data-en="Validation plan">查看验证计划</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
     <a href="#scope"><span data-zh="回到顶部" data-en="Top">回到顶部</span> ↑</a>
   </footer>
 </div>
-<script type="module" src="reader.js"></script>
+<script type="module" src="./reader.js"></script>
 
 </body></html>

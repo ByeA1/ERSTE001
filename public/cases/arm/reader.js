@@ -24,6 +24,8 @@ function highlight() {
   if (next < 0 || next === selected) return;
   links.forEach((a,i) => i === next ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
   selected = next;
+  const current=links[next], strip=sequence.firstElementChild;
+  if (strip.scrollWidth>strip.clientWidth) strip.scrollLeft=current.offsetLeft-(strip.clientWidth-current.offsetWidth)/2;
 }
 scroller.addEventListener('scroll', highlight, { passive:true });
 new ResizeObserver(highlight).observe(scroller);
@@ -134,30 +136,3 @@ const historyPanel = document.querySelector('.history');
 historyPanel?.addEventListener('toggle', () => {
   if (historyPanel.open) import('./arm.js');
 });
-const windowEl = document.querySelector('.layout-window');
-if (windowEl) {
-  const tabs = [...document.querySelectorAll('[data-zone]')];
-  const zooms = [...windowEl.querySelectorAll('[data-zoom]')];
-  const back = windowEl.querySelector('.layout-back');
-  function focusZone(index) {
-    windowEl.dataset.focus = index;
-    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
-    document.querySelectorAll('.layout-figure figcaption div').forEach((el,i)=>el.hidden=i!==index);
-    zooms.forEach(button=>button.hidden=!!index);
-    back.hidden = !index;
-  }
-  tabs.forEach((tab,i)=>tab.onclick=()=>focusZone(i));
-  zooms.forEach((btn,i)=>btn.onclick=()=>{focusZone(i+1);back.focus({preventScroll:true});});
-  back.onclick=()=>{
-    const index=Number(windowEl.dataset.focus);
-    focusZone(0);
-    zooms[index-1]?.focus({preventScroll:true});
-  };
-}
-// Use the same section and part selection as the mechanical index.
-for (const tag of document.querySelectorAll('[data-inspect]')) {
-  tag.addEventListener('click', event => {
-    if (!event.ctrlKey && !event.metaKey && !event.shiftKey)
-      document.querySelector('[data-part="' + tag.dataset.inspect + '"]').click();
-  });
-}

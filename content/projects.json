@@ -47,7 +47,7 @@
     {
       "id": "arm",
       "collectionId": "robotics",
-      "navigationAccent": "#ff731f",
+      "navigationAccent": "#d1ff32",
       "navigationTheme": "dark",
       "releaseOnClose": true,
       "number": "003",
