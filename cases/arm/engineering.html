@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#18191b">
   <title>Project A.R.M. — 工程档案 / Engineering Archive</title>
-  <meta name="description" content="三指夹爪的 STEP 几何检查、绳路与差动复核、装配问题和待验证事项。">
+  <meta name="description" content="Project A.R.M. R6 首版试制。查看收绳量、限位、扭簧间隙、试装计划和前版评审。">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
     if (window.frameElement?.matches('.project-case-frame[inert]'))
@@ -18,27 +18,27 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.zlf666.xyz/cases/arm/engineering.html">
 <meta property="og:title" content="Project A.R.M. — 工程档案 / Engineering Archive">
-<meta property="og:description" content="三指夹爪的 STEP 几何检查、绳路与差动复核、装配问题和待验证事项。">
-<meta property="og:image" content="https://www.zlf666.xyz/cases/arm/arm-E.webp">
+<meta property="og:description" content="Project A.R.M. R6 首版试制。查看收绳量、限位、扭簧间隙、试装计划和前版评审。">
+<meta property="og:image" content="https://www.zlf666.xyz/cases/arm/r6-assembly.webp">
 </head>
 <body class="archive">
 <div id="scroller" tabindex="0">
 <main>
 <section class="opening shell" id="scope">
   <header class="mast mono">
-    <div><span data-rhine-logo aria-hidden="true"></span>PROJECT A.R.M. &nbsp;/&nbsp; ENGINEERING</div>
+    <div><span data-rhine-logo aria-hidden="true"></span>PROJECT A.R.M.<span class="mast-section">/ ENGINEERING</span></div>
     <a href="/" data-project-close data-project-local-navigation><span data-zh="返回终端" data-en="Terminal">返回终端</span></a>
     <a class="return" data-project-local-navigation data-project-toolbar-action data-toolbar-zh="返回项目" data-toolbar-en="Back to project" data-toolbar-short-zh="项目" data-toolbar-short-en="Project" href="index.html" data-case><span data-zh="返回项目" data-en="Project">返回项目</span></a>
-    <div class="state"><span data-zh="工程评审" data-en="Design review">工程评审</span><time datetime="2026-12-13">2026.12.13</time></div>
+    <div class="state"><span data-zh="R6 · 已下单，待装配" data-en="R6 · Ordered, unassembled">R6 · 已下单，待装配</span><time datetime="2026-12-16">2026.12.16</time></div>
   </header>
   <div class="hero">
     <div class="backplate" aria-hidden="true"><i></i></div>
     <div class="intro">
       <div class="kicker mono"><b>00</b>ENGINEERING ARCHIVE</div>
       <h1><span data-zh="工程档案" data-en="Engineering archive">工程档案</span></h1>
-      <h2><span data-zh="评审对象 · 开放桁架 01 / 松绿香槟 D" data-en="Review · Open truss 01 / Juniper D">评审对象 · 开放桁架 01 / 松绿香槟 D</span></h2>
-      <p><span data-zh="从 SolidWorks 的手指与差动组件，到加入导向、掌盘和驱动托架的整机数字样机。这次评审聚焦打样前仍需修改的结构。" data-en="The SolidWorks finger and differential assemblies now sit in a digital prototype with guides, palm and drive mount. This review identifies changes needed before fabrication.">从 SolidWorks 的手指与差动组件，到加入导向、掌盘和驱动托架的整机数字样机。这次评审聚焦打样前仍需修改的结构。</span></p>
-      <div class="actions"><a class="primary" href="#travel"><span data-zh="开始阅读" data-en="Explore review">开始阅读</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 3V21M4 13L12 21 20 13"/></svg></a><a href="#issues"><span data-zh="问题清单" data-en="Open issues">问题清单</span> / 12</a></div>
+      <h2><span data-zh="R6 首版试制 · 已下单，未装配" data-en="R6 · Parts ordered, assembly pending">R6 首版试制 · 已下单，未装配</span></h2>
+      <p><span data-zh="首批零件于 12 月 16 日下单。手指闭合需要收多少绳？换成直脚扭簧后，松绳能否回位？" data-en="Parts were ordered on 16 December. How much tendon travel closes a finger? Will the straight-leg springs reopen it when tension is released?">首批零件于 12 月 16 日下单。手指闭合需要收多少绳？换成直脚扭簧后，松绳能否回位？</span></p>
+      <div class="actions"><a class="primary" href="#travel"><span data-zh="计算收绳量" data-en="Explore travel">计算收绳量</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 3V21M4 13L12 21 20 13"/></svg></a><a href="#issues"><span data-zh="前版评审" data-en="Prior review">前版评审</span> / 12</a></div>
     </div>
     <figure class="plate archive-plate">
       <svg class="dial" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="currentColor">
@@ -48,26 +48,58 @@
   <circle cx="300" cy="300" r="270" stroke-width="11" stroke-dasharray="82 342"/>
   <path stroke-width="4" d="M300 16v35M300 549v35M16 300h35M549 300h35"/>
 </svg>
-      <img src="e-inside.webp" fetchpriority="high" alt="Two-stage differential — CAD">
-      <figcaption><b>FIG. 01</b> <span data-zh="腕部传动 · 石墨橙外观示意" data-en="Wrist drive · Graphite orange study">腕部传动 · 石墨橙外观示意</span></figcaption>
+      <img src="r6-kit.webp" fetchpriority="high" alt="R6 · 打印件分解 / Exploded CAD view of printed parts">
+      <figcaption><b>FIG. 01</b> <span data-zh="R6 打印件分解 · CAD" data-en="R6 printed parts · Exploded CAD">R6 打印件分解 · CAD</span></figcaption>
     </figure>
   </div>
   <div class="facts">
-    <div><strong>119 / 119</strong><span data-zh="重新导入后几何有效的实体" data-en="Valid solids after reimport">重新导入后几何有效的实体</span></div><div><strong>7,021</strong><span data-zh="保存姿态下筛查的零件对" data-en="Pairs screened in the saved pose">保存姿态下筛查的零件对</span></div><div><strong>0</strong><span data-zh="检出的静态正体积干涉" data-en="Positive-volume static interferences">检出的静态正体积干涉</span></div>
+    <div><strong>11</strong><span data-zh="打印件种类" data-en="Part designs">打印件种类</span></div><div><strong>19</strong><span data-zh="单套打印件" data-en="Prints per set">单套打印件</span></div><div><strong>3</strong><span data-zh="检查姿态 · 0 / 12 / 13 mm" data-en="Poses checked · 0 / 12 / 13 mm">检查姿态 · 0 / 12 / 13 mm</span></div>
   </div>
-  <p class="scope-note"><span data-zh="检查仅覆盖这份 STEP 的保存姿态。全行程、夹持力、寿命和 100 g 提起目标均待验证。" data-en="These results cover one saved STEP pose. Full travel, grip force, service life and the 100 g lift target remain unverified.">检查仅覆盖这份 STEP 的保存姿态。全行程、夹持力、寿命和 100 g 提起目标均待验证。</span></p>
-  <div class="source mono">2026.12.13　/　ARM_Juniper_Truss.step <span>SHA-256 &nbsp; 821473a446ed…</span></div>
+  <p class="scope-note"><span data-zh="R6 装配记录包含 106 个组件实例。三个姿态下均未检出体积重叠，尚未验证全行程，100 g 为提起目标。" data-en="The R6 record covers 106 component instances. No volume overlap was found at the three poses. Full travel is unverified. The 100 g lift remains a target.">R6 装配记录包含 106 个组件实例。三个姿态下均未检出体积重叠，尚未验证全行程，100 g 为提起目标。</span></p>
+  <div class="source mono">2026.12.16　/　R6 · SOLIDWORKS 2025 <span>STEP　SHA-256　16be037069f7…</span></div>
 </section>
   <nav class="sequence" aria-label="章节 / Chapters"><div class="shell">
-    <a href="#scope" aria-current="location"><b>00</b><span data-zh="评审范围" data-en="Scope">评审范围</span></a>
+    <a href="#scope" aria-current="location"><b>00</b><span data-zh="首版试制" data-en="First build">首版试制</span></a>
     <a href="#travel"><b>01</b><span data-zh="绳长分析" data-en="Tendon travel">绳长分析</span></a>
     <a href="#limits"><b>02</b><span data-zh="运动边界" data-en="Limits">运动边界</span></a>
     <a href="#assembly"><b>03</b><span data-zh="装配复核" data-en="Assembly">装配复核</span></a>
-    <a href="#issues"><b>04</b><span data-zh="问题清单" data-en="Open issues">问题清单</span></a>
+    <a href="#issues"><b>04</b><span data-zh="前版评审" data-en="Prior review">前版评审</span></a>
   </div></nav>
-<section id="travel" class="block shell split">
+<section id="travel" class="shell">
+  <div class="block split">
+    <div>
+      <div class="kicker mono"><b>01</b>R6 / TENDON TRAVEL</div><h2><span data-zh="12 mm 行程够用吗？" data-en="Is 12 mm enough?">12 mm 行程够用吗？</span></h2>
+      <p><span data-zh="从张开到闭合，跨过指根 J1 的直绳段缩短约 5.389 mm，跨过指间 J2 的一段缩短约 5.927 mm。单指合计约 11.316 mm。" data-en="From open to closed, the straight tendon spans shorten by 5.389 mm at the base (J1) and 5.927 mm at the second joint (J2). That totals 11.316 mm per finger.">从张开到闭合，跨过指根 J1 的直绳段缩短约 5.389 mm，跨过指间 J2 的一段缩短约 5.927 mm。单指合计约 11.316 mm。</span></p>
+      <p><span data-zh="两级杠杆居中、三指同步时，12 mm 工作行程只剩约 0.684 mm 理论余量。预紧、绕线偏差和弹性伸长都会占用余量。拖动角度，观察两个孔口之间的直线距离如何变化。" data-en="With both levers centred and all three fingers moving together, the theoretical margin is only 0.684 mm. Preload, winding errors and stretch can consume it. Drag either angle to see the span between the two guides change.">两级杠杆居中、三指同步时，12 mm 工作行程只剩约 0.684 mm 理论余量。预紧、绕线偏差和弹性伸长都会占用余量。拖动角度，观察两个孔口之间的直线距离如何变化。</span></p>
+    </div>
+    <figure class="instrument r6-gauge">
+      <div class="instrument-head"><span data-zh="单指收绳量" data-en="Finger take-up">单指收绳量</span><b id="r6-total">11.316 mm</b></div>
+      <div class="r6-joints"><label>
+        <svg viewBox="-8 -8 16 16" aria-hidden="true">
+          <circle class="guide"/><path d="M-1 0H1M0 -1V1"/>
+          <line class="arm-link"/><line class="span-line"/><circle r=".53" class="fixed-hole"/><circle r=".53" class="moving-hole"/>
+        </svg>
+        <b>J1 <output>50°</output></b>
+        <input type="range" id="r6-J1" min="-15" max="50" step="0.25" value="50">
+        <output>5.389 mm</output>
+      </label><label>
+        <svg viewBox="-8 -8 16 16" aria-hidden="true">
+          <circle class="guide"/><path d="M-1 0H1M0 -1V1"/>
+          <line class="arm-link"/><line class="span-line"/><circle r=".53" class="fixed-hole"/><circle r=".53" class="moving-hole"/>
+        </svg>
+        <b>J2 <output>75°</output></b>
+        <input type="range" id="r6-J2" min="0" max="75" step="0.25" value="75">
+        <output>5.927 mm</output>
+      </label></div>
+      <div class="r6-bar"><i></i></div>
+      <div class="instrument-head"><span data-zh="剩余行程" data-en="Stroke left">剩余行程</span><b id="r6-margin">0.684 mm</b></div>
+      <figcaption><b>R6</b> <span data-zh="直绳几何估算 · 不计摩擦与弹性" data-en="Straight spans · Friction and stretch excluded">直绳几何估算 · 不计摩擦与弹性</span></figcaption>
+    </figure>
+  </div>
+  <div class="block split prior-study">
   <div>
-    <div class="kicker mono"><b>01</b>TENDON TRAVEL</div><h2><span data-zh="同一指姿，两种收绳量" data-en="One pose, two take-up estimates">同一指姿，两种收绳量</span></h2>
+    <div class="kicker mono"><b>12.13</b>JUNIPER / 2026</div>
+    <h3><span data-zh="前版复盘 · 同一指姿，两种收绳量" data-en="Earlier model · Two estimates for one pose">前版复盘 · 同一指姿，两种收绳量</span></h3>
     <p><span data-zh="STEP 中的三条支绳只画到掌盘下表面。评审暂按孔心直穿，比较同一指姿下腕侧增加的绳长与指内缩短的绳长。如果绳不伸长、不滑移，这两项应相等。" data-en="The STEP tendons end at the underside of the palm. The review assumes straight spans through hole centres. For an inextensible tendon without slip, added length at the wrist should equal shortening inside the finger.">STEP 中的三条支绳只画到掌盘下表面。评审暂按孔心直穿，比较同一指姿下腕侧增加的绳长与指内缩短的绳长。如果绳不伸长、不滑移，这两项应相等。</span></p>
     <div class="comparison">
       <div><strong>6.13 <small>mm</small></strong><span data-zh="原演示末态" data-en="Original animation">原演示末态</span></div>
@@ -91,11 +123,20 @@
       <input id="sample" type="range" min="0" max="82" value="82">
     </label>
     <script type="application/json" id="review-data">[[0,0,0,0,0],[0.101089,0.101089,0.081724,0.08177,0.081624],[0.202178,0.202178,0.163408,0.163509,0.163218],[0.303268,0.303268,0.245052,0.245218,0.244782],[0.404357,0.404357,0.326657,0.326897,0.326314],[0.505446,0.505446,0.408221,0.408543,0.407816],[0.606535,0.606535,0.489746,0.490158,0.489286],[0.707625,0.707625,0.57123,0.571741,0.570724],[0.808714,0.808714,0.652675,0.653291,0.652129],[0.909803,0.909803,0.734079,0.734808,0.733501],[1.010892,1.010892,0.815443,0.816291,0.81484],[1.111982,1.111982,0.896767,0.897741,0.896145],[1.213071,1.213071,0.978051,0.979156,0.977417],[1.31416,1.31416,1.059294,1.060537,1.058654],[1.415249,1.415249,1.140497,1.141884,1.139857],[1.516339,1.516339,1.22166,1.223195,1.221025],[1.617428,1.617428,1.302782,1.304471,1.302157],[1.718517,1.718517,1.383864,1.385712,1.383255],[1.819606,1.819606,1.464905,1.466917,1.464317],[1.920696,1.920696,1.545906,1.548086,1.545343],[2.021785,2.021785,1.626867,1.629219,1.626332],[2.122874,2.122874,1.707786,1.710315,1.707286],[2.223964,2.223964,1.788665,1.791375,1.788203],[2.325053,2.325053,1.869504,1.872398,1.869084],[2.426142,2.426142,1.950302,1.953383,1.949928],[2.527231,2.527231,2.031059,2.034332,2.030734],[2.62832,2.62832,2.111776,2.115244,2.111504],[2.72941,2.72941,2.192452,2.196118,2.192236],[2.830499,2.830499,2.273087,2.276954,2.272931],[2.931588,2.931588,2.353682,2.357752,2.353588],[3.032677,3.032677,2.434236,2.438513,2.434207],[3.133767,3.133767,2.51475,2.519236,2.514789],[3.234856,3.234856,2.595222,2.59992,2.595332],[3.335945,3.335945,2.675655,2.680566,2.675838],[3.437034,3.437034,2.756046,2.761174,2.756305],[3.538124,3.538124,2.836397,2.841744,2.836734],[3.639213,3.639213,2.916707,2.922274,2.917124],[3.740302,3.740302,2.996977,3.002767,2.997476],[3.841392,3.841392,3.077205,3.08322,3.07779],[3.88942,3.88942,3.115309,3.121431,3.115934],[3.942481,3.924788,3.114516,3.164695,3.159125],[4.04357,3.992135,3.113013,3.247125,3.241415],[4.144659,4.059438,3.111517,3.329559,3.32371],[4.245748,4.126696,3.11003,3.411996,3.406008],[4.346838,4.19391,3.108551,3.494436,3.488308],[4.447927,4.26108,3.107081,3.576875,3.570608],[4.549016,4.328205,3.10562,3.659313,3.652908],[4.650106,4.395286,3.104168,3.74175,3.735205],[4.751195,4.462323,3.102727,3.824183,3.8175],[4.852284,4.529315,3.101295,3.906611,3.89979],[4.953373,4.596264,3.099873,3.989033,3.982074],[5.054462,4.663168,3.098463,4.071449,4.064351],[5.155552,4.730028,3.097063,4.153857,4.146621],[5.256641,4.796844,3.095674,4.236256,4.228882],[5.35773,4.863617,3.094298,4.318645,4.311134],[5.45882,4.930345,3.092933,4.401023,4.393374],[5.559909,4.997029,3.09158,4.483389,4.475603],[5.660998,5.063669,3.09024,4.565742,4.557819],[5.762087,5.130266,3.088913,4.648082,4.640022],[5.863176,5.196818,3.0876,4.730407,4.722211],[5.964266,5.263327,3.0863,4.812717,4.804384],[6.065355,5.329792,3.085013,4.895011,4.886542],[6.166444,5.396213,3.083742,4.977288,4.968682],[6.267534,5.462591,3.082485,5.059548,5.050806],[6.368623,5.528924,3.081242,5.141789,5.132911],[6.469712,5.595214,3.080016,5.224011,5.214997],[6.49526,5.611961,3.079708,5.244788,5.23574],[6.570801,5.636709,3.079255,5.245591,5.296269],[6.67189,5.669803,3.078653,5.246711,5.377233],[6.77298,5.70287,3.078055,5.247883,5.458154],[6.874069,5.73591,3.077462,5.249108,5.539033],[6.975158,5.768922,3.076872,5.250387,5.619868],[7.076247,5.801906,3.076288,5.251719,5.700659],[7.177337,5.834864,3.075707,5.253106,5.781406],[7.278426,5.867793,3.075132,5.254548,5.862109],[7.379515,5.900696,3.074561,5.256045,5.942768],[7.480604,5.933571,3.073994,5.257599,6.023382],[7.581694,5.966419,3.073432,5.259209,6.103951],[7.682783,5.999239,3.072875,5.260876,6.184475],[7.783872,6.032033,3.072322,5.262601,6.264953],[7.884961,6.064799,3.071774,5.264384,6.345386],[7.986051,6.097537,3.071231,5.266227,6.425773],[8.08714,6.130249,3.070692,5.268128,6.506113]]</script>
-    <figcaption><b>P.02</b> <span data-zh="腕侧增量 − 指内缩短 · 直穿假设" data-en="Wrist extension − finger shortening · Straight spans">腕侧增量 − 指内缩短 · 直穿假设</span></figcaption>
+    <figcaption><b>P.02</b> <span data-zh="前版 · 腕侧增量 − 指内缩短" data-en="Earlier model · Wrist extension − finger shortening">前版 · 腕侧增量 − 指内缩短</span></figcaption>
   </figure>
+  </div>
 </section>
 <section id="limits" class="night">
   <div class="shell block split">
+    <div>
+      <div class="kicker mono"><b>02</b>R6 / STROKE LIMITS</div><h2><span data-zh="工作终点与机械止挡" data-en="Stroke and hard stop">工作终点与机械止挡</span></h2>
+      <p><span data-zh="导向座从起点移动 12 mm 到工作终点，再移动 1 mm 才到端面接触位置。13 mm 是机械保护位置。试装要先手推确认双轴没有卡滞，再测实际剩余间隙。" data-en="The carriage travels 12 mm to the working endpoint. The stop faces touch at 13 mm. The last millimetre is reserved for protection. A manual slide test will check binding and the remaining gap.">导向座从起点移动 12 mm 到工作终点，再移动 1 mm 才到端面接触位置。13 mm 是机械保护位置。试装要先手推确认双轴没有卡滞，再测实际剩余间隙。</span></p>
+      <p><span data-zh="卷轮芯半径 11.7 mm。按订购的 Ø0.55 mm 绳单层贴合，收进 12 mm 主绳约需转动 57.4°。实际停点要按卷入量标定。" data-en="With a core radius of 11.7 mm and a single layer of the ordered 0.55 mm line, 12 mm of take-up corresponds to about 57.4°. Calibrate the stop using actual take-up.">卷轮芯半径 11.7 mm。按订购的 Ø0.55 mm 绳单层贴合，收进 12 mm 主绳约需转动 57.4°。实际停点要按卷入量标定。</span></p>
+    </div>
+    <figure class="r6-isolate"><img loading="lazy" src="r6-inside.webp" alt="R6 · 双轴导向和差动 / Guides and differential"><figcaption><b>R6</b> <span data-zh="双轴导向与两级杠杆 · CAD" data-en="Twin guides and levers · CAD">双轴导向与两级杠杆 · CAD</span></figcaption></figure>
+  </div>
+  <div class="shell block split prior-study">
     <figure class="section-view instrument">
       <div class="instrument-head"><span data-zh="二级杠杆 / 掌盘" data-en="Second stage / palm">二级杠杆 / 掌盘</span> <span class="mono">X = −20.5 mm</span></div>
       <svg viewBox="-39 -29 78 50" fill-rule="evenodd" aria-hidden="true">
@@ -115,15 +156,30 @@
       <figcaption><b>P.03</b> <span data-zh="越界试件剖面 · 仅显示两个零件" data-en="Overtravel section · Two parts shown">越界试件剖面 · 仅显示两个零件</span></figcaption>
     </figure>
     <div>
-      <div class="kicker mono"><b>02</b>DIFFERENTIAL LIMITS</div><h2><span data-zh="从静态间隙到运动边界" data-en="Clearance changes with motion">从静态间隙到运动边界</span></h2>
+      <div class="kicker mono"><b>12.13</b>JUNIPER / 2026</div><h3><span data-zh="前版复盘 · 杠杆何时碰到掌盘？" data-en="Earlier model · When does the lever touch the palm?">前版复盘 · 杠杆何时碰到掌盘？</span></h3>
       <p><span data-zh="保存姿态没有发现正体积干涉。换一个条件，固定掌盘、拉叉回到起点、一级居中，只偏转二级杠杆，就能复现接触。切换剖面角度可查看接触位置。" data-en="The saved pose showed no positive-volume interference. Hold the palm fixed, put the fork at its origin and centre the first lever. Rotating the second lever alone reproduces contact. Select an angle to inspect the section.">保存姿态没有发现正体积干涉。换一个条件，固定掌盘、拉叉回到起点、一级居中，只偏转二级杠杆，就能复现接触。切换剖面角度可查看接触位置。</span></p>
-      <p><span data-zh="这是为检查限位而构造的工况。松绳后能否到达该姿态，取决于实际回位力和约束。现阶段需要分别设计两级止挡，验证组合偏角及释放后回中。" data-en="This is a deliberately imposed case. Return forces and constraints determine whether slack could produce it. Each stage needs stops, followed by tests of combined offsets and centring after release.">这是为检查限位而构造的工况。松绳后能否到达该姿态，取决于实际回位力和约束。现阶段需要分别设计两级止挡，验证组合偏角及释放后回中。</span></p>
+      <p><span data-zh="图中的 13.02° 是前版特定工况下的接触角，与 R6 的 13 mm 轴向止挡不同。R6 两级杠杆的组合偏角和释放后回中仍待试装。" data-en="The 13.02° contact angle belongs to the earlier geometry. The R6 axial stop is specified in millimetres. Combined lever motion and return to centre still need a physical check.">图中的 13.02° 是前版特定工况下的接触角，与 R6 的 13 mm 轴向止挡不同。R6 两级杠杆的组合偏角和释放后回中仍待试装。</span></p>
       <div class="reference mono">ARM_Test_16deg.step &nbsp; / &nbsp; <span data-zh="仅供检查" data-en="Diagnostic only">仅供检查</span></div>
     </div>
   </div>
 </section>
 <section id="assembly" class="block shell">
-  <div class="kicker mono"><b>03</b>ASSEMBLY REVIEW</div><h2><span data-zh="从几何检查到装配" data-en="Beyond the collision check">从几何检查到装配</span></h2>
+  <div class="kicker mono"><b>03</b>R6 / FIRST FIT</div><h2><span data-zh="图纸与实物的差异" data-en="What changed in the order?">图纸与实物的差异</span></h2>
+  <div class="twins">
+    <article>
+      <h3><span data-zh="折弯脚模型，直脚试样" data-en="Bent legs in CAD, straight legs on order">折弯脚模型，直脚试样</span></h3>
+      <p><span data-zh="六个关节都预留了 0.80 mm 簧脚槽。模型用 Ø0.50 mm 折弯脚扭簧，首批订购 Ø0.4 和 Ø0.5 mm 两种直脚试样。先测脚距、绕向和预紧，再检查松绳回位。" data-en="Each of the six joints has a 0.80 mm spring slot. CAD uses 0.50 mm bent-leg wire. The order includes 0.4 and 0.5 mm straight-leg samples. Check leg spacing, winding direction and preload before testing return.">六个关节都预留了 0.80 mm 簧脚槽。模型用 Ø0.50 mm 折弯脚扭簧，首批订购 Ø0.4 和 Ø0.5 mm 两种直脚试样。先测脚距、绕向和预紧，再检查松绳回位。</span></p>
+    </article>
+    <article>
+      <h3><span data-zh="销轴各长 1 mm" data-en="Pins are 1 mm longer">销轴各长 1 mm</span></h3>
+      <p><span data-zh="模型用 11 和 17 mm 销，实购为 12 和 18 mm。到货后先测卡簧槽位置，按轴向游隙选择垫片，再确认指节能自由转动。" data-en="The ordered 12 and 18 mm pins replace 11 and 17 mm pins in CAD. Measure the retaining grooves, shim to suit the actual end play and check free rotation.">模型用 11 和 17 mm 销，实购为 12 和 18 mm。到货后先测卡簧槽位置，按轴向游隙选择垫片，再确认指节能自由转动。</span></p>
+    </article>
+  </div>
+  <div class="estimate"><div><b class="mono">J1 / J2　·　0.25°</b><strong>261 + 301</strong></div>
+    <p><span data-zh="两关节分别扫描，绳到簧圈包络的最小间隙为 0.619 / 0.625 mm。计算使用 Ø0.6 mm 理想直绳和居中的折弯脚扭簧，未包含直脚变形、销轴偏心和打印误差。" data-en="Independent scans gave minimum tendon-to-coil clearances of 0.619 / 0.625 mm for J1 / J2. These assume a straight 0.6 mm line and centred bent-leg springs. Straight-leg deflection, pin eccentricity and print tolerances are excluded.">两关节分别扫描，绳到簧圈包络的最小间隙为 0.619 / 0.625 mm。计算使用 Ø0.6 mm 理想直绳和居中的折弯脚扭簧，未包含直脚变形、销轴偏心和打印误差。</span></p>
+  </div>
+  <div class="prior-study">
+    <div class="kicker mono"><b>12.13</b>JUNIPER / 2026</div><h3><span data-zh="前版复盘 · 卷轮与装配" data-en="Earlier model · Drum and assembly">前版复盘 · 卷轮与装配</span></h3>
   <div class="twins">
     <article>
       <figure class="drum ruled">
@@ -148,10 +204,12 @@
   </div>
   <div class="estimate"><div><b class="mono"><span data-zh="条件估算 · P.06" data-en="Conditional estimate · P.06">条件估算 · P.06</span></b><strong>0.236–0.386 N·m</strong></div>
     <p><span data-zh="按三路总张力 33–54 N、卷轮有效半径 5 mm、总效率 0.70 估算。尚未计入回位、冲击和加速，持续保压温升也未实测。执行器未定型，不能据此推断抓取质量。" data-en="Estimated for a combined tension of 33–54 N, a 5 mm effective radius and 0.70 overall efficiency. Return forces, shock and acceleration are excluded. Holding temperature is untested. Actuator selection and payload remain open.">按三路总张力 33–54 N、卷轮有效半径 5 mm、总效率 0.70 估算。尚未计入回位、冲击和加速，持续保压温升也未实测。执行器未定型，不能据此推断抓取质量。</span></p></div>
+  </div>
 </section>
 <section id="issues" class="tint">
   <div class="shell block">
-    <div class="kicker mono"><b>04</b>OPEN ISSUES</div><h2><span data-zh="评审问题清单" data-en="Open issues">评审问题清单</span></h2>
+    <div class="kicker mono"><b>04</b>JUNIPER / 2026.12.13</div><h2><span data-zh="前版评审记录" data-en="Prior design review">前版评审记录</span></h2>
+    <p><span data-zh="以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 7,021 对，未检出正体积干涉。下表不代表 R6 的验收进度。" data-en="These 12 findings and proposed actions refer to the 13 December Juniper D model. All 119 solids were valid on reimport. Screening 7,021 pairs in the saved pose found no volume overlap. These are historical findings, separate from R6 acceptance.">以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 7,021 对，未检出正体积干涉。下表不代表 R6 的验收进度。</span></p>
     <div class="filters"><button data-filter="-1" aria-pressed="true"><span data-zh="全部" data-en="All">全部</span> <b>12</b></button><button data-filter="0" aria-pressed="false"><span data-zh="加工前" data-en="Before machining">加工前</span> <b>04</b></button><button data-filter="1" aria-pressed="false"><span data-zh="出图前" data-en="Before drawings">出图前</span> <b>07</b></button><button data-filter="2" aria-pressed="false"><span data-zh="联调前" data-en="Before integration">联调前</span> <b>01</b></button></div>
     <div class="register">
       <details data-phase="0" open>
@@ -207,7 +265,7 @@
     <a class="primary" data-case href="index.html#validation"><span data-zh="后续验证计划" data-en="Validation plan">后续验证计划</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
   </div>
 </section></main>
-  <footer class="shell"><span class="mono">PROJECT A.R.M. &nbsp;/&nbsp; 2026.12.13</span>
+  <footer class="shell"><span class="mono">PROJECT A.R.M. &nbsp;/&nbsp; 2026.12.16</span>
     <a data-case href="index.html#validation"><span data-zh="查看验证计划" data-en="Validation plan">查看验证计划</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
     <a href="#scope"><span data-zh="回到顶部" data-en="Top">回到顶部</span> ↑</a>
   </footer>

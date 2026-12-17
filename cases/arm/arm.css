@@ -45,7 +45,7 @@ h2:lang(zh),h3:lang(zh) { letter-spacing:-.008em; -webkit-text-stroke:.01em; }
 h2 span { display:inline-block; transform:skewX(-8deg); }
 p { font-size:clamp(16px,1.16vw,20px); line-height:1.8; color:var(--muted); text-wrap:pretty; }
 :lang(en) p { line-height:1.57; }
-.kicker,.mast,.mast>div,.actions,a,.row,.finish,.instrument-head,footer,.reference,.source,.demo-label {
+.kicker,.mast,.mast>div,.actions,a,.row,.instrument-head,footer,.reference,.source,.demo-label {
   display:flex; align-items:center;
 }
 .kicker { gap:12px; margin-bottom:20px; font-weight:800; letter-spacing:.085em; }
@@ -133,14 +133,6 @@ a.text-link svg { stroke-width:2.2; }
 .tag.a { left:24%; top:7.9%; }
 .tag.b { right:3%; top:72.6%; }
 .tag.c { left:-2%; top:44.44%; }
-.finish { position:relative; justify-content:center; margin:-6px auto 0; width:max-content; max-width:100%; min-height:50px; padding:0 18px; gap:9px; background:#191a1d; border:2px solid #0b0b0c; border-radius:36px; box-shadow:0 4px 0 #0505065c; }
-.finish .mono { color:#c6c7cb; margin-right:5px; }
-.finish button { display:grid; min-height:44px; align-items:center; }
-.finish button i { width:32px; height:22px; transform:skew(-10deg); border:1px solid #e7e7e780; border-radius:4px; }
-.finish button[aria-pressed=true] i { outline:2px solid #fff; outline-offset:2px; }
-.finish::after { content:""; width:8em; margin-left:7px; font-size:13px; }
-.finish button span { display:none; position:absolute; right:12px; width:8em; text-align:center; font-size:13px; letter-spacing:-.025em; font-weight:700; }
-.finish button[aria-pressed=true] span { display:block; }
 .metadata,.facts,.comparison { display:grid; grid-template-columns:repeat(4,auto); border-top:1px solid var(--line); padding:clamp(17px,2.45svh,40px) 0; }
 .metadata>div,.facts>div,.comparison>div { display:grid; gap:7px; align-content:start; }
 .metadata>div+div,.facts>div+div { border-left:1px solid var(--line); padding-left:clamp(24px,3vw,70px); }
@@ -324,13 +316,12 @@ main { overflow:clip; }
 .sequence a:focus-visible { outline-offset:-3px; }
 @media (hover:hover) {
   a.primary:hover { background:#ff9646; }
-  .actions a:hover,.finish button:hover i { translate:0 -2px; }
+  .actions a:hover { translate:0 -2px; }
   .tag:hover { color:var(--orange); translate:0 -3px; }
   .sequence a:not([aria-current]):hover::before { background:#393a40; }
   .filters button:not([aria-pressed=true]):hover { background:#fff; }
   .parts button:hover,.register summary:hover,.actions a:not(.primary):hover,.text-link:hover { color:var(--accent); }
   .night button:not([aria-pressed=true]):hover { border-color:var(--accent); }
-  .finish button:hover i { outline:1px solid; outline-offset:3px; }
 }
 .actions a:active,.night button:active,.filters button:active { translate:0 2px; box-shadow:none; }
 @media (prefers-reduced-motion:no-preference) {
@@ -359,7 +350,7 @@ main { overflow:clip; }
     & .arrive.chart:focus-within .chart-wrap svg { animation-duration:0s; animation-delay:0s; }
     & .photo img { transition:transform .6s; }
     & .photo:hover img { transform:scale(1.035); }
-    & :is(.tag,.actions a,.finish i,.sequence a::before,.night button) { transition:background-color .15s,color .15s,translate .15s; }
+    & :is(.tag,.actions a,.sequence a::before,.night button) { transition:background-color .15s,color .15s,translate .15s; }
   }
 }
 @keyframes enter { from { opacity:0; translate:0 9px; } }
@@ -390,8 +381,6 @@ main { overflow:clip; }
   .metadata>div+div,.facts>div+div { padding-left:16px; }
   .facts { gap:8px; }
   .tag.c { left:-4%; }
-  .finish { padding-inline:13px; }
-  .finish .mono { display:none; }
 }
 @media(max-width:900px) {
   .intro p { max-width:100%; font-size:14px; }
@@ -404,8 +393,6 @@ main { overflow:clip; }
   .archive .archive-plate figcaption { font-size:11px; padding:6px 10px; }
   .actions { flex-wrap:wrap; }
   .actions a { min-height:44px; font-size:12px; }
-  .finish button i { width:24px; }
-  .finish button span,.finish::after { font-size:12px; }
   .sequence a { font-size:12px; gap:5px; }
   .sequence a:lang(en) { flex-direction:column; gap:1px; }
 }
@@ -454,12 +441,12 @@ main { overflow:clip; }
   .mast { font-size:10px; height:46px; letter-spacing:.025em; }
   .mast>div { gap:8px; }
   .mast [data-rhine-logo] { width:28px; }
-  .state time { display:none; }
+  .state time,.mast-section { display:none; }
+  .mast .state { flex-shrink:0; }
+  .project .plate { padding-bottom:14px; }
   .actions { margin-top:14px; gap:10px; }
   .actions a { min-height:46px; font-size:13px; }
   .render { width:min(100%,50svh); min-width:min(100%,300px); }
-  .finish { margin:0 auto 17px; min-height:43px; }
-  .finish button i { width:28px; }
   .tag { font-size:10px; }
   .tag.a { left:12%; top:10%; }
   .tag.b { right:0; }
@@ -541,13 +528,10 @@ main { overflow:clip; }
   .mast { font-size:9px; }
   .mast [data-rhine-logo] { width:23px; }
   .mast>div { gap:5px; }
-  .mast .state:lang(en) { max-width:48%; }
+  .mast .state:lang(en) { max-width:47%; }
   .read,.read b { font-size:11px; }
   .legend { font-size:11px; }
   .tag { font-size:9px; }
-  .finish button i { width:21px; }
-  .finish { padding-inline:10px; }
-  .finish button span,.finish::after { font-size:11px; }
   .archive .archive-plate figcaption { font-size:10px; }
   .stages button,.poses button { font-size:11px; }
   .legend div::before { width:6px; }
@@ -566,3 +550,28 @@ main { overflow:clip; }
   .intro .actions:lang(zh) a { padding-inline:10px; gap:6px; }
   .intro .primary svg { width:24px; height:24px; padding:4px; }
 }
+
+/* R6 · Static CAD views and the two-joint travel study */
+#process .photo img { object-fit:contain; }
+.r6-isolate img { width:100%; }
+.archive .r6-isolate figcaption { color:#d7d9dc; text-align:center; }
+.archive .r6-isolate figcaption b { color:var(--orange); }
+.prior-study { border-top:1px solid var(--line); padding-top:clamp(42px,5vw,80px); }
+#assembly .prior-study { margin-top:clamp(55px,6vw,100px); }
+.night .prior-study { border-color:#ffffff3d; }
+.prior-study h3+p { margin-top:18px; }
+.r6-gauge .instrument-head { flex-wrap:wrap; gap:6px; }
+.r6-gauge .instrument-head b { color:var(--accent); font:900 italic clamp(18px,2vw,30px) var(--display); }
+.r6-joints { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8%; margin:16px 0; }
+.r6-joints label { font:700 clamp(12px,1.2vw,17px) var(--mono); }
+.r6-joints b { display:flex; justify-content:space-between; }
+.r6-joints input { display:block; margin:2px 0; width:100%; height:32px; accent-color:var(--accent); }
+.r6-joints svg { display:block; width:100%; fill:none; stroke:#1c1c20; stroke-width:.12; }
+.r6-joints .guide { stroke:#919195; stroke-dasharray:.32 .28; }
+.r6-joints .arm-link { stroke-width:1.22; stroke:#bfc1c6; stroke-linecap:round; }
+.r6-joints .span-line { stroke-width:.26; stroke:var(--accent); }
+.r6-joints .fixed-hole { fill:#17171a; }
+.r6-joints .moving-hole { fill:var(--orange); }
+.r6-bar { margin:22px 0 12px; height:12px; background:#c7c8c9; transform:skewX(-12deg); }
+.r6-bar i { display:block; height:100%; background:var(--orange); }
+.r6-gauge figcaption { margin-top:18px; }

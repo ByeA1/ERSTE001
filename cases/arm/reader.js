@@ -61,6 +61,49 @@ select('[data-part]', (button,i) => {
   document.getElementById('part-number').textContent = String(i+1).padStart(2,'0');
 });
 
+// R6 straight spans in the local hinge plane (mm). Clockwise flexion is
+// positive. Use the full precision of each span before rounding the sum.
+const gauge = document.querySelector('.r6-gauge');
+if (gauge) {
+  const stroke = 12;
+  const joints = [[4.6,-5,3.65,5],[3.65,-5,3.25,4]];
+  const setPoint = (node, x, y, prefix) => {
+    node.setAttribute(prefix ? 'x'+prefix : 'cx', x);
+    node.setAttribute(prefix ? 'y'+prefix : 'cy', -y);
+  };
+  const updateJoint = ([ax,ay,bx,by],i) => {
+    const label = gauge.querySelectorAll('label')[i];
+    const input = label.querySelector('input');
+    const [angle,length] = label.querySelectorAll('output');
+    const point = degrees => {
+      const q = degrees * Math.PI / 180;
+      return [bx*Math.cos(q) + by*Math.sin(q), by*Math.cos(q) - bx*Math.sin(q)];
+    };
+    const span = ([x,y]) => Math.hypot(x-ax,y-ay);
+    const end = point(input.valueAsNumber);
+    const delta = span(point(Number(input.min))) - span(end);
+    angle.value = input.value + '°';
+    length.value = delta.toFixed(3) + ' mm';
+    label.querySelector('.guide').setAttribute('r', Math.hypot(bx,by));
+    setPoint(label.querySelector('.fixed-hole'),ax,ay);
+    setPoint(label.querySelector('.moving-hole'),...end);
+    setPoint(label.querySelector('.arm-link'),...end,2);
+    const line = label.querySelector('.span-line');
+    setPoint(line,ax,ay,1);
+    setPoint(line,...end,2);
+    return delta;
+  };
+  const draw = () => {
+    const [base,tip] = joints.map(updateJoint);
+    const total = base + tip;
+    gauge.querySelector('#r6-total').textContent = total.toFixed(3) + ' mm';
+    gauge.querySelector('#r6-margin').textContent = (stroke-total).toFixed(3) + ' mm';
+    gauge.querySelector('.r6-bar i').style.width = (100*total/stroke) + '%';
+  };
+  gauge.addEventListener('input',draw);
+  draw();
+}
+
 const range = document.getElementById('sample');
 if (range) {
   const rows = JSON.parse(document.getElementById('review-data').textContent);

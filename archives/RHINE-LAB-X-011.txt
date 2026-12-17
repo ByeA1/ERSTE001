@@ -3,24 +3,24 @@ FILE X-011 / Project A.R.M.
 ADAPTIVE GRIPPER
 
 科室：机械设计 / 机器人末端执行器
-编目范围：2026.12.13
+编目范围：2026.12.16
 相关人物：albert_z0413@hotmail.com
-访问范围：DESIGN REVIEW / 2026
+访问范围：R6 / PARTS ORDERED
 
-一个执行器通过两级杠杆差动分配三路腱绳行程。整机数字样机进入工程评审，初期目标为抓取并提起 100 g 物体，待实测。
+单舵机经两级杠杆差动牵引三指。R6 首版零件已下单，尚未装配。抓取并提起 100 g 物体是首轮目标，待实测。
 
 研究记录
-1. 2026 年 11 月 12 日启动独立研发。SolidWorks 指节与差动组件已纳入开放桁架数字样机。
-2. 12 月 13 日复核中，119 个实体重新导入后均有效。保存姿态下筛查 7,021 对，未检出静态正体积干涉。
-3. 这一结果只适用于保存姿态。下一步校准指内绳路、验证差动回中与限位并复核驱动选型。
+1. 2026 年 11 月 12 日立项。12 月 16 日完成 R6 首版试制设计，首批打印件与配件已下单，尚未装配。
+2. R6 装配记录中，0、12、13 mm 三个姿态均未检出体积重叠。全行程与多指联动仍待验证。
+3. 先核收 11 种共 19 件打印件，再试装单指，核对直脚扭簧、销轴间隙和松绳回位。
 
 ABSTRACT
-One actuator, two lever differentials and three tendons. The digital prototype is under review. Lifting a 100 g object is the initial test goal.
+One servo drives three fingers through a two-stage differential. Parts for the first R6 build are on order. Assembly and the 100 g lift test are pending.
 
 RESEARCH NOTES
-1. Independent work began on 12 November 2026. The open truss model incorporates SolidWorks finger and differential assemblies.
-2. All 119 solids were valid on reimport. Screening 7,021 pairs found no positive-volume interference in the pose saved for the 13 December review.
-3. Full travel remains unverified. Next steps include tendon calibration, return and stop tests, and actuator selection.
+1. Started on 12 November 2026. The first R6 build was released for fabrication on 16 December. Parts are on order. Assembly is pending.
+2. The R6 assembly record reports no volume overlap at 0, 12 or 13 mm. Full travel and coupled motion remain unverified.
+3. Check 19 prints across 11 part types. Fit one finger to check straight-leg springs, pin clearance and return after release.
 
 完整项目：https://www.zlf666.xyz/cases/arm/
 albert_z0413@hotmail.com · 独立产品设计 / 2026

@@ -2,13 +2,6 @@ import * as THREE from "../erste002/vendor/three.module.min.js";
 import { RenderFrameLimiter } from "../shared/render-frame.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => Array.from(document.querySelectorAll(s));
-const finishes = {
-  A: ["#24384D", "#516E88", "#C1CBD2", "#E19B46", "#C27C39"],
-  B: ["#DFE2DC", "#97A5AC", "#EFF1EB", "#EF572B", "#C24B25"],
-  C: ["#303439", "#565B61", "#A4AAB1", "#D94136", "#9C3534"],
-  D: ["#164743", "#38746B", "#D7DBC8", "#E6BC80", "#B99460"],
-  E: ["#34363A", "#84868B", "#CECFD1", "#FF6906", "#FF9926"],
-};
 // Orbit around the same pose, interpolating framing independently of the
 // tendon timeline. A drag takes over from the current camera immediately.
 const views = [
@@ -18,11 +11,10 @@ const views = [
 ];
 let cameraMove;
 let { az, el, height, span, fit } = views[0];
-let current = "E",
-  mode = 0,
+let mode = 0,
   reduced = matchMedia("(prefers-reduced-motion:reduce)").matches,
   active = true;
-// Reflected light panels keep the purchased hardware silver in every finish.
+// Reflected light panels give the hardware a silver sheen.
 const studio = document.createElement("canvas");
 studio.width = 256;
 studio.height = 128;
@@ -48,17 +40,12 @@ studioContext.fillRect(113, 22, 13, 85);
 const chromeEnvironment = new THREE.CanvasTexture(studio);
 chromeEnvironment.mapping = THREE.EquirectangularReflectionMapping;
 chromeEnvironment.colorSpace = THREE.SRGBColorSpace;
-const fixed = {
-  goldMetal: "#C99D57",
-  clip: "#41464A",
-  caseBlack: "#282F33",
-  label: "#4E5558",
-
-  silver: "#cbd4dc",
-  chrome: "#D6E0E9",
-  night: "#182330",
-  rubber: "#222b33",
-  line: "#ff5827",
+const graphiteOrange = {
+  gun: "#34363A", blue: "#84868B", titanium: "#CECFD1",
+  brass: "#FF6906", bronze: "#FF9926", goldMetal: "#FF5D00",
+  edge: "#FF5805", clip: "#41464A", caseBlack: "#202126",
+  label: "#5B5D61", silver: "#C7CBD1", chrome: "#D6E0E9",
+  night: "#171819", rubber: "#1D1E21", line: "#ff5827",
 };
 const host = $("#model"),
   range = $(".transport input"),
@@ -107,40 +94,6 @@ function status(n) {
   node.dataset.en = en;
   const text = document.documentElement.lang.startsWith("en") ? en : zh;
   if (node.textContent !== text) node.textContent = text;
-}
-function finish(id) {
-  current = id;
-  const [gun, blue, titanium, brass, bronze] = finishes[id],
-    colors = { ...fixed, gun, blue, edge: blue, titanium, brass, bronze };
-  if (id === "E") Object.assign(colors, {
-    edge: "#FF5805", goldMetal: "#FF5D00", night: "#171819",
-    caseBlack: "#202126", label: "#5B5D61", silver: "#C7CBD1", rubber: "#1D1E21",
-  });
-  const hero = $("#hero");
-  if (hero.getAttribute("src") !== "arm-" + id + ".webp") hero.src = "arm-" + id + ".webp";
-  all("[data-color]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.color === id)),
-  );
-  for (const { mesh, mat } of items) {
-    mesh.material.color.set(colors[mat]);
-    if (["brass","bronze","goldMetal"].includes(mat))
-      mesh.material.metalness = id === "E" ? .23 : mat === "goldMetal" ? .83 : .6;
-  }
-  requestDraw();
-}
-for (const b of all("[data-color]")) {
-  let [a, c, d, e] = finishes[b.dataset.color];
-  b.querySelector("i").style.background =
-    "linear-gradient(90deg," +
-    a +
-    " 42%," +
-    c +
-    " 42% 64%," +
-    d +
-    " 64% 82%," +
-    e +
-    " 82%)";
-  b.onclick = () => finish(b.dataset.color);
 }
 function around(point, axis, angle) {
   return new Mat()
@@ -425,28 +378,20 @@ async function init() {
     geo.setAttribute("position", new THREE.BufferAttribute(xyz, 3));
     geo.setIndex(new THREE.BufferAttribute(faces, 1));
     geo.computeVertexNormals();
-    if (!(
-      mat in fixed ||
-      ["gun", "blue", "edge", "titanium", "brass", "bronze"].includes(mat)
-    ))
+    if (!Object.hasOwn(graphiteOrange, mat))
       throw Error("Unknown material " + mat);
     const mesh = new THREE.Mesh(
       geo,
       new THREE.MeshStandardMaterial({
+        color: graphiteOrange[mat],
         envMap: ["chrome", "silver", "goldMetal", "brass", "bronze"].includes(
           mat,
         )
           ? chromeEnvironment
           : null,
         envMapIntensity: mat === "chrome" ? 1.05 : 0.66,
-        metalness:
-          mat === "chrome"
-            ? 0.95
-            : mat === "goldMetal"
-              ? 0.83
-              : ["silver", "brass", "bronze"].includes(mat)
-                ? 0.6
-                : 0.25,
+        metalness: mat === "chrome" ? .95 : mat === "silver" ? .6 :
+          ["brass", "bronze", "goldMetal"].includes(mat) ? .23 : .25,
         roughness: mat === "chrome" ? .17 : mat === "rubber" ? .72 :
           ["silver", "goldMetal"].includes(mat) ? .27 : .38,
         side: THREE.DoubleSide,
@@ -454,7 +399,7 @@ async function init() {
     );
     mesh.matrixAutoUpdate = false;
     scene.add(mesh);
-    items.push({ mesh, group, name, mat });
+    items.push({ mesh, group, name });
   }
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd0d9eb, 1.23));
   for (const [x, y, z, p, col] of [
@@ -519,7 +464,6 @@ async function init() {
     visible = entry.isIntersecting;
     resume();
   }).observe($("#motion"));
-  finish(current);
   preset(0);
   resize();
   update();
