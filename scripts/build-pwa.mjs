@@ -5,6 +5,8 @@ import { resolve } from "node:path";
 import { packStoryModel } from './pack-story-model.mjs';
 const root=resolve('dist');
 const casePath = 'cases/erste002';
+const { projects, featuredProject } = JSON.parse(await readFile('content/projects.json','utf8'));
+const featuredCover = projects.find(p => p.id === featuredProject)?.cover?.slice(1);
 const rawModel = `${casePath}/assets/shell-full.glb`;
 const originalModel = await readFile(resolve(root, rawModel));
 const optimizedModel = await packStoryModel(originalModel);
@@ -39,7 +41,7 @@ const files=all.map(path=>path.replaceAll('\\','/')).filter(path=>
   /^audio\/(atmosphere|motif|pulse)\.ogg$/.test(path)
 ).filter(path=>!excluded(path)).sort();
 const deferred = files.filter(path =>
-  (path.startsWith('cases/arm/') && !path.endsWith('/arm-A.webp')) ||
+  (path.startsWith('cases/arm/') && path !== featuredCover) ||
   path === `${casePath}/${packedModel}` ||
   /^assets\/archive-assembly\.[a-f0-9]{16}\.glb$/.test(path) ||
   // Optional audio, font provenance and unused authoring/vendor modules should

@@ -1,5 +1,5 @@
 {
-  "featuredProject": "erste002",
+  "featuredProject": "arm",
   "projects": [
     {
       "id": "erste001",
@@ -54,12 +54,12 @@
       "title": "Project A.R.M.",
       "page": "/cases/arm/index.html",
       "shortcut": true,
-      "cover": "/cases/arm/arm-E.webp",
+      "cover": "/cases/arm/r6-assembly.webp",
       "subtitle": "ADAPTIVE GRIPPER / TENDON DIFFERENTIAL",
       "subtitleZh": "三指自适应夹爪 / 腱绳差动",
-      "status": "DESIGN REVIEW / 2026",
-      "summary": "一个执行器通过两级杠杆差动分配三路腱绳行程。整机数字样机进入工程评审，初期目标为抓取并提起 100 g 物体，待实测。",
-      "summaryEn": "One actuator, two lever differentials and three tendons. The digital prototype is under review. Lifting a 100 g object is the initial test goal.",
+      "status": "R6 / PARTS ORDERED",
+      "summary": "单舵机经两级杠杆差动牵引三指。R6 首版零件已下单，尚未装配。抓取并提起 100 g 物体是首轮目标，待实测。",
+      "summaryEn": "One servo drives three fingers through a two-stage differential. Parts for the first R6 build are on order. Assembly and the 100 g lift test are pending.",
       "archivePage": "/cases/arm/engineering.html"
     }
   ]

@@ -42,12 +42,9 @@ try {
     await p.waitForSelector('body[data-project-ready=ready] #model canvas',{state:'attached'});
     await validate(p,'zh');
     await shot('zh');
-    assert.equal(await p.locator('#hero').getAttribute('src'),'arm-E.webp');
-    for (const color of ['A','B','C','D','E']) {
-      await p.locator('[data-color='+color+']').click();
-      await p.locator('#hero').evaluate(el=>el.decode());
-      assert.ok((await p.locator('#hero').getAttribute('src')).endsWith(color+'.webp'));
-    }
+    assert.equal(await p.locator('#hero').getAttribute('src'),'r6-assembly.webp');
+    assert.equal(await p.locator('[data-color],.finish').count(),0);
+    await p.locator('#hero').evaluate(el=>el.decode());
     await language(p,'en');
     await validate(p,'en');
     await shot('en');
@@ -99,6 +96,18 @@ try {
     }
     await shot('limits');
     await open('travel');
+    const total = p.locator('#r6-total'), margin = p.locator('#r6-margin');
+    assert.equal(await total.innerText(),'11.316 mm');
+    assert.equal(await margin.innerText(),'0.684 mm');
+    await shot('r6-travel');
+    await p.locator('#r6-J1').press('Home');
+    assert.equal(await total.innerText(),'5.927 mm');
+    await p.locator('#r6-J2').press('Home');
+    assert.equal(await total.innerText(),'0.000 mm');
+    assert.equal(await margin.innerText(),'12.000 mm');
+    await p.locator('#r6-J1').press('End');
+    assert.equal(await total.innerText(),'5.389 mm');
+    await p.locator('#r6-J2').press('End');
     await p.locator('#sample').focus();
     await p.keyboard.press('Home');
     assert.deepEqual(await p.locator('.legend output').allTextContents(),['0.00','0.00','0.00']);

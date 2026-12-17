@@ -1,8 +1,13 @@
 # Project A.R.M. 工程档案维护
 
-本次记录对应 2026 年 12 月 13 日的开放桁架 01、松绿香槟 D 方案。项目从 2026 年 11 月 12 日开始。已有资料统一使用 Project A.R.M.，没有确认英文缩写的展开形式。100 g 是提起目标，执行器仍在选型。
+当前为 R6 首版试制。项目于 2026 年 11 月 12 日立项，2026 年 12 月 16 日首批零件已下单，尚未装配。100 g 为提起目标。Project A.R.M. 沿用原项目名。网站开场取自 `content/projects.json` 的 `featuredProject`，终端展示编号为 003。原始档案导出仍使用 X-011。
 
-网页默认使用石墨橙 E。整机、部件和运动示意使用同一数字样机的几何数据重新配色，E 只标识网页外观。2026 年 12 月 13 日的评审仍对应松绿香槟 D。历史造型对比使用各自的原图。网页首图为 `arm-E.webp`，部件图为 `e-*.webp`，运动演示材质在 `arm.js` 中维护。悬浮工具栏使用项目配置中的 `navigationAccent`。
+## R6 资料与更新边界
+
+- 整机图 `r6-assembly.webp`、机构图 `r6-face.webp`、`r6-truss.webp`、`r6-inside.webp`、`r6-motor.webp` 与打印件分解图 `r6-kit.webp` 由首版压缩包中的 `R6-总装-试配.STEP` 转网格后渲染。原文件 SHA-256 为 `16be037069f73ed175c15a3aaf7bd30c72bd179e1c61efac7de0ca45458e085a`。分解图仅展示 19 件打印件。网页固定石墨橙，按打印清单区分哑黑、浅灰与安全橙，无配色切换。
+- 106 个组件实例及 0、12、13 mm 三姿态检查取自 R6 开发日志。组件实例与 STEP 导入实体不能混计。记录为三姿态静态检查，尚未覆盖全行程或实测。
+- 工程档案交互采用日志中的孔口坐标，单位 mm。J1 的固定孔与动孔初始坐标为 (4.60, −5)、(3.65, 5)，J2 为 (3.65, −5)、(3.25, 4)。按顺时针转动，分别用 −15° 和 0° 起始跨距减去当前跨距。两项先相加再取三位小数。余量按 12 mm 减去合计计算，仅用于三指同步、差动居中的近似。已对照 J1 和 J2 绳路 CSV 全部 562 行。关节间隙另用 Ø0.6 mm 直绳假设，实购 Ø0.55 mm。下单与装配、标定、抓取验证应分开更新。
+- 下次更新时先核对直脚扭簧、销轴与首件记录。采购文件、订单、原始模型和计算包均保留在站外。12 月 13 日评审、三种早期造型与 `arm.bin` 运动示意均为前版，数据不可作为 R6 结果。前版评审对应松绿香槟 D，运动示意沿用石墨橙材质。
 
 ## 页面与数据
 
@@ -11,10 +16,10 @@
 | 终端项目摘要、主题、工程档案入口 | `content/projects.json` 中的 `arm` |
 | 终端档案及导出文本 | `content/archives.json` 的 `X-011`，构建时更新 `public/archives/RHINE-LAB-X-011.txt` |
 | 中英文项目介绍、评审解释、验证计划 | `scripts/build-arm-pages.mjs` |
-| 12 项评审问题 | `content/arm-issues.mjs`，按原表编号排列。阶段表示下一次检查节点 |
+| 前版 12 项评审问题 | `content/arm-issues.mjs`，按原表编号排列。阶段表示下一次检查节点 |
 | 审核过的几何轮廓和绳长数据 | `content/arm-review.json`，由 `scripts/export-arm-evidence.py` 生成 |
-| 页内导航、曲线和剖面交互 | `public/cases/arm/reader.js` |
-| 数字样机、三视角和演示姿态 | `public/cases/arm/arm.js` 和 `arm.bin` |
+| 页内导航、R6 绳路计算、前版曲线和剖面交互 | `public/cases/arm/reader.js` |
+| 前版数字样机、三视角和演示姿态 | `public/cases/arm/arm.js` 和 `arm.bin` |
 | 两页样式 | `public/cases/arm/arm.css` |
 
 `index.html` 和 `engineering.html` 都由生成器输出。改完文案或表格后运行下列命令，并将输出的两页一同保存到源码库。常规构建使用已生成的页面，无需 CAD 软件。
@@ -26,7 +31,7 @@ npm run build
 npm run preview
 ```
 
-## 证据与限制
+## 前版证据与限制（2026 年 12 月 13 日）
 
 - 评审依据为 `ARM_Engineering_Review.pdf` 和 `ARM_Review_Evidence.zip`。报告中的约束、静态检查、运动抽样及扭矩估算各有适用范围。静态结果只适用于 `ARM_Juniper_Truss.step` 的保存姿态。7,021 是筛查的配对总数，包围盒初筛后仅对必要的配对求交。
 - 图表的 83 个点来自 `data/travel.csv`。横轴依次为演示姿态，纵轴为腕侧增量减去指内缩短。A、B、C 对应 Finger1、Finger3、Finger2。逆算值来自 `data/inverse.csv` 的首组假设。两种收绳量都不能直接设为控制参数。

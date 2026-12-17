@@ -1,5 +1,7 @@
-import assert from 'node:assert/strict';import{createRequire}from'node:module';import{mkdir,writeFile}from'node:fs/promises';
+import assert from 'node:assert/strict';import{createRequire}from'node:module';import{mkdir,writeFile,readFile}from'node:fs/promises';
 const{chromium}=createRequire(import.meta.url)('../.audit/model-logo/tools/node_modules/playwright');
+const {projects,featuredProject}=JSON.parse(await readFile('content/projects.json','utf8'));
+const featuredId='X-'+projects.find(p=>p.id===featuredProject).number;
 const out='.audit/quality-probe-20261115';await mkdir(out,{recursive:true});const browser=await chromium.launch({channel:'msedge',headless:true}),results=[];
 try{for(const[name,width,height,dpr,kind]of[['slow-laptop',2169,1111,1.5,'slow'],['manual-full',1440,900,1,'manual'],['no-gpu-timer',390,844,3,'fallback'],['invalid-gpu-timer',1440,900,1,'invalid'],['timer-failure',1440,900,1,'timer-error']].filter(item=>!process.env.REVIEW_CASE||item[4]===process.env.REVIEW_CASE)){
  const c=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,isMobile:width<700,hasTouch:width<700,serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
@@ -18,7 +20,7 @@ try{for(const[name,width,height,dpr,kind]of[['slow-laptop',2169,1111,1.5,'slow']
  },{kind});
  try{
   await p.goto(process.env.REVIEW_ORIGIN||'http://127.0.0.1:5201');await p.waitForFunction(()=>window.rhine?.stats().startup==='started');const boot=await p.evaluate(()=>window.rhine.stats());
-  assert.ok(boot.performance.completedAt<=boot.openingStartedAt);assert.equal(boot.returningFiles,0,'Probe returns must be disposed');assert.equal(boot.selected,'X-002','Restore the original featured record');assert.equal(await p.locator('#three-scene canvas').evaluate(e=>e.style.visibility),'');
+  assert.ok(boot.performance.completedAt<=boot.openingStartedAt);assert.equal(boot.returningFiles,0,'Probe returns must be disposed');assert.equal(boot.selected,featuredId,'Restore the configured featured record');assert.equal(await p.locator('#three-scene canvas').evaluate(e=>e.style.visibility),'');
   if(kind==='slow'||kind==='manual'){
    assert.equal(boot.performance.recommendedTier,'low');assert.equal(boot.performance.mode,kind==='manual'?'high':'low');
    for(const run of Object.values(boot.performance.tiers)){assert.equal(run.frameMs.length,6);assert.ok(run.drawCalls>=200);assert.ok(run.triangles>=3000000);assert.equal(run.method,'timer-query');}

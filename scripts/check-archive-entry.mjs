@@ -33,7 +33,8 @@ try {
     page.setDefaultTimeout(16000);
     await page.goto(origin + '/');
     await page.waitForFunction(() => window.rhine?.stats().ready);
-    await page.evaluate(() => window.rhine.archive());
+    // This suite exercises ERSTE002 specifically, independent of the opening project.
+    await page.evaluate(() => { window.rhine.archive(); window.rhine.select(1); });
     await page.waitForFunction(() => window.rhine.stats().mode === 'archive');
     const link = page.locator('.archive-actions .archive-direct');
     await link.waitFor();
