@@ -129,11 +129,31 @@ if (range) {
       item.hidden = filter !== '-1' && item.dataset.phase !== filter;
   });
 }
-select('[data-view]', button => {
-  document.querySelectorAll('.forms img').forEach((img, i) => {
-    img.src = 'form-' + (i+1) + '-' + button.dataset.view + '.webp';
-  });
+// Keep the earlier kinematics out of the current build and load only on request.
+const historyPanel = document.querySelector('.history');
+historyPanel?.addEventListener('toggle', () => {
+  if (historyPanel.open) import('./arm.js');
 });
+const windowEl = document.querySelector('.layout-window');
+if (windowEl) {
+  const tabs = [...document.querySelectorAll('[data-zone]')];
+  const zooms = [...windowEl.querySelectorAll('[data-zoom]')];
+  const back = windowEl.querySelector('.layout-back');
+  function focusZone(index) {
+    windowEl.dataset.focus = index;
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
+    document.querySelectorAll('.layout-figure figcaption div').forEach((el,i)=>el.hidden=i!==index);
+    zooms.forEach(button=>button.hidden=!!index);
+    back.hidden = !index;
+  }
+  tabs.forEach((tab,i)=>tab.onclick=()=>focusZone(i));
+  zooms.forEach((btn,i)=>btn.onclick=()=>{focusZone(i+1);back.focus({preventScroll:true});});
+  back.onclick=()=>{
+    const index=Number(windowEl.dataset.focus);
+    focusZone(0);
+    zooms[index-1]?.focus({preventScroll:true});
+  };
+}
 // Use the same section and part selection as the mechanical index.
 for (const tag of document.querySelectorAll('[data-inspect]')) {
   tag.addEventListener('click', event => {

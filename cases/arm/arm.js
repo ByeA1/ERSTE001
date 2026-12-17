@@ -226,7 +226,7 @@ function update() {
   const hits = caps.filter((n) => u >= n - 0.00001).length;
   status(hits);
   $("#turn").textContent = (turn / deg).toFixed(1) + "°";
-  $("#travel").textContent = t.toFixed(2) + " mm";
+  $("#prior-travel").textContent = t.toFixed(2) + " mm";
   all(".channels div").forEach((x, i) => {
     x.querySelector("meter").value = stroke[i];
     x.querySelector("output").textContent = stroke[i].toFixed(2) + " mm";
@@ -470,7 +470,9 @@ async function init() {
   draw();
 }
 function showStaticView() {
-  host.querySelector("img").hidden = false;
+  const fallback = host.querySelector("img");
+  fallback.src = fallback.dataset.src;
+  fallback.hidden = false;
   all("#model canvas, .modes, .marker, .transport, .stages, .channels, .read, .controls > small, .controls > p:not(#status)").forEach(el => el.hidden = true);
   const status = $("#status");
   status.dataset.zh = "三维预览暂不可用。图中为腕部差动机构的静态 CAD 渲染。";
@@ -480,4 +482,4 @@ function showStaticView() {
 init().catch(error => {
   console.warn("A.R.M. motion preview unavailable", error);
   showStaticView();
-}).finally(() => { document.body.dataset.projectReady = "ready"; });
+});
