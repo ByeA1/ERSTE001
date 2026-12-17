@@ -99,7 +99,7 @@
       <div><strong>1.22 <small>mm</small></strong><span data-zh="等绳长约束反算" data-en="Length-constrained estimate">等绳长约束反算</span></div>
     </div>
     <p><span data-zh="两者相差约五倍。估算忽略了摩擦、孔口包角、弹性及绕线轴自转。两组数值都不能用于上机控制，需先用单指台架标定。" data-en="The estimates differ by about fivefold. Friction, wrap angles, stretch and winder rotation are omitted. Neither value is a control setting. Calibrate one finger first.">两者相差约五倍。估算忽略了摩擦、孔口包角、弹性及绕线轴自转。两组数值都不能用于上机控制，需先用单指台架标定。</span></p>
-    <a class="text-link" data-case href="index.html#motion"><span data-zh="对照原运动演示" data-en="Compare with the motion study">对照原运动演示</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+    <a class="text-link" data-case href="index.html#motion"><span data-zh="查看 R6 爆炸装配" data-en="Explore R6 assembly">查看 R6 爆炸装配</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
   </div>
   <figure class="chart instrument">
     <div class="instrument-head"><span data-zh="三路绳长差" data-en="Tendon length mismatch">三路绳长差</span><span class="mono">ΔL / mm</span></div>
@@ -189,10 +189,10 @@
       <p><span data-zh="卷轮两孔之间最薄处仅 0.0528 mm。另做轴向检查时，排除绳索后，三根绕线轴均可向外抽出 10 mm。改版要分别处理孔位、反向止退与预紧锁定。" data-en="The web between two holes narrows to 0.0528 mm. In a separate check without tendons, all three winders could move out by 10 mm. Hole placement, retention and locking the preload need separate revisions.">卷轮两孔之间最薄处仅 0.0528 mm。另做轴向检查时，排除绳索后，三根绕线轴均可向外抽出 10 mm。改版要分别处理孔位、反向止退与预紧锁定。</span></p>
     </article>
     <article>
-      <figure class="photo"><img src="e-motor.webp" loading="lazy" alt="Actuator envelope">
-        <figcaption><b>P.05–06</b> <span data-zh="候选执行器安装包络" data-en="Candidate actuator envelope">候选执行器安装包络</span></figcaption></figure>
-      <h3><span data-zh="装得进去，还要能拧紧" data-en="Access after assembly">装得进去，还要能拧紧</span></h3>
-      <p><span data-zh="13 个紧固点中有两处直线工具通道受阻。托架只按候选外形布置，输出端用圆柱简化。需重排安装顺序，复核电机尺寸、输出接口和线束出口。" data-en="Two of 13 fastener paths are obstructed. The bracket follows a candidate housing with a cylindrical output placeholder. Review the assembly order, motor size, coupling and wiring clearance.">13 个紧固点中有两处直线工具通道受阻。托架只按候选外形布置，输出端用圆柱简化。需重排安装顺序，复核电机尺寸、输出接口和线束出口。</span></p>
+      <figure class="photo"><img src="r6-motor.webp" loading="lazy" alt="R6 · Servo and drum">
+        <figcaption><b>R6</b> <span data-zh="改版后的舵机与主轮" data-en="Revised servo and drum">改版后的舵机与主轮</span></figcaption></figure>
+      <h3><span data-zh="从工具避让到双接口支架" data-en="Access and the new bracket">从工具避让到双接口支架</span></h3>
+      <p><span data-zh="前版 13 个紧固点中，有两处工具通道受阻。图中的 R6 支架已让出双接口位置，实际插头卡扣、线束弯折与拧紧空间仍需试装确认。" data-en="Two of the 13 tool paths were blocked in the earlier design. The R6 bracket shown here clears both sockets in CAD. Latches, cable bends and tool access still need a fit check.">前版 13 个紧固点中，有两处工具通道受阻。图中的 R6 支架已让出双接口位置，实际插头卡扣、线束弯折与拧紧空间仍需试装确认。</span></p>
     </article>
   </div>
   <div class="estimate"><div><b class="mono"><span data-zh="条件估算 · P.06" data-en="Conditional estimate · P.06">条件估算 · P.06</span></b><strong>0.236–0.386 N·m</strong></div>
@@ -203,6 +203,29 @@
   <div class="shell block">
     <div class="kicker mono"><b>04</b>JUNIPER / 2026.12.13</div><h2><span data-zh="前版评审记录" data-en="Prior design review">前版评审记录</span></h2>
     <p><span data-zh="以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 7,021 对，未检出正体积干涉。下表不代表 R6 的验收进度。" data-en="These 12 findings and proposed actions refer to the 13 December Juniper D model. All 119 solids were valid on reimport. Screening 7,021 pairs in the saved pose found no volume overlap. These are historical findings, separate from R6 acceptance.">以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 7,021 对，未检出正体积干涉。下表不代表 R6 的验收进度。</span></p>
+    <details class="history">
+      <summary><span data-zh="12 月 13 日前版运动演示" data-en="Motion study · 13 December">12 月 13 日前版运动演示</span></summary>
+      <section id="motion" class="night">
+  <div class="shell block split">
+    <div class="simulation">
+      <div id="model"><img hidden data-src="e-inside.webp" alt="Wrist differential"></div>
+      <div class="transport"><button id="play" aria-label="播放 / Play">▶</button><input type="range" min="0" max="1000" value="0" aria-label="演示进度 / Motion progress"><button id="reset" aria-label="复位 / Reset">↺</button></div>
+      <div class="modes"><button aria-pressed="true"><span data-zh="整机" data-en="Assembly">整机</span></button><button aria-pressed="false"><span data-zh="透视腕部" data-en="Inside wrist">透视腕部</span></button><button aria-pressed="false"><span data-zh="指尖视角" data-en="Fingertips">指尖视角</span></button></div>
+      <div class="stages"><button data-pose="0" aria-pressed="true"><span data-zh="张开" data-en="Open">张开</span></button><button data-pose="1" aria-pressed="false"><span data-zh="A 接触" data-en="A stops">A 接触</span></button><button data-pose="2" aria-pressed="false"><span data-zh="B 接触" data-en="B stops">B 接触</span></button><button data-pose="3" aria-pressed="false"><span data-zh="C 接触" data-en="C stops">C 接触</span></button></div>
+    </div>
+    <div class="controls">
+      <div class="kicker mono"><b>D</b>JUNIPER / 2026.12.13</div><h3><span data-zh="前版差动演示" data-en="Earlier differential study">前版差动演示</span></h3>
+      <p><span data-zh="这是改版前的数字样机，读数仅对应旧构型。以偏心圆柱为例，拖动进度条或切换接触阶段，观察一根手指停下后，另两路如何继续运动。" data-en="This study uses the earlier geometry and its original values. Scrub through closure around an offset cylinder. Watch how the remaining outputs move after the first finger stops.">这是改版前的数字样机，读数仅对应旧构型。以偏心圆柱为例，拖动进度条或切换接触阶段，观察一根手指停下后，另两路如何继续运动。</span></p>
+      <div class="demo-label mono"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 1V7M12 17V23M1 12H7M17 12H23M12 4A8 8 0 1 1 11.99 4"/></svg> <span data-zh="12.13 前版运动示意" data-en="13 DEC · Earlier model">12.13 前版运动示意</span> &nbsp; / &nbsp; Ø34 mm</div>
+      <p class="note" id="status" aria-live="polite"></p>
+      <div class="read"><span data-zh="演示收绳" data-en="Model take-up">演示收绳</span> <b id="prior-travel">0.00 mm</b><span data-zh="卷轮转角" data-en="Drum">卷轮转角</span> <b id="turn">0.0°</b></div>
+      <div class="channels"><div>A<meter min="0" max="9" aria-label="A"></meter><output></output></div><div>B<meter min="0" max="9" aria-label="B"></meter><output></output></div><div>C<meter min="0" max="9" aria-label="C"></meter><output></output></div></div>
+      <small><span data-zh="拖动模型旋转，双击恢复视角。A、B、C 为绕线轴的演示位移。关节按假设联动，未求解绳索弹性和抓持力。所有读数仅供观察运动关系。" data-en="Drag to rotate. Double-click to reset. A, B and C show simulated winder travel. This assumed joint coupling omits elasticity and grip force. The readings are illustrative only.">拖动模型旋转，双击恢复视角。A、B、C 为绕线轴的演示位移。关节按假设联动，未求解绳索弹性和抓持力。所有读数仅供观察运动关系。</span></small>
+      <a class="text-link" data-case href="engineering.html#travel"><span data-zh="为何收绳量仍需标定" data-en="Why the travel needs calibration">为何收绳量仍需标定</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+    </div>
+  </div>
+</section>
+    </details>
     <div class="filters"><button data-filter="-1" aria-pressed="true"><span data-zh="全部" data-en="All">全部</span> <b>12</b></button><button data-filter="0" aria-pressed="false"><span data-zh="加工前" data-en="Before machining">加工前</span> <b>04</b></button><button data-filter="1" aria-pressed="false"><span data-zh="出图前" data-en="Before drawings">出图前</span> <b>07</b></button><button data-filter="2" aria-pressed="false"><span data-zh="联调前" data-en="Before integration">联调前</span> <b>01</b></button></div>
     <div class="register">
       <details data-phase="0" open>

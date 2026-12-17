@@ -44,7 +44,7 @@
 </svg></h1>
       <h2><span data-zh="三指自适应夹爪" data-en="Three-finger adaptive gripper">三指自适应夹爪</span></h2>
       <p><span data-zh="一台舵机拉动主绳，两级杠杆把行程分给三指。R6 首版零件已于 12 月 16 日下单，等待到货试装。" data-en="One servo pulls the main tendon. Two levers distribute travel across three fingers. R6 parts were ordered on 16 December. Assembly is pending.">一台舵机拉动主绳，两级杠杆把行程分给三指。R6 首版零件已于 12 月 16 日下单，等待到货试装。</span></p>
-      <div class="actions"><a class="primary" data-case href="engineering.html"><span data-zh="工程档案" data-en="Engineering archive">工程档案</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a><a href="#motion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M6 4 19 12 6 20Z"/></svg> <span data-zh="运动演示" data-en="Motion study">运动演示</span></a></div>
+      <div class="actions"><a class="primary" data-case href="engineering.html"><span data-zh="工程档案" data-en="Engineering archive">工程档案</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a><a href="#motion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M6 4 19 12 6 20Z"/></svg> <span data-zh="爆炸装配" data-en="Exploded view">爆炸装配</span></a></div>
     </div>
     <figure class="plate">
       <div class="render">
@@ -75,8 +75,8 @@
   <nav class="sequence" aria-label="章节 / Chapters"><div class="shell">
     <a href="#overview" aria-current="location"><b>00</b><span data-zh="概览" data-en="Overview">概览</span></a>
     <a href="#architecture"><b>01</b><span data-zh="机械架构" data-en="Architecture">机械架构</span></a>
-    <a href="#motion"><b>02</b><span data-zh="差动机构" data-en="Differential">差动机构</span></a>
-    <a href="#process"><b>03</b><span data-zh="工程研发" data-en="Development">工程研发</span></a>
+    <a href="#motion"><b>02</b><span data-zh="爆炸装配" data-en="Assembly">爆炸装配</span></a>
+    <a href="#process"><b>03</b><span data-zh="零件总览" data-en="Parts">零件总览</span></a>
     <a href="#validation"><b>04</b><span data-zh="验证计划" data-en="Validation">验证计划</span></a>
   </div></nav>
 <section id="architecture" class="block shell split">
@@ -99,54 +99,56 @@
   </figure>
 </section>
 <section id="motion" class="night">
-  <div class="shell block split">
-    <div class="simulation">
-      <div id="model"><img hidden src="e-inside.webp" alt="Wrist differential"></div>
-      <div class="transport"><button id="play" aria-label="播放 / Play">▶</button><input type="range" min="0" max="1000" value="0" aria-label="演示进度 / Motion progress"><button id="reset" aria-label="复位 / Reset">↺</button></div>
-      <div class="modes"><button aria-pressed="true"><span data-zh="整机" data-en="Assembly">整机</span></button><button aria-pressed="false"><span data-zh="透视腕部" data-en="Inside wrist">透视腕部</span></button><button aria-pressed="false"><span data-zh="指尖视角" data-en="Fingertips">指尖视角</span></button></div>
-      <div class="stages"><button data-pose="0" aria-pressed="true"><span data-zh="张开" data-en="Open">张开</span></button><button data-pose="1" aria-pressed="false"><span data-zh="A 接触" data-en="A stops">A 接触</span></button><button data-pose="2" aria-pressed="false"><span data-zh="B 接触" data-en="B stops">B 接触</span></button><button data-pose="3" aria-pressed="false"><span data-zh="C 接触" data-en="C stops">C 接触</span></button></div>
+  <div class="shell block assembly-bench">
+    <div class="explorer">
+      <div class="bench-top mono"><span>R6　/　STEP</span><span>098　SOLIDS</span></div>
+      <div id="model"><img src="r6-exploded.webp" alt="R6 爆炸图 / R6 exploded view" loading="lazy"></div>
+      <div class="transport" inert>
+        <button id="play" aria-label="播放 / Play">▶</button>
+        <input type="range" min="0" max="1000" value="0" step="1" aria-label="装配进度 / Assembly progress">
+        <output class="mono">0%</output>
+        <button id="reset" aria-label="复位 / Reset">↺</button>
+      </div>
+      <div class="modes" inert><button aria-pressed="true"><span data-zh="斜视" data-en="Oblique">斜视</span></button><button aria-pressed="false"><span data-zh="侧视" data-en="Side">侧视</span></button><button aria-pressed="false"><span data-zh="指端" data-en="End view">指端</span></button></div>
     </div>
     <div class="controls">
-      <div class="kicker mono"><b>02</b>DIFFERENTIAL MECHANISM</div><h2><span data-zh="一根主绳，三路行程" data-en="One input, three outputs">一根主绳，三路行程</span></h2>
-      <p><span data-zh="这是改版前的数字样机，读数仅对应旧构型。以偏心圆柱为例，拖动进度条或切换接触阶段，观察一根手指停下后，另两路如何继续运动。" data-en="This study uses the earlier geometry and its original values. Scrub through closure around an offset cylinder. Watch how the remaining outputs move after the first finger stops.">这是改版前的数字样机，读数仅对应旧构型。以偏心圆柱为例，拖动进度条或切换接触阶段，观察一根手指停下后，另两路如何继续运动。</span></p>
-      <div class="demo-label mono"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 1V7M12 17V23M1 12H7M17 12H23M12 4A8 8 0 1 1 11.99 4"/></svg> <span data-zh="12.13 前版运动示意" data-en="13 DEC · Earlier model">12.13 前版运动示意</span> &nbsp; / &nbsp; Ø34 mm</div>
-      <p class="note" id="status" aria-live="polite"></p>
-      <div class="read"><span data-zh="演示收绳" data-en="Model take-up">演示收绳</span> <b id="travel">0.00 mm</b><span data-zh="卷轮转角" data-en="Drum">卷轮转角</span> <b id="turn">0.0°</b></div>
-      <div class="channels"><div>A<meter min="0" max="9" aria-label="A"></meter><output></output></div><div>B<meter min="0" max="9" aria-label="B"></meter><output></output></div><div>C<meter min="0" max="9" aria-label="C"></meter><output></output></div></div>
-      <small><span data-zh="拖动模型旋转，双击恢复视角。A、B、C 为绕线轴的演示位移。关节按假设联动，未求解绳索弹性和抓持力。所有读数仅供观察运动关系。" data-en="Drag to rotate. Double-click to reset. A, B and C show simulated winder travel. This assumed joint coupling omits elasticity and grip force. The readings are illustrative only.">拖动模型旋转，双击恢复视角。A、B、C 为绕线轴的演示位移。关节按假设联动，未求解绳索弹性和抓持力。所有读数仅供观察运动关系。</span></small>
-      <a class="text-link" data-case href="engineering.html#travel"><span data-zh="为何收绳量仍需标定" data-en="Why the travel needs calibration">为何收绳量仍需标定</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+      <div class="kicker mono"><b>02</b>EXPLODED VIEW</div><h2><span data-zh="爆炸装配" data-en="Exploded assembly">爆炸装配</span></h2>
+      <p><span data-zh="从两级杠杆向外看，三路腱绳如何共用一个驱动？按组装回零件，观察从卷轮到指尖的传动结构。" data-en="How do three tendons share a drive? Bring the parts together in four groups and follow the mechanism from drum to fingertips.">从两级杠杆向外看，三路腱绳如何共用一个驱动？按组装回零件，观察从卷轮到指尖的传动结构。</span></p>
+      <div class="assembly-steps">
+        <button data-step="0" aria-pressed="true" disabled><b>01</b><span data-zh="差动与导向" data-en="Differential">差动与导向</span><i>25%</i></button><button data-step="1" aria-pressed="false" disabled><b>02</b><span data-zh="掌盘与框架" data-en="Frame">掌盘与框架</span><i>50%</i></button><button data-step="2" aria-pressed="false" disabled><b>03</b><span data-zh="三指与扭簧" data-en="Fingers">三指与扭簧</span><i>75%</i></button><button data-step="3" aria-pressed="false" disabled><b>04</b><span data-zh="舵机与卷轮" data-en="Drive">舵机与卷轮</span><i>100%</i></button>
+      </div>
+      <div class="phase-notes"><p><span data-zh="两级杠杆连接三根绕线轴。双轴导向限制连接件的侧向摆动。" data-en="Two levers link three winders. Twin guides constrain the carriage.">两级杠杆连接三根绕线轴。双轴导向限制连接件的侧向摆动。</span></p><p hidden><span data-zh="将三块外弓支撑板两端的凸台与定位槽对齐，两端板内距为 65 mm。" data-en="The three bowed supports locate in the plates, with 65 mm between the inner faces.">将三块外弓支撑板两端的凸台与定位槽对齐，两端板内距为 65 mm。</span></p><p hidden><span data-zh="每指连接两个指节和两只回位扭簧。图中为折弯脚模型，直脚试样待试装。" data-en="Each finger has two links and two return springs. CAD shows bent legs. Straight-leg samples still need fitting.">每指连接两个指节和两只回位扭簧。图中为折弯脚模型，直脚试样待试装。</span></p><p hidden><span data-zh="支架连接电机安装板，卷轮收放主绳。实际舵盘接口和线束空间待核对。" data-en="The bracket joins the servo to the plate. The drum winds the main tendon. Horn fit and cable clearance await a physical check.">支架连接电机安装板，卷轮收放主绳。实际舵盘接口和线束空间待核对。</span></p></div>
+      <div class="directions" inert>
+        <button data-go="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M6 4 19 12 6 20Z"/></svg> <span data-zh="装配" data-en="Assemble">装配</span></button>
+        <button data-go="-1"><span data-zh="分解" data-en="Explode">分解</span> ↗</button>
+      </div>
+      <small class="bench-help"><span data-zh="拖动旋转，双击复位。分解路径仅示意结构关系，未验证实际装配顺序或运动间隙。" data-en="Drag to rotate. Double-click to reset the view. Paths illustrate part relationships. Assembly order and clearances are unverified.">拖动旋转，双击复位。分解路径仅示意结构关系，未验证实际装配顺序或运动间隙。</span></small>
+      <small class="static-note" hidden><span data-zh="显示 R6 静态爆炸图。下方可查看全部零件。" data-en="Static R6 exploded view. All bodies are shown in the parts layout below.">显示 R6 静态爆炸图。下方可查看全部零件。</span></small>
     </div>
   </div>
 </section>
 <section id="process" class="block shell">
-  <div class="row"><div class="kicker mono"><b>03</b>ENGINEERING DEVELOPMENT</div><h2><span data-zh="从腕部构型到首版下单" data-en="From wrist studies to R6">从腕部构型到首版下单</span></h2>
-  <a class="text-link" data-case href="engineering.html"><span data-zh="阅读工程档案" data-en="Read the review">阅读工程档案</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a></div>
-  <div class="form-study">
-    <div class="form-tools">
-      <h3><span data-zh="同一机构，三种腕部构型" data-en="One mechanism, three wrist studies">同一机构，三种腕部构型</span></h3>
-      <div class="angles"><button data-view="main" aria-pressed="true"><span data-zh="整机" data-en="Full view">整机</span></button><button data-view="front" aria-pressed="false"><span data-zh="指端侧" data-en="Finger side">指端侧</span></button></div>
-    </div>
-    <div class="forms">
-      <figure>
-        <img loading="lazy" src="form-1-main.webp" alt="开放桁架 / Open truss">
-        <figcaption><b>01</b> <span data-zh="开放桁架" data-en="Open truss">开放桁架</span></figcaption></figure><figure>
-        <img loading="lazy" src="form-2-main.webp" alt="圆弧外壳 / Halo">
-        <figcaption><b>02</b> <span data-zh="圆弧外壳" data-en="Halo">圆弧外壳</span></figcaption></figure><figure>
-        <img loading="lazy" src="form-3-main.webp" alt="折面护甲 / Facet">
-        <figcaption><b>03</b> <span data-zh="折面护甲" data-en="Facet">折面护甲</span></figcaption></figure>
-    </div>
-    <p><span data-zh="12 月 13 日的三种外观研究中，开放桁架最方便观察传动。R6 保留了开放结构，把直立支撑改成外弓，给差动杠杆留出摆动空间。首批打印件采用哑黑、浅灰和安全橙。" data-en="Of the three concepts studied on 13 December, the open truss offered the clearest view of the drive. R6 bows the supports outward for lever clearance. The first prints use matte black, light grey and safety orange.">12 月 13 日的三种外观研究中，开放桁架最方便观察传动。R6 保留了开放结构，把直立支撑改成外弓，给差动杠杆留出摆动空间。首批打印件采用哑黑、浅灰和安全橙。</span></p>
+  <div class="row"><div class="kicker mono"><b>03</b>PARTS LAYOUT</div><h2><span data-zh="零件全景" data-en="Parts layout">零件全景</span></h2>
+    <a class="text-link" href="r6-layout.webp" target="_blank" rel="noopener"><span data-zh="查看原图" data-en="Full resolution">查看原图</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
   </div>
+  <div class="layout-tabs"><button data-zone="0" aria-pressed="true"><span data-zh="全部" data-en="All">全部</span><b>98</b></button><button data-zone="1" aria-pressed="false"><span data-zh="框架" data-en="Frame">框架</span><b>17</b></button><button data-zone="2" aria-pressed="false"><span data-zh="手指" data-en="Fingers">手指</span><b>27</b></button><button data-zone="3" aria-pressed="false"><span data-zh="差动" data-en="Differential">差动</span><b>25</b></button><button data-zone="4" aria-pressed="false"><span data-zh="驱动" data-en="Drive">驱动</span><b>29</b></button></div>
+  <figure class="layout-figure">
+    <div class="layout-window" data-focus="0">
+      <img src="r6-layout.webp" loading="lazy" width="3968" height="2336" alt="R6 全部 98 个 STEP 实体 / All 98 STEP bodies">
+      <button data-zoom="1" aria-label="框架 / Frame"><b><span>01 </span>＋</b></button><button data-zoom="2" aria-label="手指 / Fingers"><b><span>02 </span>＋</b></button><button data-zoom="3" aria-label="差动 / Differential"><b><span>03 </span>＋</b></button><button data-zoom="4" aria-label="驱动 / Drive"><b><span>04 </span>＋</b></button>
+      <button class="layout-back" hidden>← <span data-zh="全部" data-en="All">全部</span></button>
+    </div>
+    <figcaption aria-live="polite"><div><b>R6 / 98</b><span data-zh="整机按 STEP 实体逐一铺开，含 11 种、19 件打印件。图中未建模的腱绳不计入。" data-en="All STEP bodies, including 19 prints of 11 designs. The unmodelled tendons are excluded.">整机按 STEP 实体逐一铺开，含 11 种、19 件打印件。图中未建模的腱绳不计入。</span></div><div hidden><b>01 / 17</b><span data-zh="掌盘、电机安装板、三块外弓支撑板，以及两端的螺钉和平垫。" data-en="Palm, motor plate, three bowed supports, screws and washers.">掌盘、电机安装板、三块外弓支撑板，以及两端的螺钉和平垫。</span></div><div hidden><b>02 / 27</b><span data-zh="三行分别对应三根手指，含近指节、远指节、铰轴、卡簧、压绳螺钉和扭簧。" data-en="One row per finger, with two links, pins, clips, set screws and return springs.">三行分别对应三根手指，含近指节、远指节、铰轴、卡簧、压绳螺钉和扭簧。</span></div><div hidden><b>03 / 25</b><span data-zh="两根导向轴、两级杠杆、传动连接件、三根绕线轴及其紧固件。" data-en="Two guide rods, two levers, a carriage, three winders and their hardware.">两根导向轴、两级杠杆、传动连接件、三根绕线轴及其紧固件。</span></div><div hidden><b>04 / 29</b><span data-zh="舵机支架、舵机模型中的各个实体、卷线轮与紧固件。" data-en="Servo bracket, individual servo bodies, drum and fasteners.">舵机支架、舵机模型中的各个实体、卷线轮与紧固件。</span></div></figcaption>
+  </figure>
+  <p class="body-count"><span data-zh="98 是 STEP 中可分开的实体数。SolidWorks 装配记录按组件实例统计为 106，两者都不能直接用作采购数量。" data-en="The STEP contains 98 solids. The SolidWorks record counts 106 component instances. Neither count is a purchase quantity.">98 是 STEP 中可分开的实体数。SolidWorks 装配记录按组件实例统计为 106，两者都不能直接用作采购数量。</span></p>
   <div class="twins">
     <article>
-      <figure class="photo"><img src="r6-truss.webp" alt="R6 · 外弓支撑 / Bowed supports" loading="lazy"></figure>
       <div class="kicker mono"><b>A</b>R1 — R4 / GUIDES</div>
       <h3><span data-zh="让出摆角，留下 1 mm" data-en="One millimetre before the stop">让出摆角，留下 1 mm</span></h3>
       <p><span data-zh="R2 将连接件横板从 25 mm 缩到 16 mm，避让一级杠杆。R3 加入导向腰孔，R4 把工作终点设在 12 mm，距离机械限位还剩 1 mm。" data-en="R2 shortened the crosspiece from 25 to 16 mm to clear the first lever. R3 added a guide slot. R4 set the working stroke at 12 mm, leaving 1 mm before the stop.">R2 将连接件横板从 25 mm 缩到 16 mm，避让一级杠杆。R3 加入导向腰孔，R4 把工作终点设在 12 mm，距离机械限位还剩 1 mm。</span></p>
       <a class="text-link" data-case href="engineering.html#limits"><span data-zh="查看行程边界" data-en="Check the stops">查看行程边界</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
     </article>
     <article>
-      <figure class="photo"><img src="r6-face.webp" alt="R6 · 手指回位 / Finger return" loading="lazy"></figure>
       <div class="kicker mono"><b>B</b>R5 — R6 / RETURN</div>
       <h3><span data-zh="绳路对中后，手指怎么张开？" data-en="What opens the fingers?">绳路对中后，手指怎么张开？</span></h3>
       <p><span data-zh="R5 消除了驱动与差动之间的 8 mm 偏置。R6 在六个关节布置回位扭簧。模型为折弯脚，订购的是直脚试样，松绳后能否回位要等单指试装。" data-en="R5 removed an 8 mm offset between the drive and differential. R6 added six return springs. The model uses bent legs. The straight-leg samples on order need a one-finger return test.">R5 消除了驱动与差动之间的 8 mm 偏置。R6 在六个关节布置回位扭簧。模型为折弯脚，订购的是直脚试样，松绳后能否回位要等单指试装。</span></p>
@@ -162,7 +164,7 @@
       <p><span data-zh="首版试制包含 11 种、共 19 件打印件。R6 装配记录在 0、12、13 mm 三个姿态下均未检出体积重叠。" data-en="The first order includes 19 printed parts across 11 designs. The R6 assembly record reports no volume overlap at 0, 12 or 13 mm.">首版试制包含 11 种、共 19 件打印件。R6 装配记录在 0、12、13 mm 三个姿态下均未检出体积重叠。</span></p>
       <h3><span data-zh="待装配 · 实物验证尚未开始" data-en="Pending · Assembly and tests">待装配 · 实物验证尚未开始</span></h3>
       <p><span data-zh="三处静态检查不能覆盖连续运动。扭簧回位、差动分配、实际夹持力和 100 g 提起目标均待实测。" data-en="Three static checks cannot cover continuous motion. Spring return, load sharing, grip force and the 100 g lift target all await testing.">三处静态检查不能覆盖连续运动。扭簧回位、差动分配、实际夹持力和 100 g 提起目标均待实测。</span></p>
-      <a class="text-link" data-case href="engineering.html#issues"><span data-zh="回看 12 月 13 日评审清单" data-en="Review the 13 December issue log">回看 12 月 13 日评审清单</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+      <a class="text-link" data-case href="engineering.html#assembly"><span data-zh="查看 R6 试装清单" data-en="Review R6 fit checks">查看 R6 试装清单</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
     </div>
     <div class="road">
       <div class="mono"><span data-zh="后续计划 · 尚待开展" data-en="Planned tests · Not yet performed">后续计划 · 尚待开展</span></div>
@@ -179,5 +181,5 @@
   </footer>
 </div>
 <script type="module" src="reader.js"></script>
-<script type="module" src="arm.js"></script>
+<script type="module" src="r6-viewer.js"></script>
 </body></html>

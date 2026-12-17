@@ -56,35 +56,71 @@ try {
       await p.locator('#part-'+name).evaluate(img=>img.decode());
       assert.equal(await p.locator('.study img:visible').count(),1);
     }
+    assert.equal(await p.locator('.forms,main img:not([src^="r6-"])').count(),0);
+    assert.equal(await p.locator('#model').getAttribute('data-bodies'),'98');
     await open('motion');
+    const pose = v=>p.waitForFunction(v=>document.querySelector('#model').dataset.pose===String(v) && document.querySelector('#play').textContent==='▶',v);
+    await pose(0);
+    await shot('exploded');
     await p.locator('#play').click();
     await p.waitForFunction(()=>document.querySelector('.transport input').valueAsNumber>10);
     await p.locator('#play').click();
-    for (const i of [1,2,3]) {
-      await p.locator('[data-pose="'+i+'"]').click();
-      await p.waitForFunction(i=>document.querySelectorAll('.channels .hit').length===i,i);
+    for (let i=0;i<4;i++) {
+      await p.locator('[data-step]').nth(i).click();
+      await pose(250*(i+1));
+      assert.equal(await p.locator('[data-step].seated').count(),i+1);
     }
-    assert.equal(await p.locator('#travel').textContent(),'6.13 mm');
-    assert.deepEqual(await p.locator('.channels output').allTextContents(),['3.89 mm','6.50 mm','8.09 mm']);
-    for (const i of [1,2,0]) await p.locator('.modes button').nth(i).click();
-    await shot('motion');
+    await shot('assembled');
+    await p.locator('[data-go="-1"]').click();
+    await p.waitForFunction(()=>document.querySelector('.transport input').valueAsNumber<990);
+    await p.locator('#play').click();
+    await p.locator('.transport input').press('Home');
+    await pose(0);
+    await p.locator('.transport input').press('End');
+    await pose(1000);
+    for(const i of [1,2,0]) await p.locator('.modes button').nth(i).click();
     await p.locator('#reset').click();
-    await p.waitForFunction(()=>document.querySelector('#travel').textContent==='0.00 mm');
+    await pose(0);
     await open('process');
-    await p.locator('[data-view=front]').click();
-    await p.locator('.forms img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
-    assert.equal(await p.locator('.forms img[src$="front.webp"]').count(),3);
-    await p.locator('[data-view=main]').click();
+    const layout = p.locator('.layout-window');
+    assert.equal(await layout.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth}),3968);
+    await shot('layout');
+    for(let i=1;i<=4;i++){
+      await p.locator('[data-zoom="'+i+'"]').click();
+      assert.equal(await layout.getAttribute('data-focus'),String(i));
+      assert.equal(await p.locator('[data-zone="'+i+'"]').getAttribute('aria-pressed'),'true');
+      await p.locator('.layout-back').click();
+    }
+    await p.locator('[data-zone="3"]').click();
+    assert.equal(await layout.getAttribute('data-focus'),'3');
+    await shot('detail');
+    await p.reload();
+    await p.waitForSelector('#model[data-state=ready]');
+    await p.waitForFunction(()=>{
+      const top=document.querySelector('#process').getBoundingClientRect().top;
+      return document.querySelector('.sequence [aria-current]')?.hash==='#process'
+        && Math.abs(top-document.querySelector('.sequence').getBoundingClientRect().bottom)<2;
+    });
+    await validate(p,'en');
     await open('validation');
     assert.equal(await p.locator('.road li').count(),4);
     await p.locator('#validation a').click();
-    await p.waitForURL('**/engineering.html?lang=en#issues');
+    await p.waitForURL('**/engineering.html?lang=en#assembly');
+    await open('issues');
     await validate(p,'en');
     for (const [phase,count] of [[0,4],[1,7],[2,1],[-1,12]]) {
       await p.locator('[data-filter="'+phase+'"]').click();
-      assert.equal(await p.locator('details:visible').count(), count);
+      assert.equal(await p.locator('.register details:visible').count(), count);
     }
-    await p.locator('details summary').last().click();
+    await p.locator('.register details summary').last().click();
+    assert.equal(await p.locator('.history canvas').count(),0);
+    await p.locator('.history summary').click();
+    await p.waitForSelector('.history #model canvas');
+    await p.locator('[data-pose="3"]').click();
+    await p.waitForFunction(()=>document.querySelectorAll('.channels .hit').length===3);
+    assert.equal(await p.locator('#prior-travel').textContent(),'6.13 mm');
+    assert.deepEqual(await p.locator('.channels output').allTextContents(),['3.89 mm','6.50 mm','8.09 mm']);
+    await p.locator('.history summary').click();
     await language(p,'zh');
     await validate(p,'zh');
     await open('scope');
@@ -143,9 +179,9 @@ try {
     await p.close();
   }
   const fallback = await browser.newPage({serviceWorkers:'block'});
-  await fallback.route('**/arm.bin',route=>route.abort());
+  await fallback.route('**/r6-bodies.bin',route=>route.abort());
   await fallback.goto(origin+'/cases/arm/index.html?lang=en');
-  await fallback.waitForSelector('body[data-project-ready=ready] #model img:visible');
+  await fallback.waitForSelector('body[data-project-ready=ready] #model[data-state=static] img:visible');
   await validate(fallback,'en');
   assert.equal(await fallback.locator('#play').isVisible(),false);
   console.log('Model unavailable: static fallback passed');

@@ -17,7 +17,7 @@ const play = icon('M6 4 19 12 6 20Z');
 const target = icon('M12 1V7M12 17V23M1 12H7M17 12H23M12 4A8 8 0 1 1 11.99 4');
 const product = [
   ['overview','概览','Overview'], ['architecture','机械架构','Architecture'],
-  ['motion','差动机构','Differential'], ['process','工程研发','Development'], ['validation','验证计划','Validation'],
+  ['motion','爆炸装配','Assembly'], ['process','零件总览','Parts'], ['validation','验证计划','Validation'],
 ];
 const archive = [
   ['scope','首版试制','First build'], ['travel','绳长分析','Tendon travel'], ['limits','运动边界','Limits'],
@@ -67,7 +67,7 @@ function end(isArchive) {
   </footer>
 </div>
 <script type="module" src="reader.js"></script>
-${isArchive ? '' : '<script type="module" src="arm.js"></script>'}
+${isArchive ? '' : '<script type="module" src="r6-viewer.js"></script>'}
 </body></html>
 `;
 }
@@ -124,7 +124,7 @@ const overview = `${start(false)}
       <h2>${t('三指自适应夹爪','Three-finger adaptive gripper')}</h2>
       <p>${t('一台舵机拉动主绳，两级杠杆把行程分给三指。R6 首版零件已于 12 月 16 日下单，等待到货试装。',
         'One servo pulls the main tendon. Two levers distribute travel across three fingers. R6 parts were ordered on 16 December. Assembly is pending.')}</p>
-      <div class="actions">${primary('engineering.html','工程档案','Engineering archive')}<a href="#motion">${play} ${t('运动演示','Motion study')}</a></div>
+      <div class="actions">${primary('engineering.html','工程档案','Engineering archive')}<a href="#motion">${play} ${t('爆炸装配','Exploded view')}</a></div>
     </div>
     <figure class="plate">
       <div class="render">
@@ -164,21 +164,21 @@ ${index(product)}
     <figcaption class="mono">R6 CAD &nbsp; / &nbsp; <span id="part-number">01</span> — 04</figcaption>
   </figure>
 </section>`;
-const motion = `<section id="motion" class="night">
+const previousMotion = `<section id="motion" class="night">
   <div class="shell block split">
     <div class="simulation">
-      <div id="model"><img hidden src="e-inside.webp" alt="Wrist differential"></div>
+      <div id="model"><img hidden data-src="e-inside.webp" alt="Wrist differential"></div>
       <div class="transport"><button id="play" aria-label="播放 / Play">▶</button><input type="range" min="0" max="1000" value="0" aria-label="演示进度 / Motion progress"><button id="reset" aria-label="复位 / Reset">↺</button></div>
       <div class="modes">${[['整机','Assembly'],['透视腕部','Inside wrist'],['指尖视角','Fingertips']].map((label,i)=>`<button aria-pressed="${!i}">${t(...label)}</button>`).join('')}</div>
       <div class="stages">${[['张开','Open'],['A 接触','A stops'],['B 接触','B stops'],['C 接触','C stops']].map(([zh,en],i)=>`<button data-pose="${i}" aria-pressed="${i===0}">${t(zh,en)}</button>`).join('')}</div>
     </div>
     <div class="controls">
-      ${heading(2,'DIFFERENTIAL MECHANISM','一根主绳，三路行程','One input, three outputs')}
+      ${kicker('D','JUNIPER / 2026.12.13')}<h3>${t('前版差动演示','Earlier differential study')}</h3>
       <p>${t('这是改版前的数字样机，读数仅对应旧构型。以偏心圆柱为例，拖动进度条或切换接触阶段，观察一根手指停下后，另两路如何继续运动。',
         'This study uses the earlier geometry and its original values. Scrub through closure around an offset cylinder. Watch how the remaining outputs move after the first finger stops.')}</p>
       <div class="demo-label mono">${target} ${t('12.13 前版运动示意','13 DEC · Earlier model')} &nbsp; / &nbsp; Ø34 mm</div>
       <p class="note" id="status" aria-live="polite"></p>
-      <div class="read">${t('演示收绳','Model take-up')} <b id="travel">0.00 mm</b>${t('卷轮转角','Drum')} <b id="turn">0.0°</b></div>
+      <div class="read">${t('演示收绳','Model take-up')} <b id="prior-travel">0.00 mm</b>${t('卷轮转角','Drum')} <b id="turn">0.0°</b></div>
       <div class="channels">${['A','B','C'].map(id=>`<div>${id}<meter min="0" max="9" aria-label="${id}"></meter><output></output></div>`).join('')}</div>
       <small>${t('拖动模型旋转，双击恢复视角。A、B、C 为绕线轴的演示位移。关节按假设联动，未求解绳索弹性和抓持力。所有读数仅供观察运动关系。',
         'Drag to rotate. Double-click to reset. A, B and C show simulated winder travel. This assumed joint coupling omits elasticity and grip force. The readings are illustrative only.')}</small>
@@ -187,31 +187,70 @@ const motion = `<section id="motion" class="night">
   </div>
 </section>`;
 
-const progress = `<section id="process" class="block shell">
-  <div class="row">${heading(3,'ENGINEERING DEVELOPMENT','从腕部构型到首版下单','From wrist studies to R6')}
-  ${rail('engineering.html','阅读工程档案','Read the review')}</div>
-  <div class="form-study">
-    <div class="form-tools">
-      <h3>${t('同一机构，三种腕部构型','One mechanism, three wrist studies')}</h3>
-      <div class="angles"><button data-view="main" aria-pressed="true">${t('整机','Full view')}</button><button data-view="front" aria-pressed="false">${t('指端侧','Finger side')}</button></div>
+const stations = [
+  ['差动与导向','Differential','两级杠杆连接三根绕线轴。双轴导向限制连接件的侧向摆动。','Two levers link three winders. Twin guides constrain the carriage.'],
+  ['掌盘与框架','Frame','将三块外弓支撑板两端的凸台与定位槽对齐，两端板内距为 65 mm。','The three bowed supports locate in the plates, with 65 mm between the inner faces.'],
+  ['三指与扭簧','Fingers','每指连接两个指节和两只回位扭簧。图中为折弯脚模型，直脚试样待试装。','Each finger has two links and two return springs. CAD shows bent legs. Straight-leg samples still need fitting.'],
+  ['舵机与卷轮','Drive','支架连接电机安装板，卷轮收放主绳。实际舵盘接口和线束空间待核对。','The bracket joins the servo to the plate. The drum winds the main tendon. Horn fit and cable clearance await a physical check.'],
+];
+const motion = `<section id="motion" class="night">
+  <div class="shell block assembly-bench">
+    <div class="explorer">
+      <div class="bench-top mono"><span>R6　/　STEP</span><span>098　SOLIDS</span></div>
+      <div id="model"><img src="r6-exploded.webp" alt="R6 爆炸图 / R6 exploded view" loading="lazy"></div>
+      <div class="transport" inert>
+        <button id="play" aria-label="播放 / Play">▶</button>
+        <input type="range" min="0" max="1000" value="0" step="1" aria-label="装配进度 / Assembly progress">
+        <output class="mono">0%</output>
+        <button id="reset" aria-label="复位 / Reset">↺</button>
+      </div>
+      <div class="modes" inert>${[['斜视','Oblique'],['侧视','Side'],['指端','End view']].map((p,i)=>`<button aria-pressed="${!i}">${t(...p)}</button>`).join('')}</div>
     </div>
-    <div class="forms">
-      ${[['开放桁架','Open truss'],['圆弧外壳','Halo'],['折面护甲','Facet']].map(([zh,en],i)=>`<figure>
-        <img loading="lazy" src="form-${i+1}-main.webp" alt="${zh} / ${en}">
-        ${caption(pad(i+1),zh,en)}</figure>`).join('')}
+    <div class="controls">
+      ${heading(2,'EXPLODED VIEW','爆炸装配','Exploded assembly')}
+      <p>${t('从两级杠杆向外看，三路腱绳如何共用一个驱动？按组装回零件，观察从卷轮到指尖的传动结构。','How do three tendons share a drive? Bring the parts together in four groups and follow the mechanism from drum to fingertips.')}</p>
+      <div class="assembly-steps">
+        ${stations.map(([zh,en,cn,us],i)=>`<button data-step="${i}" aria-pressed="${!i}" disabled><b>${pad(i+1)}</b>${t(zh,en)}<i>${pad((i+1)*25)}%</i></button>`).join('')}
+      </div>
+      <div class="phase-notes">${stations.map(([zh,en,cn,us],i)=>`<p${i?' hidden':''}>${t(cn,us)}</p>`).join('')}</div>
+      <div class="directions" inert>
+        <button data-go="1">${play} ${t('装配','Assemble')}</button>
+        <button data-go="-1">${t('分解','Explode')} ↗</button>
+      </div>
+      <small class="bench-help">${t('拖动旋转，双击复位。分解路径仅示意结构关系，未验证实际装配顺序或运动间隙。','Drag to rotate. Double-click to reset the view. Paths illustrate part relationships. Assembly order and clearances are unverified.')}</small>
+      <small class="static-note" hidden>${t('显示 R6 静态爆炸图。下方可查看全部零件。','Static R6 exploded view. All bodies are shown in the parts layout below.')}</small>
     </div>
-    <p>${t('12 月 13 日的三种外观研究中，开放桁架最方便观察传动。R6 保留了开放结构，把直立支撑改成外弓，给差动杠杆留出摆动空间。首批打印件采用哑黑、浅灰和安全橙。','Of the three concepts studied on 13 December, the open truss offered the clearest view of the drive. R6 bows the supports outward for lever clearance. The first prints use matte black, light grey and safety orange.')}</p>
   </div>
+</section>`;
+const groups = [
+  ['全部','All',98,'整机按 STEP 实体逐一铺开，含 11 种、19 件打印件。图中未建模的腱绳不计入。','All STEP bodies, including 19 prints of 11 designs. The unmodelled tendons are excluded.'],
+  ['框架','Frame',17,'掌盘、电机安装板、三块外弓支撑板，以及两端的螺钉和平垫。','Palm, motor plate, three bowed supports, screws and washers.'],
+  ['手指','Fingers',27,'三行分别对应三根手指，含近指节、远指节、铰轴、卡簧、压绳螺钉和扭簧。','One row per finger, with two links, pins, clips, set screws and return springs.'],
+  ['差动','Differential',25,'两根导向轴、两级杠杆、传动连接件、三根绕线轴及其紧固件。','Two guide rods, two levers, a carriage, three winders and their hardware.'],
+  ['驱动','Drive',29,'舵机支架、舵机模型中的各个实体、卷线轮与紧固件。','Servo bracket, individual servo bodies, drum and fasteners.'],
+];
+const progress = `<section id="process" class="block shell">
+  <div class="row">${heading(3,'PARTS LAYOUT','零件全景','Parts layout')}
+    <a class="text-link" href="r6-layout.webp" target="_blank" rel="noopener">${t('查看原图','Full resolution')} ${arrow}</a>
+  </div>
+  <div class="layout-tabs">${groups.map(([zh,en,n],i)=>`<button data-zone="${i}" aria-pressed="${!i}">${t(zh,en)}<b>${n}</b></button>`).join('')}</div>
+  <figure class="layout-figure">
+    <div class="layout-window" data-focus="0">
+      <img src="r6-layout.webp" loading="lazy" width="3968" height="2336" alt="R6 全部 98 个 STEP 实体 / All 98 STEP bodies">
+      ${groups.slice(1).map(([zh,en],i)=>`<button data-zoom="${i+1}" aria-label="${zh} / ${en}"><b><span>${pad(i+1)} </span>＋</b></button>`).join('')}
+      <button class="layout-back" hidden>← ${t('全部','All')}</button>
+    </div>
+    <figcaption aria-live="polite">${groups.map(([zh,en,n,cn,us],i)=>`<div${i?' hidden':''}><b>${i?pad(i):'R6'} / ${n}</b>${t(cn,us)}</div>`).join('')}</figcaption>
+  </figure>
+  <p class="body-count">${t('98 是 STEP 中可分开的实体数。SolidWorks 装配记录按组件实例统计为 106，两者都不能直接用作采购数量。','The STEP contains 98 solids. The SolidWorks record counts 106 component instances. Neither count is a purchase quantity.')}</p>
   <div class="twins">
     <article>
-      <figure class="photo"><img src="r6-truss.webp" alt="R6 · 外弓支撑 / Bowed supports" loading="lazy"></figure>
       ${kicker('A','R1 — R4 / GUIDES')}
       <h3>${t('让出摆角，留下 1 mm','One millimetre before the stop')}</h3>
       <p>${t('R2 将连接件横板从 25 mm 缩到 16 mm，避让一级杠杆。R3 加入导向腰孔，R4 把工作终点设在 12 mm，距离机械限位还剩 1 mm。','R2 shortened the crosspiece from 25 to 16 mm to clear the first lever. R3 added a guide slot. R4 set the working stroke at 12 mm, leaving 1 mm before the stop.')}</p>
       ${rail('engineering.html#limits','查看行程边界','Check the stops')}
     </article>
     <article>
-      <figure class="photo"><img src="r6-face.webp" alt="R6 · 手指回位 / Finger return" loading="lazy"></figure>
       ${kicker('B','R5 — R6 / RETURN')}
       <h3>${t('绳路对中后，手指怎么张开？','What opens the fingers?')}</h3>
       <p>${t('R5 消除了驱动与差动之间的 8 mm 偏置。R6 在六个关节布置回位扭簧。模型为折弯脚，订购的是直脚试样，松绳后能否回位要等单指试装。','R5 removed an 8 mm offset between the drive and differential. R6 added six return springs. The model uses bent legs. The straight-leg samples on order need a one-finger return test.')}</p>
@@ -227,7 +266,7 @@ const progress = `<section id="process" class="block shell">
       <p>${t('首版试制包含 11 种、共 19 件打印件。R6 装配记录在 0、12、13 mm 三个姿态下均未检出体积重叠。','The first order includes 19 printed parts across 11 designs. The R6 assembly record reports no volume overlap at 0, 12 or 13 mm.')}</p>
       <h3>${t('待装配 · 实物验证尚未开始','Pending · Assembly and tests')}</h3>
       <p>${t('三处静态检查不能覆盖连续运动。扭簧回位、差动分配、实际夹持力和 100 g 提起目标均待实测。','Three static checks cannot cover continuous motion. Spring return, load sharing, grip force and the 100 g lift target all await testing.')}</p>
-      ${rail('engineering.html#issues','回看 12 月 13 日评审清单','Review the 13 December issue log')}
+      ${rail('engineering.html#assembly','查看 R6 试装清单','Review R6 fit checks')}
     </div>
     <div class="road">
       <div class="mono">${t('后续计划 · 尚待开展','Planned tests · Not yet performed')}</div>
@@ -299,7 +338,7 @@ const travel = `<section id="travel" class="shell">
     </div>
     <p>${t('两者相差约五倍。估算忽略了摩擦、孔口包角、弹性及绕线轴自转。两组数值都不能用于上机控制，需先用单指台架标定。',
       'The estimates differ by about fivefold. Friction, wrap angles, stretch and winder rotation are omitted. Neither value is a control setting. Calibrate one finger first.')}</p>
-    ${rail('index.html#motion','对照原运动演示','Compare with the motion study')}
+    ${rail('index.html#motion','查看 R6 爆炸装配','Explore R6 assembly')}
   </div>
   <figure class="chart instrument">
     <div class="instrument-head">${t('三路绳长差','Tendon length mismatch')}<span class="mono">ΔL / mm</span></div>
@@ -397,11 +436,10 @@ const assembly = `<section id="assembly" class="block shell">
         'The web between two holes narrows to 0.0528 mm. In a separate check without tendons, all three winders could move out by 10 mm. Hole placement, retention and locking the preload need separate revisions.')}</p>
     </article>
     <article>
-      <figure class="photo"><img src="e-motor.webp" loading="lazy" alt="Actuator envelope">
-        ${caption('P.05–06','候选执行器安装包络','Candidate actuator envelope')}</figure>
-      <h3>${t('装得进去，还要能拧紧','Access after assembly')}</h3>
-      <p>${t('13 个紧固点中有两处直线工具通道受阻。托架只按候选外形布置，输出端用圆柱简化。需重排安装顺序，复核电机尺寸、输出接口和线束出口。',
-        'Two of 13 fastener paths are obstructed. The bracket follows a candidate housing with a cylindrical output placeholder. Review the assembly order, motor size, coupling and wiring clearance.')}</p>
+      <figure class="photo"><img src="r6-motor.webp" loading="lazy" alt="R6 · Servo and drum">
+        ${caption('R6','改版后的舵机与主轮','Revised servo and drum')}</figure>
+      <h3>${t('从工具避让到双接口支架','Access and the new bracket')}</h3>
+      <p>${t('前版 13 个紧固点中，有两处工具通道受阻。图中的 R6 支架已让出双接口位置，实际插头卡扣、线束弯折与拧紧空间仍需试装确认。','Two of the 13 tool paths were blocked in the earlier design. The R6 bracket shown here clears both sockets in CAD. Latches, cable bends and tool access still need a fit check.')}</p>
     </article>
   </div>
   <div class="estimate"><div><b class="mono">${t('条件估算 · P.06','Conditional estimate · P.06')}</b><strong>0.236–0.386 N·m</strong></div>
@@ -413,6 +451,10 @@ const register = `<section id="issues" class="tint">
   <div class="shell block">
     ${heading(4,'JUNIPER / 2026.12.13','前版评审记录','Prior design review')}
     <p>${t(`以下 12 项保留了 12 月 13 日开放桁架 D 版的发现和当时的建议。该版重新导入的 119 个实体均有效，保存姿态下筛查 ${total} 对，未检出正体积干涉。下表不代表 R6 的验收进度。`,`These 12 findings and proposed actions refer to the 13 December Juniper D model. All 119 solids were valid on reimport. Screening ${total} pairs in the saved pose found no volume overlap. These are historical findings, separate from R6 acceptance.`)}</p>
+    <details class="history">
+      <summary>${t('12 月 13 日前版运动演示','Motion study · 13 December')}</summary>
+      ${previousMotion}
+    </details>
     <div class="filters">${[['全部','All'],...phases].map(([zh,en],i)=>`<button data-filter="${i-1}" aria-pressed="${i===0}">${t(zh,en)} <b>${pad(issues.filter(([phase])=>!i || phase===i-1).length)}</b></button>`).join('')}</div>
     <div class="register">
       ${issues.map(([phase,title,finding,action],i)=>`<details data-phase="${phase}"${!i?' open':''}>
