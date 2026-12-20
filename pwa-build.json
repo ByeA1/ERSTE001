@@ -1,6 +1,6 @@
 {
-  "version": "a548571db3089bec",
-  "bytes": 33715171,
+  "version": "ce9f7f06e63339af",
+  "bytes": 33945811,
   "files": [
     "archives/RHINE-LAB-X-001.txt",
     "archives/RHINE-LAB-X-002.txt",
@@ -59,6 +59,7 @@
     "cases/arm/orbit-motion.js",
     "cases/arm/parts.json",
     "cases/arm/plates/assembly.webp",
+    "cases/arm/plates/concept.webp",
     "cases/arm/plates/drive.webp",
     "cases/arm/plates/explode.webp",
     "cases/arm/plates/flat.webp",
@@ -357,6 +358,7 @@
     "cases/arm/orbit-motion.js",
     "cases/arm/parts.json",
     "cases/arm/plates/assembly.webp",
+    "cases/arm/plates/concept.webp",
     "cases/arm/plates/drive.webp",
     "cases/arm/plates/explode.webp",
     "cases/arm/plates/flat.webp",
