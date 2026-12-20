@@ -1,6 +1,35 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import registry from '../content/projects.json' with { type: 'json' };
-const period = registry.projects.find(project => project.id === 'arm').period;
+import { gunzipSync } from 'node:zlib';
+import { moduleOf, solids } from '../public/cases/arm/r6-scene.js';
+
+// Bakes stable hit regions for the *same* orthographic plate used without WebGL.
+// The flat camera matches arm-studio.py. No mesh or second render is needed on hover.
+async function layoutRegions() {
+  const data = gunzipSync(await readFile('public/cases/arm/r6-bodies.bin'));
+  const { parts } = JSON.parse(await readFile('public/cases/arm/parts.json', 'utf8'));
+  const bodies = solids(data.buffer.slice(data.byteOffset, data.byteOffset + data.length), parts);
+  const px = 3200 / 384.525;
+  return bodies.map(({ geometry, userData: { pos, q } }, i) => {
+    geometry.applyQuaternion(q).translate(...pos.toArray());
+    geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox;
+    const x = Math.floor(1600 + (min.x + 0.523) * px) - 2,
+      y = Math.floor(983 - (max.y - 1.268) * px) - 2;
+    return [
+      x,
+      y,
+      Math.ceil(1600 + (max.x + 0.523) * px) + 2 - x,
+      Math.ceil(983 - (min.y - 1.268) * px) + 2 - y,
+      parts[i].partId,
+      parts[i].instanceId,
+      moduleOf(i),
+    ];
+  });
+}
+const regions = await layoutRegions();
+const animateMechanisms = true;
+const period = registry.projects.find((project) => project.id === 'arm').period;
 const enText = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 const t = (zh, en, tag = 'span') => `<${tag} data-zh="${enText(zh)}" data-en="${enText(en)}">${zh}</${tag}>`;
 const img = (name, zh, en) => `<img src="plates/${name}.webp" loading="lazy" alt="${zh} / ${en}">`;
@@ -45,8 +74,8 @@ const modules = [
     '张紧与固定',
     'Tension and retention',
     'lock',
-    '三根绕线轴分别调节分绳的初始长度。绳尾从横孔引出，用 M2×3 紧定螺钉压住，轴端另用螺钉和垫圈锁紧。试拉前在孔口做记号，便于辨认滑移。',
-    'Three winders set the initial branch lengths independently. An M2×3 set screw clamps the tail at the cross-hole. A separate screw and washers lock the shaft. Marking the line at the hole will reveal slip during pull tests.',
+    '每路分绳单独调节。M2×3 紧定螺钉将绳尾压在横孔内。松开轴端螺钉，在杠杆叉口内转动绕线轴收掉余绳，再通过垫圈锁紧轴端。试拉前在孔口做记号，便于辨认滑移。',
+    'Three winders set the initial branch lengths independently. An M2×3 set screw clamps the tail at the cross-hole. Loosen the end screw, turn the shaft in the lever fork to take up slack, then retighten against the washers. Marking the line at the hole will reveal slip during pull tests.',
     'M2 × 3',
   ],
   [
@@ -58,6 +87,67 @@ const modules = [
     'W65 / P78',
   ],
 ];
+const summaries = [
+  [
+    '一级杠杆分出一路，二级杠杆再分两路。先接触的一指停下时，杠杆偏转，其余两指继续闭合。',
+    'One lever splits off one line, the next divides two. When a finger stops, pivoting levers let the others close.',
+  ],
+  [
+    'ST3215 带动卷线轮，主绳沿轮槽切线穿过安装板，拉动传动叉。',
+    'An ST3215 turns the drum. The tendon leaves tangentially and pulls the fork through the plate opening.',
+  ],
+  [
+    '分绳穿过近指节，固定在远指节。J1 受阻后，J2 仍可弯曲。',
+    'The line passes through the first link and anchors at the tip. J2 can still flex when J1 stops.',
+  ],
+  [
+    '松绳后，簧脚抵住槽壁，推动关节回位。指节端面限制转角。',
+    'As the tendon relaxes, the spring legs push against their slots to reopen the joint. End faces limit travel.',
+  ],
+  [
+    '紧定螺钉压住绳尾。在杠杆叉口内转动绕线轴，收掉余绳，再锁紧轴端。',
+    'A set screw holds the tail. Turn the winder in the lever fork to take up slack, then lock the shaft end.',
+  ],
+  [
+    '双轴约束传动叉的移动方向。圆孔定位，腰孔为轴距偏差留出余量。',
+    'Two rods guide the fork. A round hole locates it while a slot allows for rod spacing variation.',
+  ],
+];
+const lockPhases = [
+  ['松开轴端', 'Loosen'],
+  ['转轴收绳', 'Take up slack'],
+  ['压紧锁定', 'Lock'],
+  ['松开轴端', 'Loosen'],
+  ['退绕复位', 'Unwind'],
+  ['锁回原位', 'Relock'],
+];
+const motionLabels = [
+  [
+    ['同步收绳', 'Pull together'],
+    ['A 接触 · B、C 继续', 'A touches · B + C move'],
+    ['B 接触 · C 继续', 'B touches · C moves'],
+    ['三路贴合', 'All in contact'],
+    ['松绳复位', 'Release'],
+  ],
+  [
+    ['卷轮收绳', 'Wind in'],
+    ['卷轮放绳', 'Pay out'],
+  ],
+  [
+    ['指节伸展', 'Extend'],
+    ['指节弯曲', 'Flex'],
+  ],
+  [
+    ['松绳回位', 'Spring return'],
+    ['关节弯曲', 'Joint flexion'],
+  ],
+  lockPhases,
+  [
+    ['传动叉上移', 'Fork rises'],
+    ['传动叉回落', 'Fork returns'],
+  ],
+];
+const branchPins = '<div class="pins" aria-hidden="true"><b>A</b><b>B</b><b>C</b></div>';
 const timeline = [
   [
     '框架布局',
@@ -139,7 +229,7 @@ ${t('一台电机，三根手指，六个关节。', 'One motor, three fingers, 
 </div>
 <div class="hero-figure">
 <div class="orbit interactive" id="hero" tabindex="0" role="group" aria-label="旋转夹爪，使用方向键 / Rotate gripper with arrow keys">
-<svg class="draft" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="175"/><circle cx="200" cy="200" r="185" stroke-dasharray=".6 5.21" stroke-width="3"/><path d="M200 5V395M5 200H395" stroke-dasharray="7 3 1 3"/><path d="M200 10v12m0 356v12M10 200h12m356 0h12"/></svg>
+<svg class="draft" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="175"/><g id="dial-scale"><circle cx="200" cy="200" r="185" pathLength="360" stroke-dasharray=".55 2.45" stroke-width="4"/><circle cx="200" cy="200" r="185" pathLength="360" stroke-dasharray=".8 14.2" stroke-width="10"/></g><g id="dial-arc" transform="rotate(-59 200 200)"><circle cx="200" cy="200" r="175" pathLength="360" stroke-dasharray="46 360" stroke-width="10"/><circle cx="200" cy="200" r="175" pathLength="360" transform="rotate(179 200 200)" stroke-dasharray="4 3 2 3 2 360" stroke-width="10"/></g><path d="M200 5V395M5 200H395" stroke-dasharray="7 3 1 3"/><path d="M200 10v12m0 356v12M10 200h12m356 0h12"/></svg>
 <img src="plates/studio.webp" fetchpriority="high" alt="R6 三指夹爪完整装配 / Complete R6 gripper">
 <svg class="leaders" viewBox="0 0 400 400" aria-hidden="true"><path d="M129 105H222L255 23H300 M320 262L207 336H129"/><circle cx="129" cy="105" r="3"/><circle cx="320" cy="262" r="3"/><text x="252" y="17">02 / DRIVE</text><text x="129" y="349">04 / J2</text></svg>
 </div>
@@ -206,13 +296,14 @@ ${label('03A', 'EXPLORE THE ASSEMBLY')}
 <div id="process">
 <div class="toolhead"><div>${label('03B', 'PARTS LAYOUT')}${t('零件平铺图', 'Parts layout', 'h2')}</div>
 <a class="raw" href="plates/flat.webp" target="_blank" rel="noopener">${t('查看原图', 'Full resolution')} ↗</a></div>
-<div id="tray" tabindex="0" role="group" aria-label="平铺零件，点选查看或用左右键浏览 / Pick parts or use left and right arrows">${img('flat', 'R6 零件平铺，一级与二级杠杆并排放置', 'R6 parts with both levers lying side by side')}</div>
+<div data-regions="${enText(JSON.stringify(regions))}" id="tray" tabindex="0" role="group" aria-label="平铺零件，点选查看或用左右键浏览 / Pick parts or use left and right arrows">${img('flat', 'R6 零件平铺，一级与二级杠杆并排放置', 'R6 parts with both levers lying side by side')}</div>
 <div class="tray-footer"><strong id="tray-name" aria-live="polite"></strong><div class="tray-tools">${btn('flat-prev', '←', '上一件', 'Previous part')}${btn('flat-next', '→', '下一件', 'Next part')}${btn('flat-clear', reset, '取消选中', 'Clear selection')}</div></div>
 <p id="tray-note"></p></div>
 </section>
-<section id="architecture" class="pad">
+<section id="architecture" class="pad" data-closeups="${animateMechanisms}">
 ${label('04', 'MECHANISM')}${t('从主绳到指尖', 'From drum to fingertip', 'h2')}
-<div class="mechanisms">${modules.map(([z, e, file, zh, en, spec], i) => `<article id="${i ? 'detail-' + i : 'eng-differential'}"><figure>${img(file, z, e)}<figcaption>${spec}</figcaption></figure><div><i>0${i + 1}</i>${t(z, e, 'h3')}${t(zh, en, 'p')}</div></article>`).join('')}</div>
+<div class="closeup-note">${t('R6 机构动作示意 · 非实测轨迹', 'R6 motion illustrations · Not measured trajectories')}</div>
+<div class="mechanisms">${modules.map(([z, e, file, zh, en, spec], i) => `<article id="${i ? 'detail-' + i : 'eng-differential'}"><figure>${img(file, z, e)}<figcaption>${i === 0 ? '<span>' + spec + '</span>' + t('行程与转角 ×4', 'Travel & angles ×4') : spec}</figcaption>${i === 0 ? branchPins : ''}<div class="phase">${motionLabels[i].map(([zh, en]) => t(zh, en)).join('')}</div></figure><div><i>0${i + 1}</i>${t(z, e, 'h3')}${t(zh, en, 'p')}<div class="brief">${t(...summaries[i])}</div></div></article>`).join('')}</div>
 <div id="travel"><div><div class="kicker">R6 / ${t('几何计算', 'GEOMETRY')}</div>${t('单指需要收多少绳？', 'How much line does one finger take up?', 'h3')}${t('拖动关节角度，比较两对绳孔之间的直线距离与初始值。J1 从 −15° 起算，J2 从 0° 起算。仅适用于三指同步、差动居中的几何估算。', 'Change the joint angles to compare straight spans between tendon holes against the starting angles of −15° at J1 and 0° at J2. Assumes synchronous fingers and a centred differential.', 'p')}</div>
 <div class="gauge">${[1, 2].map((i, j) => `<label>J${i}<output></output><input type="range" id="r6-J${i}" min="${j ? 0 : -15}" max="${j ? 75 : 50}" step=".25" value="${j ? 41 : 10}"><output></output></label>`).join('')}
 <div>${t('合计缩短', 'Total shortening')} <output id="r6-total"></output></div>

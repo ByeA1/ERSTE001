@@ -12,7 +12,7 @@ const tabs = all('.tabs button'),
   spread = $('#spread'),
   time = $('#time');
 const create = (host) => ({
-  host: $(host),
+  host: typeof host === 'string' ? $(host) : host,
   u: 0,
   yaw: 0,
   pitch: 0,
@@ -27,8 +27,61 @@ const hero = create('#hero'),
   demo = create('#demo'),
   linkage = create('#linkage'),
   view = create('#viewer'),
-  tray = { ...create('#tray'), u: 2 },
-  states = [hero, demo, linkage, view, tray];
+  tray = { host: $('#tray'), chosen: -1 },
+  states = [hero, demo, linkage, view];
+const featureEnabled =
+  $('#architecture').dataset.closeups === 'true' &&
+  new URLSearchParams(location.search).get('mechanisms') !== 'static';
+const architecture = $('#architecture');
+architecture.classList.toggle('motion-edition', featureEnabled);
+const closeups = featureEnabled
+  ? all('.mechanisms figure').map((host, detailIndex) => ({
+      ...create(host),
+      detailIndex,
+      elapsed: 0,
+      previous: 0,
+    }))
+  : [];
+states.push(...closeups);
+function stopDetail(s) {
+  s.previous = 0;
+  s.surface?.remove();
+  s.surface = null;
+  s.host.classList.remove('live');
+}
+let closeupStatus = 'idle';
+async function loadDetails() {
+  closeupStatus = 'loading';
+  try {
+    const { createCloseups } = await import('./mechanism-motion.js');
+    if (ended || !studio) return;
+    studio.installCloseups(createCloseups);
+    closeupStatus = 'ready';
+    refresh();
+  } catch (e) {
+    closeupStatus = 'failed';
+    architecture.classList.remove('motion-edition');
+    console.warn('R6 static close-ups', e);
+  }
+}
+function tickDetails(now) {
+  let next = Infinity;
+  for (const s of closeups) {
+    if (!s.visible || s.failed || !motionAllowed()) continue;
+    if (closeupStatus === 'idle') loadDetails();
+    if (closeupStatus !== 'ready') continue;
+    const dt = s.previous ? now - s.previous : 0;
+    const interval = low ? 50 : 32;
+    if (!s.previous || dt >= interval - 1 || s.dirty) {
+      s.elapsed = (s.elapsed + Math.min(dt, 100)) % 8400;
+      s.previous = now;
+      s.dirty = true;
+    }
+    next = Math.min(next, interval - (now - s.previous) - 9);
+  }
+  return next;
+}
+
 let active = true,
   low = false,
   reduced = false,
@@ -100,7 +153,7 @@ function partNote(id, i) {
   return '';
 }
 function partTitle(i) {
-  const part = studio?.table[i];
+  const part = studio?.table[i] ?? (regions[i] && { partId: regions[i][4] });
   const names = {
     'J1 link': '近指节',
     'J2 link': '远指节',
@@ -187,43 +240,106 @@ function select(group, chosen = -1) {
   request(view);
 }
 function trayInfo() {
-  const i = tray.chosen,
-    part = studio?.table[i];
+  const i = tray.chosen >= 0 ? tray.chosen : hovered,
+    part = regions[i] && { partId: regions[i][4], instanceId: regions[i][5] };
   $('#tray-name').textContent = part
     ? part.instanceId + '  /  ' + partTitle(i)
-    : tr('98 个展示实体  /  按模块平铺', '98 display solids  /  Grouped by module');
+    : tr('点选查看零件  /  98 个展示实体', 'Pick a part  /  98 display solids');
   $('#tray-note').textContent = part
-    ? partNote(part.partId, i) || all('.mechanisms article p')[tray.group].textContent
+    ? partNote(part.partId, i) || all('.mechanisms article p')[regions[i][6]].textContent
     : tr(
         '两级杠杆并排放置，右上为三套指节。图中实体数量不代表物料清单数量。',
         'The two levers sit side by side, with three finger sets at the top right. Display solids are not BOM quantities.',
       );
-  $('#flat-clear').disabled = !part;
+  $('#flat-clear').disabled = tray.chosen < 0;
+}
+// Keep hit areas fixed while the rendered parts lift. Each piece samples
+// exactly the same pixels as the static fallback, including its highlights.
+const regions = JSON.parse(tray.host.dataset.regions);
+const plate = tray.host.querySelector('img');
+const tiles = [];
+let hovered = -1,
+  lifted = -1;
+function preparePlate() {
+  if (!plate.naturalWidth || tiles.length) return;
+  const layer = document.createElement('div');
+  layer.className = 'parts-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  for (const [x, y, w, h] of regions) {
+    const tile = document.createElement('canvas');
+    tile.width = w;
+    tile.height = h;
+    tile.getContext('2d').drawImage(plate, x, y, w, h, 0, 0, w, h);
+    Object.assign(tile.style, {
+      left: x / 32 + '%',
+      top: y / 19.66 + '%',
+      width: w / 32 + '%',
+      height: h / 19.66 + '%',
+    });
+    tile.style.setProperty('--lift', Math.min(4, 1.08 + 88 / Math.max(w, h)));
+    layer.append(tile);
+    tiles.push(tile);
+  }
+  tray.host.append(layer);
+  tray.host.classList.add('live');
+  liftPart();
+}
+plate.addEventListener('load', preparePlate, { once: true });
+function liftPart() {
+  const i = tray.chosen >= 0 ? tray.chosen : hovered;
+  tray.host.classList.toggle('isolate', i >= 0);
+  tray.host.classList.toggle('locked', tray.chosen >= 0);
+
+  if (lifted !== i) tiles[lifted]?.classList.remove('lift');
+  tiles[i]?.classList.add('lift');
+  lifted = i;
+  trayInfo();
 }
 function chooseFlat(i) {
-  if (!studio) return;
+  hovered = -1;
   tray.chosen = i;
-  tray.group = i < 0 ? -1 : studio.moduleOf(i);
-  trayInfo();
-  request(tray);
+  liftPart();
 }
 function nextFlat(dir) {
-  if (!studio) return;
-  const total = studio.table.length;
+  const total = regions.length;
   chooseFlat(tray.chosen < 0 ? (dir === 1 ? 0 : total - 1) : (tray.chosen + dir + total) % total);
 }
 $('#flat-prev').onclick = () => nextFlat(-1);
 $('#flat-next').onclick = () => nextFlat(1);
 $('#flat-clear').onclick = () => chooseFlat(-1);
+function hitPart(e) {
+  const box = tray.host.getBoundingClientRect();
+  const x = ((e.clientX - box.left) * 3200) / box.width,
+    y = ((e.clientY - box.top) * 1966) / box.height;
+  let best = ((e.pointerType === 'touch' ? 10 : 3) * 3200) / box.width,
+    hit = -1;
+  regions.forEach(([l, t, w, h], i) => {
+    const d = Math.hypot(Math.max(0, l - x, x - l - w), Math.max(0, t - y, y - t - h));
+    if (d < best) {
+      best = d;
+      hit = i;
+    }
+  });
+  return hit;
+}
+tray.host.onpointermove = (e) => {
+  if (e.pointerType === 'touch' || e.buttons) return;
+  const i = hitPart(e);
+  tray.host.classList.toggle('targeting', i >= 0);
+  if (tray.chosen < 0 && i !== hovered) {
+    hovered = i;
+    liftPart();
+  }
+};
+tray.host.onpointerleave = tray.host.onpointercancel = () => {
+  tray.host.classList.remove('targeting');
+  if (hovered !== -1) {
+    hovered = -1;
+    liftPart();
+  }
+};
 tray.host.onclick = (e) => {
-  if (!studio) return;
-  const r = tray.host.getBoundingClientRect();
-  const i = studio.pick(
-    (2 * (e.clientX - r.left)) / r.width - 1,
-    1 - (2 * (e.clientY - r.top)) / r.height,
-    tray,
-    low,
-  );
+  const i = hitPart(e);
   chooseFlat(i === tray.chosen ? -1 : i);
 };
 $('#process').onkeydown = (e) => {
@@ -240,6 +356,31 @@ let drifting = true,
 let inspect = false,
   returnAt = 0;
 const motionAllowed = () => !reduce.matches && !reduced;
+const dial = $('#dial-scale'),
+  arc = $('#dial-arc');
+function dialPose() {
+  const yaw = hero.yaw + (hero.orbitYaw || 0),
+    pitch = hero.pitch + (hero.orbitPitch || 0);
+  const length = 46 + 23 * hero.grip + 12 * Math.sin((pitch * Math.PI) / 180);
+  dial.setAttribute('transform', 'rotate(' + (-yaw + pitch + 22 * hero.grip) + ' 200 200)');
+  arc.setAttribute('transform', 'rotate(' + (-59 + yaw + pitch - 10 * hero.grip) + ' 200 200)');
+  arc.firstElementChild.setAttribute('stroke-dasharray', length + ' 360');
+}
+const entrance = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries)
+      if (isIntersecting) {
+        entrance.unobserve(target);
+        if (motionAllowed() && active) target.classList.add('enter');
+      }
+  },
+  { root: scroll },
+);
+for (const element of all(
+  '.title > *, .pad h2, .kicker, main h3, article > div > p, .brief, .grasp-lead p, #travel p, #iteration li p, #validation p',
+)) {
+  entrance.observe(element);
+}
 function swayEnabled() {
   return drifting && motionAllowed();
 }
@@ -373,8 +514,9 @@ function policy() {
 reduce.addEventListener('change', policy);
 function fallbackMode() {
   clearTimeout(timer);
-  tray.chosen = -1;
+
   fallback = true;
+  architecture.classList.remove('motion-edition');
   playing = false;
   transition = null;
   studio?.dispose();
@@ -433,6 +575,7 @@ function frame(now) {
     return;
   }
   const start = performance.now();
+  const detailDelay = tickDetails(now);
   const floating = hero.visible && swayEnabled() && (!inspect || !!returnAt);
   const showing = playing && (demo.visible || linkage.visible);
   const exploding = cycling && view.visible;
@@ -467,15 +610,29 @@ function frame(now) {
     for (const s of states) {
       if (!s.dirty || !s.visible) continue;
       s.dirty = false;
+      if (s === hero) dialPose();
+      if (s.detailIndex != null) {
+        if (s.failed || !motionAllowed() || closeupStatus !== 'ready') {
+          stopDetail(s);
+          continue;
+        }
+        try {
+          studio.render(s, low);
+        } catch (e) {
+          s.failed = true;
+          stopDetail(s);
+          console.warn('R6 close-up', e);
+        }
+        continue;
+      }
       if (
-        (s === hero &&
-          !s.grip &&
-          !swayEnabled() &&
-          !hero.yaw &&
-          !hero.pitch &&
-          !s.orbitYaw &&
-          !s.orbitPitch) ||
-        (s === tray && tray.chosen < 0)
+        s === hero &&
+        !s.grip &&
+        !swayEnabled() &&
+        !hero.yaw &&
+        !hero.pitch &&
+        !s.orbitYaw &&
+        !s.orbitPitch
       ) {
         s.surface?.remove();
         s.surface = null;
@@ -515,7 +672,11 @@ function frame(now) {
     (view.visible && (transition || view.cameraMove || view.focusFrom)) || (hero.visible && hero.cameraMove);
   if (moving || showing || (floating && !inspect) || (exploding && !hold)) request();
   else {
-    const delay = Math.min(floating && returnAt ? returnAt - now : Infinity, exploding ? hold : Infinity);
+    const delay = Math.min(
+      detailDelay,
+      floating && returnAt ? returnAt - now : Infinity,
+      exploding ? hold : Infinity,
+    );
     if (Number.isFinite(delay)) timer = setTimeout(() => request(), Math.max(1, delay));
   }
 }
@@ -756,6 +917,11 @@ function refresh() {
     stopCamera(hero);
     stopCamera(view);
   }
+  for (const s of closeups) {
+    s.previous = 0;
+    if (!motionAllowed()) stopDetail(s);
+  }
+  architecture.classList.toggle('illustrating', motionAllowed());
   last = prior = cycleLast = 0;
   limiter.reset();
   for (const s of states) s.dirty = true;
@@ -766,7 +932,10 @@ const observer = new IntersectionObserver(
     for (const e of entries) {
       const s = states.find((s) => s.host === e.target);
       s.visible = e.isIntersecting && e.intersectionRatio >= 0.08;
-      if (!s.visible) stopCamera(s);
+      if (!s.visible) {
+        stopCamera(s);
+        if (s.detailIndex != null) stopDetail(s);
+      }
       if (s === demo || s === linkage) last = 0;
       if (s === view) {
         cycleLast = 0;
@@ -818,6 +987,7 @@ window.addEventListener('pagehide', (e) => {
   clearTimeout(timer);
   cancelAnimationFrame(raf);
   observer.disconnect();
+  entrance.disconnect();
   resize.disconnect();
   studio?.dispose();
 });
@@ -828,6 +998,8 @@ new MutationObserver(() => {
   syncPlay();
   cycleLabel();
 }).observe(root, { attributes: true, attributeFilter: ['lang'] });
+architecture.classList.toggle('illustrating', motionAllowed());
+preparePlate();
 info();
 cycleLabel();
 syncPlay();

@@ -358,7 +358,11 @@ export async function createStudio(onLost) {
     depthWrite: false,
     roughness: 0.65,
   });
-  const selected = new T.MeshStandardMaterial({ color: 0xff5111, metalness: 0.22, roughness: 0.34 });
+  let closeups;
+  function installCloseups(factory) {
+    closeups = factory({ scene, parts, motion, poseGrip, vec, rot, pivot, horn, axis, range, smooth });
+    closeups.hide();
+  }
   const wire = cables(scene),
     target = new T.Mesh(
       targetGeometry(motion.target),
@@ -498,7 +502,7 @@ export async function createStudio(onLost) {
     if (!w || !h) return;
     const ratio = Math.min(
       Math.max(1.25, devicePixelRatio),
-      low ? 1 : lite ? 1.5 : 2,
+      low ? 1 : lite ? 1.5 : state.detailIndex != null ? 1.6 : 2,
       Math.sqrt((lite ? 1100000 : 3100000) / (w * h)),
     );
     const width = Math.round(w * ratio),
@@ -511,12 +515,18 @@ export async function createStudio(onLost) {
     renderer.setViewport(0, bottom, width, height);
     renderer.setScissor(0, bottom, width, height);
     renderer.setScissorTest(true);
-    renderer.shadowMap.enabled = !low && !(lite && (demo || detail));
+    renderer.shadowMap.enabled = !low && !(lite && (demo || detail || state.detailIndex != null));
     scene.environmentIntensity = 0.68 - 0.23 * flat;
     key.intensity = 2.05 - flat * 0.91;
     const kind = hero ? 'free' : demo || detail ? 'grip' : 'assembly';
     const value = kind === 'assembly' ? u : grip;
-    if (kind !== poseKind || value !== poseValue) {
+    let feature;
+    closeups?.hide();
+    if (state.detailIndex != null) {
+      poseKind = null;
+      assemblyPose(parts, steps, 0);
+      feature = closeups.run(state, aspect);
+    } else if (kind !== poseKind || value !== poseValue) {
       assemblyPose(parts, steps, u);
       gripResult = kind === 'assembly' ? null : poseGrip(parts, motion, grip, hero);
       poseKind = kind;
@@ -525,6 +535,7 @@ export async function createStudio(onLost) {
     let fingers;
     target.visible = demo;
     wire([], 0);
+    if (feature) wire(feature.lines, feature.radius);
     if (demo || detail) {
       const result = gripResult;
       fingers = result.fingers;
@@ -539,28 +550,32 @@ export async function createStudio(onLost) {
           0.85,
         );
     }
-    const q = hero
-      ? orient(-18, -25, -44 + (state.roll || 0))
-      : detail
-        ? orient(-8, 23, 0)
-        : demo
-          ? orient(4, -79, 0)
-          : orient(-18, -24, aspect > 1.3 ? -48 : -35)
-              .slerp(orient(-20, 15, aspect > 1.3 ? -55 : -36), Math.min(1, u))
-              .slerp(quat(), flat);
+    const q = feature
+      ? orient(...feature.angles)
+      : hero
+        ? orient(-18, -25, -44 + (state.roll || 0))
+        : detail
+          ? orient(-8, 23, 0)
+          : demo
+            ? orient(4, -79, 0)
+            : orient(-18, -24, aspect > 1.3 ? -48 : -35)
+                .slerp(orient(-20, 15, aspect > 1.3 ? -55 : -36), Math.min(1, u))
+                .slerp(quat(), flat);
     camera.quaternion
       .copy(rot(X, pitch + (state.orbitPitch || 0)))
       .multiply(rot(Y, yaw + (state.orbitYaw || 0)))
       .multiply(q);
-    const [centre, span] = flat
-      ? [vec(-0.523, 1.268, 19.101), 384.525 / aspect]
-      : hero
-        ? heroFrame(aspect)
-        : detail
-          ? [vec(0, 9, 0), Math.max(89, 88 / aspect)]
-          : demo
-            ? [vec(0, -62, 0), Math.max(122, 129 / aspect)]
-            : frame(aspect);
+    const [centre, span] = feature
+      ? [feature.centre, feature.span]
+      : flat
+        ? [vec(-0.523, 1.268, 19.101), 384.525 / aspect]
+        : hero
+          ? heroFrame(aspect)
+          : detail
+            ? [vec(0, 9, 0), Math.max(89, 88 / aspect)]
+            : demo
+              ? [vec(0, -62, 0), Math.max(122, 129 / aspect)]
+              : frame(aspect);
     if (hero) {
       centre.add(vec(0, state.floatOffset || 0, 0).applyQuaternion(camera.quaternion));
     }
@@ -589,14 +604,29 @@ export async function createStudio(onLost) {
     key.shadow.camera.updateProjectionMatrix();
     floor.visible = u === 2 && !yaw && !pitch;
     parts.forEach((m, i) => {
-      m.visible = detail ? i >= 40 && i <= 64 : demo ? i === 0 || (i >= 16 && i < 40) || i >= 95 : true;
+      m.visible = feature
+        ? feature.ids.has(i)
+        : detail
+          ? i >= 40 && i <= 64
+          : demo
+            ? i === 0 || (i >= 16 && i < 40) || i >= 95
+            : true;
       const highlight = chosen !== -1 ? chosen === i : group !== -1 ? moduleOf(i) === group : null;
-      m.material = highlight === null ? base[i] : highlight ? selected : ghost;
+      m.material = highlight === false ? ghost : base[i];
       m.castShadow = highlight !== false;
     });
     drawGuides(u, group);
     batches?.show(chosen === -1 && group === -1);
     renderer.render(scene, camera);
+    if (feature?.branches) {
+      const tags = (state.marks ??= host.querySelectorAll('.pins b'));
+      feature.branches.forEach(({ branch, touch }, i) => {
+        const p = branch.clone().addScaledVector(Y, -10).project(camera);
+        tags[i].style.left = (50 + 50 * p.x).toFixed(2) + '%';
+        tags[i].style.top = (50 - 50 * p.y).toFixed(2) + '%';
+        tags[i].classList.toggle('hit', touch);
+      });
+    }
     if (hero) {
       const leaders = (state.leaders ??= host.querySelector('.leaders'));
       const anchors = [75, 25].map((id, i) => {
@@ -635,11 +665,18 @@ export async function createStudio(onLost) {
       m.geometry?.dispose();
       m.material?.dispose();
     });
-    new Set([...base, selected, ghost]).forEach((m) => m.dispose());
+    new Set([...base, ghost]).forEach((m) => m.dispose());
     env.dispose();
     key.shadow.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { render, pick, dispose, table: table.parts, hits: motion.fingers.map((f) => f.hit) };
+  return {
+    render,
+    pick,
+    dispose,
+    installCloseups,
+    table: table.parts,
+    hits: motion.fingers.map((f) => f.hit),
+  };
 }

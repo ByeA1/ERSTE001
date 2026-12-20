@@ -151,10 +151,35 @@ try {
       await p.mouse.move(h.x + 0.7 * h.width, h.y + 0.55 * h.height, { steps: 6 });
       await p.mouse.up();
       await p.waitForTimeout(65);
+      const dial = () =>
+        p
+          .locator('#dial-scale, #dial-arc')
+          .evaluateAll((els) => els.map((el) => el.getAttribute('transform')));
+      const releasedDial = await dial();
       const release = await pose();
       await p.waitForTimeout(230);
       assert.notEqual(await pose(), release, 'the camera should coast after a flick');
-      await p.waitForTimeout(1100);
+      assert.ok(
+        (await dial()).every((angle, i) => angle !== releasedDial[i]),
+        'both rings follow inertia',
+      );
+      // Coast duration varies with release velocity. Detect the hold in the
+      // rendered pose before comparing pixels instead of assuming a fixed time.
+      const held = await p.locator('#hero').evaluate(async (hero) => {
+        const scale = hero.querySelector('#dial-scale');
+        const start = performance.now();
+        let prior, since;
+        while (performance.now() - start < 2600 && !hero.classList.contains('resting')) {
+          const value = scale.getAttribute('transform');
+          if (prior !== value) {
+            prior = value;
+            since = performance.now();
+          } else if (performance.now() - since > 165) return true;
+          await new Promise(requestAnimationFrame);
+        }
+        return false;
+      });
+      assert.ok(held, 'inertia should reach the inspection hold');
       const inspection = await pose();
       await p.waitForTimeout(90);
       assert.equal(await pose(), inspection, 'inertia should settle before auto-return');
@@ -218,10 +243,26 @@ try {
       await p.waitForTimeout(1400);
       await go('process');
       const v = await p.locator('#tray').boundingBox();
-      await p.mouse.click(v.x + v.width * 0.562, v.y + v.height * 0.576);
       await p.waitForSelector('#tray.live');
+      await p.mouse.move(v.x + v.width * 0.562, v.y + v.height * 0.576);
+      await p.waitForSelector('#tray .lift');
+      await p.waitForTimeout(350);
+      const scales = await p
+        .locator('#tray canvas')
+        .evaluateAll((nodes) => nodes.map((node) => new DOMMatrix(getComputedStyle(node).transform).a));
+      assert.equal(scales.length, 98);
+      assert.ok(scales[42] > 1 && scales.every((scale, i) => i === 42 || scale < 1));
+      await p.mouse.click(v.x + v.width * 0.562, v.y + v.height * 0.576);
+      await p.mouse.move(v.x + v.width * 0.17, v.y + v.height * 0.24);
       assert.match(await p.locator('#tray-name').innerText(), /一级杠杆/);
       await p.waitForTimeout(300);
+      const filters = await p
+        .locator('#tray canvas')
+        .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).filter));
+      assert.ok(
+        filters.every((filter, i) => filter.includes('blur(') === (i !== 42)),
+        'only the confirmed part stays sharp',
+      );
       await shot(p, 'Part');
       await p.locator('#flat-next').click();
       assert.doesNotMatch(await p.locator('#tray-name').innerText(), /R6-42/);
@@ -289,6 +330,32 @@ try {
       assert.equal(await p.locator('#time').inputValue(), hidden);
       await go('grasp');
       await p.waitForFunction((v) => document.querySelector('#time').value !== v, hidden);
+      if (await p.locator('#architecture[data-closeups=true]').count()) {
+        await go('architecture');
+        await p.waitForSelector('#eng-differential figure.live');
+        for (const count of [1, 2, 3, 0]) {
+          await p.waitForFunction(
+            (n) => document.querySelectorAll('#eng-differential .pins .hit').length === n,
+            count,
+          );
+        }
+        await go('detail-4');
+        await p.waitForSelector('#detail-4 figure.live');
+        const detail = p.locator('#detail-4 canvas');
+        assert.equal(await detail.evaluate((c) => getComputedStyle(c).pointerEvents), 'none');
+        const stage = p.locator('#detail-4 .phase span:visible');
+        const firstStage = await stage.innerText();
+        await p.waitForFunction(
+          (first) =>
+            [...document.querySelectorAll('#detail-4 .phase span')].some(
+              (el) => !el.hidden && el.innerText !== first,
+            ),
+          firstStage,
+        );
+        await shot(p, 'Winder');
+        await go('grasp');
+        await p.waitForSelector('.mechanisms canvas', { state: 'detached' });
+      }
       await go('iteration');
       await input('#r6-J1', -15);
       await input('#r6-J2', 0);
