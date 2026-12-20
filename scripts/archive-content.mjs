@@ -1,16 +1,17 @@
 import fs from "node:fs/promises";
 
+import registry from "../content/projects.json" with { type: "json" };
+
 const requiredFields = [
   "id",
   "title",
   "en",
   "department",
   "category",
-  "date",
-  "lead",
   "clearance",
   "abstract",
   "source",
+  "projectId",
 ];
 const isText = (value) => typeof value === "string" && value.trim().length > 0;
 
@@ -49,6 +50,7 @@ export function validateContent(content) {
     for (const key of requiredFields) {
       if (!isText(record[key])) errors.push(`${label}.${key}：必须是非空文本`);
     }
+    if ("lead" in record || "designer" in record) errors.push(`${label}：档案不能包含个人署名字段`);
     const expectedId = `X-${String(index + 1).padStart(3, "0")}`;
     if (record.id !== expectedId)
       errors.push(`${label}.id：应为 ${expectedId}，编号须按顺序保持稳定`);
@@ -103,6 +105,7 @@ export async function loadContent() {
 }
 
 export function archiveText(r) {
+  const period = registry.projects.find(project => project.id === r.projectId)?.period ?? "—";
   const english = r.abstractEn ? `\nABSTRACT\n${r.abstractEn}\n\nRESEARCH NOTES\n${(r.findingsEn ?? []).map((f, i) => `${i + 1}. ${f}`).join("\n")}\n` : '';
-  return `\uFEFFalbert_z0413@hotmail.com · DESIGN ARCHIVE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n科室：${r.department}\n编目范围：${r.date}\n相关人物：${r.lead}\n访问范围：${r.clearance}\n\n${r.abstract}\n\n研究记录\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n${english}\n完整项目：${r.source}\nalbert_z0413@hotmail.com · 独立产品设计 / 2026\n`;
+  return `\uFEFFalbert_z0413@hotmail.com · DESIGN ARCHIVE\nFILE ${r.id} / ${r.title}\n${r.en}\n\n科室：${r.department}\n项目时间：${period}\n访问范围：${r.clearance}\n\n${r.abstract}\n\n研究记录\n${r.findings.map((f, i) => `${i + 1}. ${f}`).join("\n")}\n${english}\n完整项目：${r.source}\nalbert_z0413@hotmail.com · 独立产品设计 / 2026\n`;
 }

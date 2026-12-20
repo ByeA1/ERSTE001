@@ -7,7 +7,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true});const resu
 try{for(const [name,width,height,recommendation,manual] of [['desktop',1440,900,'high',true],['phone',390,844,'low',false],['small',320,568,'medium',false]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width<700,isMobile:width<700,deviceScaleFactor:width<700?2:1,serviceWorkers:'block'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(60000);page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/src/quality-recommendation.ts*',async route=>{const response=await route.fetch(),body=await response.text();await route.fulfill({response,body:body.replace('export function recommendPreset(probe) {',`export function recommendPreset(probe) { return '${recommendation}';`)})});
- if(manual)await page.addInitScript(()=>localStorage.setItem('tony-design-settings',JSON.stringify({qualityModeVersion:3,qualityOrigin:'user',performanceMode:'medium'})));
+ if(manual)await page.addInitScript(()=>localStorage.setItem('terminal-design-settings',JSON.stringify({qualityModeVersion:3,qualityOrigin:'user',performanceMode:'medium'})));
  try{
   await page.goto(process.env.REVIEW_ORIGIN||'http://127.0.0.1:5201');await page.waitForFunction(()=>window.rhine?.stats().ready&&window.rhine.stats().startup==='started');
   await page.locator('#skip').click();await page.locator('.showcase-open').waitFor();await page.waitForTimeout(3000);

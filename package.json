@@ -1,5 +1,5 @@
 {
-  "name": "tony-zhang-design-terminal",
+  "name": "design-terminal",
   "version": "1.0.0",
   "license": "MIT",
   "private": true,
@@ -13,7 +13,7 @@
     "check:viewport": "node --experimental-strip-types scripts/check-viewport.mjs",
     "review:mobile": "node scripts/serve-mobile-review.mjs",
     "export:archives": "node scripts/export-records.mjs",
-    "build": "tsc && vite build && node scripts/build-case-runtime.mjs && node scripts/build-discovery.mjs && node scripts/build-pwa.mjs",
+    "build": "tsc && vite build && node scripts/build-case-runtime.mjs && node scripts/build-discovery.mjs && node scripts/build-pwa.mjs && node scripts/check-site-privacy.mjs",
     "build:cloudflare": "npm run build && node scripts/package-cloudflare.mjs",
     "build:wallpaper": "node scripts/patch-rolling-number.mjs && node scripts/export-records.mjs && tsc && vite build --mode wallpaper --outDir release/wallpaper && node scripts/build-wallpaper.mjs",
     "format": "prettier --write src scripts index.html package.json tsconfig.json",

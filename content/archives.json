@@ -4,14 +4,14 @@
     "原型验证",
     "ERSTE001",
     "ERSTE002",
-    "关于我"
+    "项目索引"
   ],
   "columns": [
     "结构研究",
     "原型验证",
     "ERSTE001",
     "ERSTE002",
-    "关于我"
+    "项目索引"
   ],
   "records": [
     {
@@ -20,10 +20,8 @@
       "en": "FPS GAMING MOUSE",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "ERSTE001",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "已发布 / PROTOTYPED",
-      "abstract": "从个人 FPS 握持习惯出发，探索形态、人体工学与结构之间的关系。ERSTE001 从想要使用的鼠标，逐步发展成涵盖建模、硬件装配和实体打样的独立产品开发项目。",
+      "abstract": "ERSTE001 从 FPS 游戏中的握持与瞄准动作出发，确定掌心支撑和传感器位置，再通过三维建模、硬件装配和实体打样验证内部结构。",
       "findings": [
         "人体工学：后背支撑、捏持轴线、按键引导槽与滚轮高度。",
         "结构：Sensor Spine 建立上壳、PCB 与传感器的装配基准。",
@@ -38,14 +36,12 @@
       "en": "FROM GRIP TO STRUCTURE",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "ERSTE001",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "PROJECT NOTES",
       "abstract": "形态源于握持。围绕实际操控习惯展开外形，再在低矮壳体的空间限制中重新组织内部结构。",
       "findings": [
         "动机 → 人体工学 → 结构问题 → Sensor Spine → 原型。",
         "在案例页查看侧视、俯视、剖面和装配图。",
-        "设计与装配过程由 albert_z0413@hotmail.com 独立完成。"
+        "通过实体装配检查结构与硬件的配合。"
       ],
       "source": "https://www.zlf666.xyz/projects/erste001.html#s03",
       "projectId": "erste001",
@@ -57,8 +53,6 @@
       "en": "RIGHT-HAND ERGONOMICS / STRUCTURAL REINFORCEMENT",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "ERSTE002",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "V5 原型 / PROTOTYPED",
       "abstract": "ERSTE002 采用原创模具，右手外形和壳体结构均为自主设计。食指侧较高、中指侧较低的非对称曲面延续至掌心。开放式底部采用一体式加强筋和横向支撑，V5 整机装配实测 35.99 g。",
       "findings": [
@@ -81,8 +75,6 @@
       "en": "ASSEMBLY / SOLID SECTION",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "ERSTE002",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "PREVIEW / WIP",
       "abstract": "三维结构档案用于阅读零件之间的空间关系。开放式底部与完整爆炸展示装配层次，侧向实体剖切揭示上盖内部类工字形加强筋，按键盖独立翻转展示内侧筋位。电子件仅用于表达装配占位与相对位置。",
       "findings": [
@@ -105,8 +97,6 @@
       "en": "SENSOR SPINE",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "结构研究",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "ERSTE001 / STRUCTURE",
       "abstract": "以内部脊柱为结构基准，连接上壳、PCB 和传感器系统。将关键支撑集中在核心装配区域，为底壳减重留下空间。",
       "findings": [
@@ -124,8 +114,6 @@
       "en": "ASYMMETRIC SURFACES / SUPPORT PATHS",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "结构研究",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "ERSTE002 / STRUCTURE",
       "abstract": "设计研究关注外部曲面与内部支撑如何共同组织。食指侧较高、中指侧较低的几何关系贯穿按键、上盖与掌心区域；内部筋板、类工字形截面及横向支撑连接上盖和侧壁，意在为无传统底壳、无独立中央龙骨的壳体提供支撑。",
       "findings": [
@@ -148,8 +136,6 @@
       "en": "PHYSICAL PROTOTYPE",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "原型验证",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "ERSTE001 / PROTOTYPE",
       "abstract": "通过 3D 打印将 CAD 模型变成真实组件，再结合 PCB、传感器、微动与编码器完成实物装配。",
       "findings": [
@@ -167,8 +153,6 @@
       "en": "ITERATION / VALIDATION STATUS",
       "department": "独立产品设计 / 建模 / 打样",
       "category": "原型验证",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "ERSTE002 / V5",
       "abstract": "ERSTE002 的早期档案曾以低矮壳体内的空间重排和封闭底板为研究内容。当前正式展示采用无传统底壳、无独立中央龙骨的版本，叙事重点转向右手非对称曲面与一体式结构强化。早期版本记录不代表当前结构。",
       "findings": [
@@ -187,16 +171,14 @@
     },
     {
       "id": "X-009",
-      "title": "albert_z0413@hotmail.com",
+      "title": "ERSTE 系列设计",
       "en": "INDEPENDENT PRODUCT DESIGN",
       "department": "独立产品设计 / 建模 / 打样",
-      "category": "关于我",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
+      "category": "项目索引",
       "clearance": "DESIGN / MODEL / PROTOTYPE",
       "abstract": "独立产品设计、建模与打样。通过 ERSTE 系列鼠标，研究握持体验、结构组织与实体实现之间的联系。",
       "findings": [
-        "设计从个人使用需求出发。",
+        "设计从握持与操控需求出发。",
         "关注形态、结构、硬件和制造的整合。",
         "浏览完整案例，了解从概念到实体的过程。"
       ],
@@ -208,9 +190,7 @@
       "title": "联系与项目索引",
       "en": "CONTACT & ARCHIVE",
       "department": "独立产品设计 / 建模 / 打样",
-      "category": "关于我",
-      "date": "2026",
-      "lead": "albert_z0413@hotmail.com",
+      "category": "项目索引",
       "clearance": "OPEN PORTFOLIO",
       "abstract": "本索引汇集 ERSTE 系列项目及联系入口。ERSTE001 展示已完成的设计与原型过程；ERSTE002 以右手人体工学和结构强化为核心，通过外观、右手人体工学、结构与装配、结构强化四章展示当前设计。",
       "findings": [
@@ -233,8 +213,6 @@
       "en": "ADAPTIVE GRIPPER",
       "department": "机械设计 / 机器人末端执行器",
       "category": "结构研究",
-      "date": "2026.12.16",
-      "lead": "albert_z0413@hotmail.com",
       "clearance": "R6 / PARTS ORDERED",
       "abstract": "单舵机经两级杠杆差动牵引三指。R6 首版零件已下单，尚未装配。抓取并提起 100 g 物体是首轮目标，待实测。",
       "abstractEn": "One servo drives three fingers through a two-stage differential. Parts for the first R6 build are on order. Assembly and the 100 g lift test are pending.",

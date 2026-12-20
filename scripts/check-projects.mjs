@@ -4,10 +4,15 @@ import { resolve } from 'node:path';
 const registry = JSON.parse(await readFile('content/projects.json', 'utf8'));
 const archives = JSON.parse(await readFile('content/archives.json', 'utf8'));
 const ids = new Set();
+const month = /^\d{4}\.(0[1-9]|1[0-2])$/;
 if (!Array.isArray(registry.projects) || !registry.projects.length) throw Error('项目配置不能为空');
 for (const project of registry.projects) {
   if (!/^[a-z][a-z0-9-]*$/.test(project.id) || ids.has(project.id)) throw Error(`项目 ID 无效或重复：${project.id}`);
   ids.add(project.id);
+  const range = typeof project.period === 'string' ? project.period.split(' – ') : [];
+  if (range.length !== 2 || !range.every(value => month.test(value)) || range[0] > range[1])
+    throw Error(`项目时间应为 YYYY.MM – YYYY.MM：${project.id}`);
+  if ('lead' in project || 'designer' in project) throw Error(`请移除项目署名：${project.id}`);
   if (typeof project.title !== 'string' || !project.title.trim() || !/^[A-Z0-9-]{1,12}$/.test(project.number)) throw Error(`项目标题或编号无效：${project.id}`);
   if (project.shortcut !== undefined && typeof project.shortcut !== 'boolean') throw Error(`shortcut 必须为布尔值：${project.id}`);
   if (project.navigationTheme !== undefined && !['light', 'dark'].includes(project.navigationTheme)) throw Error(`导航主题无效：${project.id}`);

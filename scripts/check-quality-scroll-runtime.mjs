@@ -18,10 +18,10 @@ try{for(const channel of (process.env.REVIEW_CHANNELS||'chrome,msedge').split(',
   try{
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.rhine?.stats().ready);
    await page.locator('#skip').click();await page.waitForFunction(()=>window.rhine.stats().mode!=='boot');
-   const initialPrefs=await page.evaluate(()=>JSON.parse(localStorage.getItem('tony-design-settings')));
+   const initialPrefs=await page.evaluate(()=>JSON.parse(localStorage.getItem('terminal-design-settings')));
    await page.locator('[data-action="settings"]').click();await page.locator('[data-quality-mode="custom"]').click();
    await page.locator('[data-quality="antialias"]').selectOption('smaa');await page.locator('[data-quality="shadows"]').selectOption('4096');
-   let state=await page.evaluate(()=>({prefs:JSON.parse(localStorage.getItem('tony-design-settings')),performance:window.rhine.stats().performance,quality:JSON.parse(document.querySelector('#three-scene').dataset.renderQuality)}));
+   let state=await page.evaluate(()=>({prefs:JSON.parse(localStorage.getItem('terminal-design-settings')),performance:window.rhine.stats().performance,quality:JSON.parse(document.querySelector('#three-scene').dataset.renderQuality)}));
    assert.equal(state.performance.mode,'custom');assert.equal(state.quality.antialias,'smaa');assert.equal(state.quality.shadows,4096);
    const {performanceMode:ignoredMode,rendering:ignoredQuality,qualityOrigin:ignoredOrigin,...unchanged}=state.prefs;
    const {performanceMode:ignoredInitial,rendering:ignoredInitialQuality,qualityOrigin:ignoredInitialOrigin,...original}=initialPrefs;

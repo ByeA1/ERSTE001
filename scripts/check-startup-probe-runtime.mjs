@@ -7,7 +7,7 @@ try{for(const[name,width,height,dpr,kind]of[['slow-laptop',2169,1111,1.5,'slow']
  const c=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,isMobile:width<700,hasTouch:width<700,serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
  await p.addInitScript(({kind})=>{
   // Controlled GPU timing fixtures, not a hardware-emulation/4060 result.
-  if(kind==='manual'&&!localStorage.getItem('tony-design-settings'))localStorage.setItem('tony-design-settings',JSON.stringify({qualityModeVersion:3,qualityOrigin:'user',performanceMode:'high'}));
+  if(kind==='manual'&&!localStorage.getItem('terminal-design-settings'))localStorage.setItem('terminal-design-settings',JSON.stringify({qualityModeVersion:3,qualityOrigin:'user',performanceMode:'high'}));
   const proto=WebGL2RenderingContext.prototype,getExt=proto.getExtension,getQuery=proto.getQueryParameter,getParam=proto.getParameter,begin=proto.beginQuery,costs=new WeakMap();
   proto.getExtension=function(name){if(kind==='fallback'&&name==='EXT_disjoint_timer_query_webgl2')return null;return getExt.call(this,name)};
   proto.beginQuery=function(target,query){
@@ -36,7 +36,7 @@ try{for(const[name,width,height,dpr,kind]of[['slow-laptop',2169,1111,1.5,'slow']
   await p.locator('[data-action="close-modal"]').click();await p.waitForFunction(()=>!document.querySelector('#modal-root').children.length);
   const locked=await p.evaluate(()=>window.rhine.stats().performance);await p.locator('.back-button').click();await p.waitForTimeout(1500);await p.mouse.move(width*.25,height*.5);await p.mouse.down();await p.mouse.move(width*.65,height*.6,{steps:20});await p.mouse.up();await p.waitForTimeout(800);assert.deepEqual(await p.evaluate(()=>window.rhine.stats().performance),locked,'The startup recommendation must not become runtime adaptation');
   await p.locator('[data-action="settings"]').click();await p.locator('.quality-settings').scrollIntoViewIfNeeded();await p.locator('[data-quality-mode="medium"]').click();
-  await p.reload();await p.waitForFunction(()=>window.rhine?.stats().startup==='started');const reload=await p.evaluate(()=>window.rhine.stats());assert.equal(reload.performance.mode,'medium');assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('tony-design-settings')).qualityOrigin),'user');
+  await p.reload();await p.waitForFunction(()=>window.rhine?.stats().startup==='started');const reload=await p.evaluate(()=>window.rhine.stats());assert.equal(reload.performance.mode,'medium');assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('terminal-design-settings')).qualityOrigin),'user');
   assert.deepEqual(errors,[]);results.push({name,width,height,dpr,fixture:kind,boot:boot.performance,reload:reload.performance.mode,unmodifiedOpening:true,noProbeReturns:true,noRuntimeAdaptation:true,errors});console.log(name+' passed');
  }catch(e){results.push({name,error:e.stack,errors});console.error(name,e.message);await p.screenshot({path:`${out}/${name}-failure.png`}).catch(()=>{})}finally{await c.close();await writeFile(`${out}/runtime.json`,JSON.stringify(results,null,2))}
 }}finally{await browser.close()}

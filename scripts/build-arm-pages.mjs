@@ -1,4 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import registry from '../content/projects.json' with { type: 'json' };
+const period = registry.projects.find(project => project.id === 'arm').period;
 const enText = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 const t = (zh, en, tag = 'span') => `<${tag} data-zh="${enText(zh)}" data-en="${enText(en)}">${zh}</${tag}>`;
 const img = (name, zh, en) => `<img src="plates/${name}.webp" loading="lazy" alt="${zh} / ${en}">`;
@@ -121,7 +123,7 @@ const html = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f6f8"><title>Project A.R.M. V1 / 三指自适应夹爪</title>
-<meta name="description" content="张凌峰的三指欠驱动夹爪。观察 R6 装配、偏心抓取原理、腱绳几何与首版试制记录。">
+<meta name="description" content="Project A.R.M. 三指欠驱动夹爪。观察 R6 装配、偏心抓取原理、腱绳几何与首版试制记录。">
 <link rel="icon" href="/favicon.svg"><link rel="preload" href="plates/studio.webp" as="image">
 <link rel="stylesheet" href="edition.css"></head>
 <body data-project-ready="loading">
@@ -217,7 +219,7 @@ ${label('04', 'MECHANISM')}${t('从主绳到指尖', 'From drum to fingertip', '
 <div>${t('相对 12 mm 参考行程的余量', 'Remaining within 12 mm reference')} <output id="r6-margin"></output></div></div></div>
 </section>
 <section id="iteration" class="pad">
-<div>${label('05', 'DESIGN ITERATION')}${t('六次机械修订', 'Six revisions', 'h2')}<small>V1 &nbsp; / &nbsp; 2026.11.12 — 12.16</small></div>
+<div>${label('05', 'DESIGN ITERATION')}${t('六次机械修订', 'Six revisions', 'h2')}<small>V1 &nbsp; / &nbsp; ${period}</small></div>
 <ol>${timeline.map(([z, e, zh, en], i) => `<li><i>R${i + 1}</i>${t(z, e, 'h3')}${t(zh, en, 'p')}</li>`).join('')}</ol></section>
 <section id="validation" class="night pad">
 <div>${label('06', 'PROTOTYPING & VALIDATION')}${t('首版试制', 'First build', 'h2')}
@@ -253,7 +255,7 @@ ${[
   .map(([z, e, zh, en], i) => `<div><i>0${i + 1}</i>${t(z, e, 'h3')}${t(zh, en, 'p')}</div>`)
   .join('')}</div>
 </section></main>
-<footer>PROJECT A.R.M. &nbsp; / &nbsp; V1 ${t('张凌峰', 'Lingfeng Zhang')}<a href="#overview">${t('回到顶部', 'Back to top')} ↑</a></footer>
+<footer>PROJECT A.R.M. &nbsp; / &nbsp; V1 <span>${period}</span><a href="#overview">${t('回到顶部', 'Back to top')} ↑</a></footer>
 </div><script type="module" src="edition.js"></script></body></html>`;
 const redirect = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Project A.R.M.</title>
 <script>

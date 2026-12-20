@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f6f8"><title>Project A.R.M. V1 / 三指自适应夹爪</title>
-<meta name="description" content="张凌峰的三指欠驱动夹爪。观察 R6 装配、偏心抓取原理、腱绳几何与首版试制记录。">
+<meta name="description" content="Project A.R.M. 三指欠驱动夹爪。观察 R6 装配、偏心抓取原理、腱绳几何与首版试制记录。">
 <link rel="icon" href="/favicon.svg"><link rel="preload" href="plates/studio.webp" as="image">
 <link rel="stylesheet" href="edition.css"></head>
 <body data-project-ready="loading">
@@ -82,7 +82,7 @@
 <div><span data-zh="相对 12 mm 参考行程的余量" data-en="Remaining within 12 mm reference">相对 12 mm 参考行程的余量</span> <output id="r6-margin"></output></div></div></div>
 </section>
 <section id="iteration" class="pad">
-<div><div class="kicker"><i>05</i>DESIGN ITERATION</div><h2 data-zh="六次机械修订" data-en="Six revisions">六次机械修订</h2><small>V1 &nbsp; / &nbsp; 2026.11.12 — 12.16</small></div>
+<div><div class="kicker"><i>05</i>DESIGN ITERATION</div><h2 data-zh="六次机械修订" data-en="Six revisions">六次机械修订</h2><small>V1 &nbsp; / &nbsp; 2026.11 – 2026.12</small></div>
 <ol><li><i>R1</i><h3 data-zh="框架布局" data-en="Frame layout">框架布局</h3><p data-zh="用三块相同的弓形支撑板连接两盘，先确定差动机构在腕内的活动空间。" data-en="Three matching struts join the plates and define a working space for the differential.">用三块相同的弓形支撑板连接两盘，先确定差动机构在腕内的活动空间。</p></li><li><i>R2</i><h3 data-zh="试配工装" data-en="Fit gauges">试配工装</h3><p data-zh="把光轴、铰轴和绕线轴的试孔集中在一块试孔板上，分别检查横孔与竖孔。" data-en="A test plate groups bores for guides, pins and winders so horizontal and vertical prints can be checked separately.">把光轴、铰轴和绕线轴的试孔集中在一块试孔板上，分别检查横孔与竖孔。</p></li><li><i>R3</i><h3 data-zh="双轴导向" data-en="Twin guides">双轴导向</h3><p data-zh="调整传动连接件的圆孔和腰孔，利用腰孔长边补偿两根导向轴的间距偏差。" data-en="Revised the round and slotted bores in the fork to accommodate guide spacing variation.">调整传动连接件的圆孔和腰孔，利用腰孔长边补偿两根导向轴的间距偏差。</p></li><li><i>R4</i><h3 data-zh="端面限位" data-en="Joint stops">端面限位</h3><p data-zh="同步修订指根盘和两段指节，加入双端面限位，重新布置三路绳孔。" data-en="Revised the palm and both links together, adding end stops and relocating the three tendon paths.">同步修订指根盘和两段指节，加入双端面限位，重新布置三路绳孔。</p></li><li><i>R5</i><h3 data-zh="传动对中" data-en="Drive alignment">传动对中</h3><p data-zh="将电机端与差动机构移回盘心，让三根绕线轴的出绳位置对准指根孔。" data-en="Moved the drive and differential onto the plate centreline to align the three winders with the palm holes.">将电机端与差动机构移回盘心，让三根绕线轴的出绳位置对准指根孔。</p></li><li><i>R6</i><h3 data-zh="簧脚入槽" data-en="Spring seats">簧脚入槽</h3><p data-zh="在指根与两段指节开槽，给折弯簧脚单独的落点。支撑板两端增加平垫。" data-en="Cut dedicated seats for bent spring legs in the palm and both links. Added flat washers at both ends of each strut.">在指根与两段指节开槽，给折弯簧脚单独的落点。支撑板两端增加平垫。</p></li></ol></section>
 <section id="validation" class="night pad">
 <div><div class="kicker"><i>06</i>PROTOTYPING & VALIDATION</div><h2 data-zh="首版试制" data-en="First build">首版试制</h2>
@@ -91,5 +91,5 @@
 <div class="checks">
 <div><i>01</i><h3 data-zh="CAD 静态检查" data-en="Static CAD checks">CAD 静态检查</h3><p data-zh="差动行程 0、12、13 mm 三个姿态未检出体积重叠。只检查了这三个位置，尚未验证全程联动。" data-en="The CAD checks found no volume overlap at 0, 12 and 13 mm of differential travel. Coupled motion over the full stroke remains unverified.">差动行程 0、12、13 mm 三个姿态未检出体积重叠。只检查了这三个位置，尚未验证全程联动。</p></div><div><i>02</i><h3 data-zh="单指试装" data-en="Single-finger fit">单指试装</h3><p data-zh="先核收打印件、清理簧脚槽，试穿销再穿绳。CAD 使用折弯脚扭簧，实购直脚样件和替代销轴需单独试配。" data-en="Inspect the prints and clear the slots. Fit the pins before threading the line. CAD shows bent spring legs. Straight-leg samples and substitute pins need a separate fit check.">先核收打印件、清理簧脚槽，试穿销再穿绳。CAD 使用折弯脚扭簧，实购直脚样件和替代销轴需单独试配。</p></div><div><i>03</i><h3 data-zh="驱动联调" data-en="Drive commissioning">驱动联调</h3><p data-zh="待单指回弹顺畅后，再装齐三指、调平分绳，低速检查收放绳、限位和松绳回位。" data-en="Once one finger returns freely, assemble all three, balance the branches and check winding, stops and release at low speed.">待单指回弹顺畅后，再装齐三指、调平分绳，低速检查收放绳、限位和松绳回位。</p></div><div><i>04</i><h3 data-zh="100 g 提起目标" data-en="100 g lift target">100 g 提起目标</h3><p data-zh="计划用已知质量的物体验证稳定抓取与提起，记录姿态和滑移。尚无整机负载实测结果。" data-en="The planned test uses a known mass and records orientation and slip during a stable grasp and lift. Measured payload is still unknown.">计划用已知质量的物体验证稳定抓取与提起，记录姿态和滑移。尚无整机负载实测结果。</p></div></div>
 </section></main>
-<footer>PROJECT A.R.M. &nbsp; / &nbsp; V1 <span data-zh="张凌峰" data-en="Lingfeng Zhang">张凌峰</span><a href="#overview"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span> ↑</a></footer>
+<footer>PROJECT A.R.M. &nbsp; / &nbsp; V1 <span>2026.11 – 2026.12</span><a href="#overview"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span> ↑</a></footer>
 </div><script type="module" src="edition.js"></script></body></html>

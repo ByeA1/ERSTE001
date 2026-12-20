@@ -13,7 +13,8 @@
 | `id`                        | 稳定编号，用于收藏、定位和下载文件名                        |
 | `title`、`en`               | 中文标题、英文标题                                          |
 | `department`、`category`    | 科室、所属分类；分类须与上面的名称完全一致                  |
-| `date`、`lead`、`clearance` | 编目范围、相关人物、访问范围；`RESTRICTED` 对应目录访问状态 |
+| `projectId` | 项目时间由 `projects.json` 的 `period` 统一提供（YYYY.MM – YYYY.MM），不填写个人署名。 |
+| `clearance` | 访问范围。`RESTRICTED` 对应目录访问状态 |
 | `abstract`                  | 摘要                                                        |
 | `findings`                  | 至少一条研究记录，使用字符串数组                            |
 | `source`                    | 设定参考的完整 HTTP 或 HTTPS 链接                           |

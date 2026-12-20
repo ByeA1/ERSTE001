@@ -7,7 +7,7 @@ try{for(const[name,width,height,tier]of[['desktop',1440,900,'low'],['phone',390,
  // Deterministic simulated recommendation, only in this test's intercepted
  // local module. Real startup rendering and all application policy still run.
  await p.route('**/src/quality-recommendation.ts*',async route=>{const response=await route.fetch(),body=await response.text();const replaced=body.replace('export function recommendPreset(probe) {',`export function recommendPreset(probe) { return '${tier}';`);assert.notEqual(replaced,body);await route.fulfill({response,body:replaced})});
- const prefs=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('tony-design-settings')));
+ const prefs=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('terminal-design-settings')));
  const buffer=()=>p.evaluate(()=>JSON.parse(document.querySelector('#three-scene').dataset.renderQuality));
  const settings=async()=>{await p.locator('[data-action="settings"]').click();await p.locator('.quality-settings').scrollIntoViewIfNeeded()};
  const close=async()=>{await p.locator('[data-action="close-modal"]').click();await p.waitForFunction(()=>!document.querySelector('#modal-root').children.length)};

@@ -8,7 +8,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true}),report={en
 try{for(const [name,width,height] of [['desktop',1440,900],['phone',390,844],['small-phone',320,568]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width<700,isMobile:width<700,deviceScaleFactor:width<700?2:1,serviceWorkers:'block'}),p=await context.newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});p.setDefaultTimeout(45000);
- const prefs=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('tony-design-settings')));
+ const prefs=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('terminal-design-settings')));
  const ready=async()=>{await p.waitForFunction(()=>window.rhine?.stats().ready);await p.locator('#skip').click();await p.locator('.showcase-open').waitFor();await p.waitForFunction(()=>Number(document.querySelector('#detail-content').style.opacity)>.98)};
  const openSettings=async()=>{await p.locator('[data-action="settings"]').click();await p.locator('.quality-settings').scrollIntoViewIfNeeded()};
  try{

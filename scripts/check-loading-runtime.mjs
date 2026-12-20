@@ -126,13 +126,13 @@ try {
     await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.rhine?.stats().ready,null,{timeout:45000});
     if(!mobile){
       await context.setOffline(false);
-      await page.evaluate(()=>{localStorage.setItem('tony-design-saved','["X-001"]');window.rhine.archive()});
+      await page.evaluate(()=>{localStorage.setItem('terminal-design-saved','["X-001"]');window.rhine.archive()});
       revision=2;
       await page.evaluate(async()=>{await(await navigator.serviceWorker.getRegistration()).update()});
       await page.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration())?.waiting),null,{timeout:60000});
       await Promise.all([page.waitForEvent('domcontentloaded'),page.locator('#pwa-update-notice [data-pwa-action="update"]').click()]);
       await page.waitForFunction(()=>window.rhine?.stats().ready,null,{timeout:45000});
-      assert.equal(await page.evaluate(()=>localStorage.getItem('tony-design-saved')),'["X-001"]');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('terminal-design-saved')),'["X-001"]');
       assert.ok(await page.evaluate(()=>window.rhine.stats().saved.includes('X-001')));
       await page.waitForFunction(async()=>Boolean((await caches.keys()).some(k=>k.endsWith('-test-2'))));
       revision=3;failCore=true;

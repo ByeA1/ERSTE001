@@ -9,7 +9,7 @@ export function projectSummary(id: string) {
   const record=records.find(record=>record.projectId===id && !record.section);
   const zh=record?.abstract ?? '';
   const en=id==='erste001'
-    ? 'A personal FPS gaming mouse developed around grip, ergonomics and internal structure. The project brings together 3D modelling, hardware assembly and physical prototyping.'
+    ? 'An FPS gaming mouse developed around grip, ergonomics and internal structure. The project brings together 3D modelling, hardware assembly and physical prototyping.'
     : record?.abstractEn ?? zh;
   return t(zh,en);
 }

@@ -6,7 +6,7 @@ try{for(const[name,width,height]of[['desktop',1440,900],['phone',390,844],['smal
   await p.goto(process.env.REVIEW_ORIGIN||'http://127.0.0.1:5201');await p.waitForFunction(()=>window.rhine?.stats().ready);await p.locator('#skip').click();await p.locator('.showcase-open').waitFor();await p.locator('[data-action=settings]').click();
   await p.locator('.motion-advanced').evaluate(e=>e.open=true);await p.locator('[data-motion=idleWave]').uncheck();
   await p.locator('[data-quality-mode=custom]').click();await p.locator('[data-quality=scale]').evaluate(e=>{e.value='115';e.dispatchEvent(new Event('change',{bubbles:true}))});
-  const saved=await p.evaluate(()=>localStorage.getItem('tony-design-settings'));
+  const saved=await p.evaluate(()=>localStorage.getItem('terminal-design-settings'));
   await p.locator('.terminal-modal').evaluate(e=>e.scrollTop=550);const beforeScroll=await p.locator('.terminal-modal').evaluate(e=>e.scrollTop);
   await p.locator('.settings-modal [data-terminal-language=en]').click();
   const untranslated=await p.locator('.terminal-modal').evaluate(root=>{const r=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const node=w.currentNode;if(!node.parentElement.closest('[data-terminal-language]')&&/[\u3400-\u9fff]/.test(node.nodeValue))r.push(node.nodeValue.trim())}for(const el of root.querySelectorAll('[aria-label],[title],[placeholder]'))if(!el.closest('.terminal-language'))for(const attr of ['aria-label','title','placeholder'])if(/[\u3400-\u9fff]/.test(el.getAttribute(attr)||''))r.push(attr+':'+el.getAttribute(attr));return r});
@@ -14,7 +14,7 @@ try{for(const[name,width,height]of[['desktop',1440,900],['phone',390,844],['smal
   assert.ok(await p.locator('.motion-advanced').evaluate(e=>e.open));assert.ok(await p.locator('.quality-advanced').evaluate(e=>e.open));
   assert.ok(Math.abs((await p.locator('.terminal-modal').evaluate(e=>e.scrollTop))-beforeScroll)<3,'Preserve scroll');
   assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('data-terminal-language')),'en');
-  assert.equal(await p.evaluate(()=>localStorage.getItem('tony-design-settings')),saved);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('terminal-design-settings')),saved);
   await p.locator('.terminal-modal').evaluate(e=>e.scrollTop=0);await p.screenshot({path:`${out}/${name}-en-top.png`});
   await p.locator('.quality-settings').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/${name}-en-quality.png`});
   await p.locator('.settings-modal [data-terminal-language=zh]').click();const text=await p.locator('.terminal-modal').innerText();

@@ -5,6 +5,7 @@ export interface ProjectDefinition {
   collectionId?: string;
   number: string;
   title: string;
+  period?: string;
   page: string | null;
   archivePage?: string;
   shortcut?: boolean;

@@ -9,7 +9,7 @@ try {
  const context=await browser.newContext({serviceWorkers:'block'});
  const fast=process.env.OPENING_PROFILE==='super';
  await context.addInitScript(fast=>{
-   if(fast)localStorage.setItem('tony-design-settings',JSON.stringify({superPerformance:true,sound:false,music:false}));
+   if(fast)localStorage.setItem('terminal-design-settings',JSON.stringify({superPerformance:true,sound:false,music:false}));
  },fast);
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  // Leave the requests pending, rather than returning artificial errors.

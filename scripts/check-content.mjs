@@ -26,7 +26,25 @@ test("all downloads match the shared content, including the UTF-8 BOM", async ()
   }
 });
 
+test("downloaded project periods come from the registry and omit personal credits", async () => {
+  const { projects } = JSON.parse(await readFile(new URL("../content/projects.json", import.meta.url), "utf8"));
+  for (const record of content.records) {
+    const project = projects.find(item => item.id === record.projectId);
+    assert.ok(project?.period);
+    const text = archiveText(record);
+    assert.ok(text.includes(`项目时间：${project.period}`));
+    assert.doesNotMatch(text, /相关人物|设计师/);
+  }
+});
+
 const invalidCases = [
+  [
+    "personal credit field",
+    (c) => {
+      c.records[0].lead = "private";
+    },
+    /署名/,
+  ],
   [
     "missing title",
     (c) => {

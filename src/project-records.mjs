@@ -24,8 +24,6 @@ export function fillMissingProjectOverviews(records, projects) {
       en: project.title,
       department: "INDEPENDENT PRODUCT DESIGN",
       category: "GAMING MOUSE",
-      date: "",
-      lead: "",
       clearance: project.status ?? "DESIGN ARCHIVE",
       abstract: project.summary ?? "",
       findings: [],

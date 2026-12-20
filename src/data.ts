@@ -9,8 +9,6 @@ export interface ArchiveRecord {
   en: string;
   department: string;
   category: string;
-  date: string;
-  lead: string;
   clearance: string;
   abstract: string;
   abstractEn?: string;
@@ -35,7 +33,7 @@ const projectRecords: ArchiveRecord[] = projects.map(project=>{
 });
 const reserved: ArchiveRecord[] = projectCollections.filter(c=>!c.projectIds.length).map(collection=>({
   id:`R-${String(projectCollections.indexOf(collection)+1).padStart(3,'0')}`,title:collection.zh,en:collection.title,
-  category:collection.title,collectionId:collection.id,placeholder:true,department:'',date:'',lead:'',
+  category:collection.title,collectionId:collection.id,placeholder:true,department:'',
   clearance:'COMING SOON',abstract:'这个项目集尚未开放，之后会在这里加入新的项目。',findings:[],source:'',
 }));
 export const records: ArchiveRecord[] = portfolio ? [...projectRecords,...reserved] : content.records;

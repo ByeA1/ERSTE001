@@ -222,6 +222,20 @@ let modalSiblings: { node: HTMLElement; inert: boolean }[] = [];
 let pendingDetailFocus = false;
 let openingBrandAnimation: Animation | undefined;
 let bookmarkFeedback: Animation | undefined;
+// Migrate only the former site keys, without retaining a personal prefix.
+function migrateDesignStorage() {
+  try {
+    for (const suffix of ["-design-settings", "-design-saved"]) {
+      const key = "terminal" + suffix;
+      if (localStorage.getItem(key) !== null) continue;
+      const legacy = Object.keys(localStorage).filter(name => name.endsWith(suffix) && /^[a-z]{4}-/.test(name));
+      if (legacy.length !== 1) continue;
+      const value = localStorage.getItem(legacy[0]);
+      if (value !== null) localStorage.setItem(key, value);
+    }
+  } catch { /* Storage is optional. */ }
+}
+migrateDesignStorage();
 function readLocal<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
@@ -229,7 +243,7 @@ function readLocal<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-const saved = new Set<string>(readLocal<string[]>("tony-design-saved", []));
+const saved = new Set<string>(readLocal<string[]>("terminal-design-saved", []));
 const storedPrefs = readLocal<
   Partial<{
     sound: boolean;
@@ -247,7 +261,7 @@ const storedPrefs = readLocal<
     motion: StoredMotion;
     motionPreset: MotionPreset;
   }>
->("tony-design-settings", {});
+>("terminal-design-settings", {});
 const initialMotion = createMotionPreferences(storedPrefs.motion, false);
 const initialMotionPreset = motionPresetFor(initialMotion);
 const prefs = {
@@ -377,7 +391,7 @@ function saveAudioPrefs() {
     prefs.soundVolume = prefs.musicVolume = 0;
   }
   try {
-    localStorage.setItem("tony-design-settings", JSON.stringify(prefs));
+    localStorage.setItem("terminal-design-settings", JSON.stringify(prefs));
   } catch {}
   configureAudio();
 }
@@ -978,7 +992,7 @@ function toggleSaved() {
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
   try {
-    localStorage.setItem("tony-design-saved", JSON.stringify([...saved]));
+    localStorage.setItem("terminal-design-saved", JSON.stringify([...saved]));
   } catch {}
   $("#saved-count").textContent = String(saved.size).padStart(2, "0");
   const button = $<HTMLButtonElement>('[data-action="bookmark"]');
@@ -1015,7 +1029,7 @@ function renderDetail() {
   <div class="detail-kicker"><span>FILE ${r.id}</span><span>${escapeHtml(r.clearance)}</span></div>
   <h2>${escapeHtml(r.en)}</h2><div class="detail-title-cn">${escapeHtml(r.title)}<span>${escapeHtml(r.category)}</span></div>
   <div class="detail-rule"></div>
-  <dl class="metadata"><div><dt>DISCIPLINE / 方向</dt><dd>${escapeHtml(r.department)}</dd></div><div><dt>YEAR / 年份</dt><dd>${escapeHtml(r.date)}</dd></div><div><dt>DESIGNER / 设计师</dt><dd>${escapeHtml(r.lead)}</dd></div><div><dt>STATUS / 状态</dt><dd><i></i>${r.clearance === "RESTRICTED" ? "目录访问" : "项目记录 · 可读取"}</dd></div></dl>
+  <dl class="metadata"><div><dt>DISCIPLINE / 方向</dt><dd>${escapeHtml(r.department)}</dd></div><div><dt>PROJECT / 项目</dt><dd>${escapeHtml(getProject(r.projectId)?.title ?? "—")}</dd></div><div><dt>PROJECT TIME / 项目时间</dt><dd>${escapeHtml(getProject(r.projectId)?.period ?? "—")}</dd></div><div><dt>STATUS / 状态</dt><dd><i></i>${r.clearance === "RESTRICTED" ? "目录访问" : "项目记录 · 可读取"}</dd></div></dl>
   <div class="detail-tabs" role="tablist"><button id="tab-overview" class="active" role="tab" aria-controls="tab-panel" aria-selected="true" data-tab="overview">01 <span>概述</span></button><button id="tab-notes" role="tab" aria-controls="tab-panel" aria-selected="false" data-tab="notes">02 <span>研究记录</span></button><button id="tab-history" role="tab" aria-controls="tab-panel" aria-selected="false" data-tab="history">03 <span>访问日志</span></button><i class="tab-indicator" aria-hidden="true"></i></div>
   <div id="tab-panel" class="tab-panel" role="tabpanel">${overview()}</div>
   <div class="detail-actions"><button class="solid-button" data-action="bookmark">${saved.has(r.id) ? "− REMOVE FROM SAVED" : "＋ SAVE ARCHIVE"}<span>${saved.has(r.id) ? "已收藏" : "收藏档案"}</span></button><a class="export-button" href="${assetUrl(`archives/RHINE-LAB-${r.id}.txt`)}" download="RHINE-LAB-${r.id}.txt" aria-label="导出 ${r.id} 档案">EXPORT <span>↓</span></a></div>
@@ -1073,7 +1087,7 @@ function renderProjectDetail() {
   $('#detail-content').innerHTML=`<div class="detail-kicker"><span>${t("设计档案","DESIGN ARCHIVE")}</span><span>${escapeHtml(project.title)}</span></div>
     <div class="project-detail-title-row"><h2 class="project-detail-heading">${escapeHtml(project.title)}</h2><nav class="detail-project-navigation" aria-label="${t('切换项目','Project selection')}">${projectStep(-1)}${projectStep(1)}</nav></div><div class="detail-title-cn"><div class="detail-project-subtitle">${escapeHtml(r.projectId==='erste001'?t('FPS 游戏鼠标','FPS Gaming Mouse'):t(project.subtitleZh ?? project.subtitle ?? '', project.subtitle ?? ''))}</div><span>${escapeHtml(collectionName)}</span></div>
     <div class="detail-rule"></div>
-    <dl class="metadata"><div><dt>${t('DISCIPLINE / 设计方向','DISCIPLINE')}</dt><dd>${t('独立产品设计','Independent product design')}</dd></div><div><dt>${t('COLLECTION / 项目集','COLLECTION')}</dt><dd>${escapeHtml(collectionName)}</dd></div><div><dt>${t('DESIGNER / 设计师','DESIGNER')}</dt><dd>${escapeHtml(r.lead)}</dd></div><div><dt>${t('STATUS / 状态','STATUS')}</dt><dd><i></i>${status}</dd></div></dl>
+    <dl class="metadata"><div><dt>${t('DISCIPLINE / 设计方向','DISCIPLINE')}</dt><dd>${t('独立产品设计','Independent product design')}</dd></div><div><dt>${t('COLLECTION / 项目集','COLLECTION')}</dt><dd>${escapeHtml(collectionName)}</dd></div><div><dt>${t('PROJECT TIME / 项目时间','PROJECT TIME')}</dt><dd>${escapeHtml(project.period ?? "—")}</dd></div><div><dt>${t('STATUS / 状态','STATUS')}</dt><dd><i></i>${status}</dd></div></dl>
     <div class="detail-tabs" role="tablist"><button id="tab-overview" role="tab" aria-controls="tab-panel" data-tab="overview">01 <span>${t('概述','Overview')}</span></button><button id="tab-notes" role="tab" aria-controls="tab-panel" data-tab="notes">02 <span>${t('研究记录','Research')}</span></button><button id="tab-history" role="tab" aria-controls="tab-panel" data-tab="history">03 <span>${t('访问记录','Access log')}</span></button><i class="tab-indicator" aria-hidden="true"></i></div>
     <div id="tab-panel" class="tab-panel" role="tabpanel"></div>
     <div class="detail-actions">${pageUrl ? `<a class="solid-button showcase-open" href="${escapeHtml(pageUrl)}" data-project="${escapeHtml(project.id)}" data-section="${escapeHtml(r.section ?? '')}"><span class="action-label">${t('进入项目','ENTER PROJECT')}</span><span class="action-icon" aria-hidden="true">↗</span></a>` : ''}<a class="archive-direct" hidden></a><button class="export-button" data-action="bookmark" aria-pressed="${saved.has(r.id)}">${saved.has(r.id)?t('已保存','SAVED'):t('保存档案','SAVE')}<span>${saved.has(r.id)?'−':'+'}</span></button></div>
@@ -1184,7 +1198,7 @@ const archiveCategoryEnglish: Record<string, string> = {
   "全部档案": "All archives",
   "结构研究": "Structure",
   "原型验证": "Prototyping",
-  "关于我": "About",
+  "项目索引": "Project index",
 };
 const archiveDisciplineEnglish = "Independent design / Modelling / Prototyping";
 function archiveDiscipline(department: string) {
@@ -1230,7 +1244,7 @@ function renderResults() {
       ({ r }) =>
         (modal !== "saved" || saved.has(r.id)) &&
         (filter === "全部档案" || r.category === filter) &&
-        `${r.id} ${r.title} ${r.en} ${r.department} ${archiveDiscipline(r.department)} ${r.lead}`
+        `${r.id} ${r.title} ${r.en} ${r.department} ${archiveDiscipline(r.department)} ${getProject(r.projectId)?.period ?? ''}`
           .toLowerCase()
           .includes(searchQuery.toLowerCase()),
     );

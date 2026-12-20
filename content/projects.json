@@ -3,6 +3,7 @@
   "projects": [
     {
       "id": "erste001",
+      "period": "2026.08 – 2026.09",
       "navigationTheme": "light",
       "number": "001",
       "title": "ERSTE001",
@@ -23,6 +24,7 @@
     },
     {
       "id": "erste002",
+      "period": "2026.11 – 2026.12",
       "navigationTheme": "dark",
       "releaseOnClose": true,
       "number": "002",
@@ -46,6 +48,7 @@
     },
     {
       "id": "arm",
+      "period": "2026.11 – 2026.12",
       "collectionId": "robotics",
       "navigationAccent": "#ff5a24",
       "navigationTheme": "light",
