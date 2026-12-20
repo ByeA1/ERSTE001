@@ -229,7 +229,7 @@ ${t('一台电机，三根手指，六个关节。', 'One motor, three fingers, 
 </div>
 <div class="hero-figure">
 <div class="orbit interactive" id="hero" tabindex="0" role="group" aria-label="旋转夹爪，使用方向键 / Rotate gripper with arrow keys">
-<svg class="draft" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="175"/><g id="dial-scale"><circle cx="200" cy="200" r="185" pathLength="360" stroke-dasharray=".55 2.45" stroke-width="4"/><circle cx="200" cy="200" r="185" pathLength="360" stroke-dasharray=".8 14.2" stroke-width="10"/></g><g id="dial-arc" transform="rotate(-59 200 200)"><circle cx="200" cy="200" r="175" pathLength="360" stroke-dasharray="46 360" stroke-width="10"/><circle cx="200" cy="200" r="175" pathLength="360" transform="rotate(179 200 200)" stroke-dasharray="4 3 2 3 2 360" stroke-width="10"/></g><path d="M200 5V395M5 200H395" stroke-dasharray="7 3 1 3"/><path d="M200 10v12m0 356v12M10 200h12m356 0h12"/></svg>
+<svg class="draft" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="175"/><g id="dial-scale"><path stroke-width="1.45"/><path stroke-width="2.35"/></g><g id="dial-arc" transform="rotate(-59 200 200)"><circle cx="200" cy="200" r="175" pathLength="360" stroke-dasharray="46 360" stroke-width="10"/><circle cx="200" cy="200" r="175" pathLength="360" transform="rotate(179 200 200)" stroke-dasharray="4 3 2 3 2 360" stroke-width="10"/></g><path d="M200 25V375M25 200H375" stroke-dasharray="7 3 1 3"/></svg>
 <img src="plates/studio.webp" fetchpriority="high" alt="R6 三指夹爪完整装配 / Complete R6 gripper">
 <svg class="leaders" viewBox="0 0 400 400" aria-hidden="true"><path d="M129 105H222L255 23H300 M320 262L207 336H129"/><circle cx="129" cy="105" r="3"/><circle cx="320" cy="262" r="3"/><text x="252" y="17">02 / DRIVE</text><text x="129" y="349">04 / J2</text></svg>
 </div>
@@ -315,7 +315,7 @@ ${label('04', 'MECHANISM')}${t('从主绳到指尖', 'From drum to fingertip', '
 <section id="validation" class="night pad">
 <div>${label('06', 'PROTOTYPING & VALIDATION')}${t('首版试制', 'First build', 'h2')}
 ${t('机械和工装设计已完成。2026 年 12 月 16 日，首批打印件与配件已下单。现有记录止于试装前。', 'Mechanical and fixture designs are complete. The first prints and hardware were ordered on 16 December 2026. Assembly has yet to be documented.', 'p')}
-<figure>${img('prints', '19 件打印件的 CAD 排布', 'CAD layout of the 19 prints')}<figcaption>${t('打印清单 · 11 种，共 19 件', 'Print list · 11 types, 19 pieces')} / CAD</figcaption></figure></div>
+<figure>${img('concept', 'R6 三指夹爪概念渲染，展示指节、腕部差动机构与驱动端', 'R6 concept render showing the finger joints, wrist differential and servo')}<figcaption>${t('R6 / 概念渲染', 'R6 / CONCEPT RENDER')}<a href="plates/prints.webp" target="_blank" rel="noopener">${t('打印清单 · 11 种，共 19 件', 'Prints · 11 types, 19 pieces')} ↗</a></figcaption></figure></div>
 <div class="checks">
 ${[
   [

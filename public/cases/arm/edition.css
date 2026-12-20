@@ -651,14 +651,39 @@ li p,
   grid-template-columns: 1fr 1fr;
 }
 #validation figure {
-  height: 24vw;
-  max-height: 480px;
+  height: auto;
   margin-bottom: 0;
 }
 #validation img {
-  height: calc(100% - 2.1em);
-  padding: 1em;
-  background: #d7dbe2;
+  aspect-ratio: 8/5;
+  height: auto;
+  filter: none;
+}
+#validation figcaption {
+  position: static;
+  margin-top: 1em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  color: #c8cad0;
+  font-size: clamp(11px, 0.9vw, 16px);
+}
+#validation figcaption span {
+  border-left: 3px solid var(--signal);
+  padding-left: 0.7em;
+}
+#validation figcaption a {
+  color: white;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--signal);
+  padding: 0.35em 0;
+}
+#validation figcaption a:hover {
+  color: var(--signal);
 }
 footer {
   justify-content: space-between;
@@ -874,9 +899,7 @@ footer {
     margin-top: 3em;
     padding-top: 2em;
   }
-  #validation figure {
-    height: 63vw;
-  }
+
   li,
   .checks > div {
     grid-template-columns: 2.6em 1fr;
@@ -1419,9 +1442,7 @@ aside {
 .static #tray {
   cursor: default;
 }
-#validation img {
-  background: #d7dbe2;
-}
+
 @media (max-width: 1050px) {
   .title p {
     font-size: 1rem;
@@ -1941,7 +1962,7 @@ aside {
 }
 
 /* Index ring and staggered type, on the same axes as the project lettering. */
-.draft #dial-scale circle {
+.draft #dial-scale path {
   stroke: var(--ink);
 }
 .draft #dial-arc circle {

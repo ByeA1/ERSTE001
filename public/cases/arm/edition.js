@@ -358,11 +358,39 @@ let inspect = false,
 const motionAllowed = () => !reduce.matches && !reduced;
 const dial = $('#dial-scale'),
   arc = $('#dial-arc');
+// Every ray has a permanent anchor on the outer rim. Only its inward
+// length changes. Batch the 120 strokes into two SVG paths per frame.
+const tickPaths = [...dial.querySelectorAll('path')];
+const rays = Array.from({ length: 120 }, (_, i) => {
+  const angle = (i * Math.PI) / 60,
+    x = Math.cos(angle),
+    y = Math.sin(angle);
+  return {
+    x,
+    y,
+    major: i % 5 === 0,
+    anchor: 'M' + (200 + 196 * x).toFixed(2) + ' ' + (200 + 196 * y).toFixed(2),
+  };
+});
+let waveTurn = 0;
+function drawWave(angle) {
+  const x = Math.cos(angle),
+    y = Math.sin(angle);
+  const paths = ['', ''];
+  for (const ray of rays) {
+    const along = ray.x * x + ray.y * y;
+    const crest = Math.max(0, along) ** 14 + 0.58 * Math.max(0, -along) ** 20;
+    const length = (ray.major ? 7 : 3.4) + 8.4 * crest;
+    paths[+ray.major] += ray.anchor + 'l' + (-ray.x * length).toFixed(2) + ' ' + (-ray.y * length).toFixed(2);
+  }
+  tickPaths.forEach((path, i) => path.setAttribute('d', paths[i]));
+}
+dialPose();
 function dialPose() {
   const yaw = hero.yaw + (hero.orbitYaw || 0),
     pitch = hero.pitch + (hero.orbitPitch || 0);
   const length = 46 + 23 * hero.grip + 12 * Math.sin((pitch * Math.PI) / 180);
-  dial.setAttribute('transform', 'rotate(' + (-yaw + pitch + 22 * hero.grip) + ' 200 200)');
+  drawWave(waveTurn + ((-yaw - 45 + 22 * Math.sin((pitch * Math.PI) / 180)) * Math.PI) / 180);
   arc.setAttribute('transform', 'rotate(' + (-59 + yaw + pitch - 10 * hero.grip) + ' 200 200)');
   arc.firstElementChild.setAttribute('stroke-dasharray', length + ' 360');
 }
@@ -409,7 +437,11 @@ function tickHero(now) {
     if (returnAt && now >= returnAt) resetHero(820);
     return;
   }
-  if (prior) phase = (phase + (Math.min(now - prior, 120) * Math.PI) / 3900) % (2 * Math.PI);
+  if (prior) {
+    const dt = Math.min(now - prior, 120);
+    phase = (phase + (dt * Math.PI) / 3900) % (2 * Math.PI);
+    waveTurn = (waveTurn + (dt * 2 * Math.PI) / 5100) % (2 * Math.PI);
+  }
   hero.orbitYaw = 6.8 * Math.sin(phase);
   hero.orbitPitch = 3.4 * Math.sin(phase * 2);
   hero.roll = 2.4 * Math.sin(phase);

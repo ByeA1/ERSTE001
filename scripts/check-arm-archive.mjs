@@ -152,25 +152,34 @@ try {
       await p.mouse.up();
       await p.waitForTimeout(65);
       const dial = () =>
-        p
-          .locator('#dial-scale, #dial-arc')
-          .evaluateAll((els) => els.map((el) => el.getAttribute('transform')));
+        p.locator('#hero').evaluate((hero) => {
+          const ticks = hero.querySelector('#dial-scale');
+          const paths = [...ticks.querySelectorAll('path')].map((path) => path.getAttribute('d'));
+          return {
+            fixed: !ticks.hasAttribute('transform'),
+            anchors: paths.flatMap((path) => path.match(/M[^l]+/g)),
+            paths,
+            arc: hero.querySelector('#dial-arc').getAttribute('transform'),
+          };
+        });
       const releasedDial = await dial();
       const release = await pose();
       await p.waitForTimeout(230);
       assert.notEqual(await pose(), release, 'the camera should coast after a flick');
-      assert.ok(
-        (await dial()).every((angle, i) => angle !== releasedDial[i]),
-        'both rings follow inertia',
-      );
+      const movingDial = await dial();
+      assert.ok(movingDial.fixed && releasedDial.fixed);
+      assert.equal(movingDial.anchors.length, 120);
+      assert.deepEqual(movingDial.anchors, releasedDial.anchors, 'tick origins remain fixed');
+      assert.notDeepEqual(movingDial.paths, releasedDial.paths, 'tick lengths follow inertia');
+      assert.notEqual(movingDial.arc, releasedDial.arc, 'orange arc follows inertia');
       // Coast duration varies with release velocity. Detect the hold in the
       // rendered pose before comparing pixels instead of assuming a fixed time.
       const held = await p.locator('#hero').evaluate(async (hero) => {
-        const scale = hero.querySelector('#dial-scale');
+        const scale = hero.querySelector('#dial-scale path');
         const start = performance.now();
         let prior, since;
         while (performance.now() - start < 2600 && !hero.classList.contains('resting')) {
-          const value = scale.getAttribute('transform');
+          const value = scale.getAttribute('d');
           if (prior !== value) {
             prior = value;
             since = performance.now();

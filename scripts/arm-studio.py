@@ -101,15 +101,92 @@ def render(name,yaw,pitch,roll,ids=range(98),size=(1600,1600),margin=1.09,target
     sc.render.resolution_x=w;sc.render.resolution_y=h;sc.render.resolution_percentage=25 if preview else 100
     sc.render.filepath=str(out/(name+'.webp'))
     b.ops.render.render(write_still=True)
-render('studio',-18,-25,-44,size=(1920,1920))
-render('assembly',-19,14,-24)
-render('explode',-20,15,-36,mode='explode')
-render('flat',0,0,0,size=(3200,1966),mode='flat')
-render('palm',-10,-58,18,[0,*range(16,40),95,96,97],size=(1350,1150),margin=1.05)
-render('lever',-22,24,-16,range(42,65),size=(1680,1050))
-render('drive',31,22,19,range(65,95),size=(1040,920))
-render('joints',-14,-15,68,[*range(24,32),96],size=(1200,760))
-render('spring',100,-8,-22,[*range(24,32),96],size=(1160,820),target=(32,-64,0),span=20)
-render('lock',64,33,43,[45,*range(56,60)],size=(960,800))
-render('wrist',-15,-21,22,[*range(16),40,41,47,65],size=(1140,940))
-render('prints',0,0,0,[0,1,2,3,16,17,24,25,32,33,42,43,44,45,46,47,65,66,75],size=(1650,980),mode='flat')
+# Standalone concept plate. All 98 solids keep the exported assembly pose.
+# The orbit and grooved plinth are studio props only.
+def concept():
+    sc.render.film_transparent=False
+    sc.view_settings.exposure=-.27
+    sc.world.color=(.033,.038,.05)
+    sc.cycles.samples=8 if preview else 88
+    sc.cycles.max_bounces=7
+    sc.render.resolution_x=2048
+    sc.render.resolution_y=1280
+    sc.render.resolution_percentage=38 if preview else 100
+    sc.render.image_settings.color_mode='RGB'
+    sc.render.image_settings.quality=96
+    cam.location=(0,.013,.53)
+    cam.data.type='PERSP'
+    cam.data.lens=57
+    cam.rotation_euler=(-math.atan2(.013,.53),0,0)
+    def angle(axis,d):
+        return Quaternion(axis,math.radians(d))
+    q=(angle((0,1,0),-30)@angle((1,0,0),26)@angle((0,0,1),61)).inverted()
+    def local(x,y,z):
+        return q@Vector((x,y+14,z))+Vector((-1,-6,70))
+    for ob in objects:
+        ob.rotation_mode='QUATERNION';ob.rotation_quaternion=q
+        ob.location=local(0,0,0)/1000
+    for ob,_ in lights:
+        ob.hide_render=True
+    def box(pos,size,energy,color,target=(0,0,0)):
+        light=b.data.lights.new('Softbox','AREA')
+        light.shape='RECTANGLE'
+        light.size,light.size_y=size
+        light.energy=energy;light.color=color
+        ob=b.data.objects.new('Softbox',light)
+        sc.collection.objects.link(ob)
+        ob.location=Vector(pos)/1000
+        ob.rotation_euler=(Vector(target)/1000-ob.location).to_track_quat('-Z','Y').to_euler()
+    box((-135,210,220),(.13,.31),1.35,(.95,.97,1))
+    box((140,90,-54),(.05,.27),3.3,(.75,.83,1))
+    box((-138,42,-90),(.12,.19),1.8,(1,.13,.023))
+    box((214,-30,224),(.10,.31),.8,(.91,.93,1))
+    box((-48,-87,212),(.21,.019),.24,(.8,.86,1))
+    box((15,240,-19),(.30,.05),1.7,(1,.98,.92))
+    def surface(obj,mat):
+        obj.data.materials.append(mat)
+        for p in obj.data.polygons:p.use_smooth=True
+        return obj
+    def disc(loc,r,h,mat,rotation=(0,0,0)):
+        b.ops.mesh.primitive_cylinder_add(vertices=256,radius=r/1000,depth=h/1000,location=Vector(loc)/1000,rotation=rotation)
+        obj=surface(b.context.object,mat)
+        obj.data.set_sharp_from_angle(angle=math.radians(30))
+        edge=obj.modifiers.new('Turned edge','BEVEL');edge.width=.00036;edge.segments=3
+        return obj
+    def torus(loc,r,t,mat,rotation=(0,0,0)):
+        b.ops.mesh.primitive_torus_add(major_radius=r/1000,minor_radius=t/1000,major_segments=240,minor_segments=12,location=Vector(loc)/1000,rotation=rotation)
+        surface(b.context.object,mat)
+    black=paint('Black ceramic',(.027,.028,.035),.64,.25)
+    alloy=paint('Honed aluminium',(.28,.30,.345),.89,.29)
+    orange=paint('Studio orange',(.68,.034,.001),.05,.63)
+    p=orange.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Emission Color'].default_value=(1,.073,.004,1)
+    p.inputs['Emission Strength'].default_value=.34
+    floor=(math.radians(83),0,0)
+    back=paint('Studio graphite',(.006,.007,.010),.17,.61)
+    disc((0,0,-347),650,10,back)
+    disc((0,-20,-219),162,9,orange)
+    disc((0,-20,-210),137,10,back)
+    torus((0,-20,-196),167,.39,alloy)
+    disc((0,-120,0),600,18,black,floor)
+    disc((-67,-107,12),174,18,alloy,floor)
+    disc((-67,-98,12),171,4,black,floor)
+    for n in range(12):
+        torus((-67,-96,12),40+n*7,.27,alloy,floor)
+    sc.render.filepath=str(out/'concept.webp')
+    b.ops.render.render(write_still=True)
+if 'concept' in args:
+    concept()
+else:
+    render('studio',-18,-25,-44,size=(1920,1920))
+    render('assembly',-19,14,-24)
+    render('explode',-20,15,-36,mode='explode')
+    render('flat',0,0,0,size=(3200,1966),mode='flat')
+    render('palm',-10,-58,18,[0,*range(16,40),95,96,97],size=(1350,1150),margin=1.05)
+    render('lever',-22,24,-16,range(42,65),size=(1680,1050))
+    render('drive',31,22,19,range(65,95),size=(1040,920))
+    render('joints',-14,-15,68,[*range(24,32),96],size=(1200,760))
+    render('spring',100,-8,-22,[*range(24,32),96],size=(1160,820),target=(32,-64,0),span=20)
+    render('lock',64,33,43,[45,*range(56,60)],size=(960,800))
+    render('wrist',-15,-21,22,[*range(16),40,41,47,65],size=(1140,940))
+    render('prints',0,0,0,[0,1,2,3,16,17,24,25,32,33,42,43,44,45,46,47,65,66,75],size=(1650,980),mode='flat')
