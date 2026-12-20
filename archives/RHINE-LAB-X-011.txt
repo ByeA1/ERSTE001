@@ -3,8 +3,7 @@ FILE X-011 / Project A.R.M.
 ADAPTIVE GRIPPER
 
 科室：机械设计 / 机器人末端执行器
-编目范围：2026.12.16
-相关人物：albert_z0413@hotmail.com
+项目时间：2026.11 – 2026.12
 访问范围：R6 / PARTS ORDERED
 
 单舵机经两级杠杆差动牵引三指。R6 首版零件已下单，尚未装配。抓取并提起 100 g 物体是首轮目标，待实测。

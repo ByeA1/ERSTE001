@@ -3,8 +3,7 @@ FILE X-003 / ERSTE002
 RIGHT-HAND ERGONOMICS / STRUCTURAL REINFORCEMENT
 
 科室：独立产品设计 / 建模 / 打样
-编目范围：2026
-相关人物：albert_z0413@hotmail.com
+项目时间：2026.11 – 2026.12
 访问范围：V5 原型 / PROTOTYPED
 
 ERSTE002 采用原创模具，右手外形和壳体结构均为自主设计。食指侧较高、中指侧较低的非对称曲面延续至掌心。开放式底部采用一体式加强筋和横向支撑，V5 整机装配实测 35.99 g。
