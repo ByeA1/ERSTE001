@@ -1,110 +1,102 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101113"><title>Project A.R.M. V1 / 三指自适应夹爪</title>
-<meta name="description" content="张凌峰的三指欠驱动夹爪。滚动查看 R6 偏心抓取原理、零件铺散和爆炸装配。">
-<link rel="icon" href="/favicon.svg"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="rolling.css"><script type="module" blocking="render" src="/cases/shared/toolbar.js"></script>
+<meta name="theme-color" content="#f5f6f8"><title>Project A.R.M. V1 / 三指自适应夹爪</title>
+<meta name="description" content="张凌峰的三指欠驱动夹爪。观察 R6 装配、偏心抓取原理、腱绳几何与首版试制记录。">
+<link rel="icon" href="/favicon.svg"><link rel="preload" href="plates/studio.webp" as="image">
+<link rel="stylesheet" href="edition.css"><script type="module" blocking="render" src="/cases/shared/toolbar.js"></script>
 <link rel="canonical" href="https://www.zlf666.xyz/cases/arm/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.zlf666.xyz/cases/arm/">
 <meta property="og:title" content="Project A.R.M. V1 / 三指自适应夹爪">
-<meta property="og:description" content="张凌峰的三指欠驱动夹爪。滚动查看 R6 偏心抓取原理、零件铺散和爆炸装配。">
-<meta property="og:image" content="https://www.zlf666.xyz/cases/arm/r6-assembly.webp">
+<meta property="og:description" content="张凌峰的三指欠驱动夹爪。观察 R6 装配、偏心抓取原理、腱绳几何与首版试制记录。">
+<meta property="og:image" content="https://www.zlf666.xyz/cases/arm/plates/studio.webp">
 </head>
 <body data-project-ready="loading">
 <div id="scroller" tabindex="0">
-<header><a href="/" data-project-local-navigation data-project-close>← ZLF</a><strong>PROJECT A.R.M. <i>/</i> V1</strong>
-<div class="chapters"><span><b>01</b> <span data-zh="运动模拟" data-en="Motion">运动模拟</span></span><span><b>02</b> <span data-zh="零件铺散" data-en="Parts">零件铺散</span></span><span><b>03</b> <span data-zh="爆炸装配" data-en="Assembly">爆炸装配</span></span></div>
-<a href="engineering.html" class="archive" data-case><span data-zh="工程档案" data-en="Engineering archive">工程档案</span> ↗</a></header>
-<main id="overview">
-<div class="screen" data-chapter="0">
-<div class="ink"></div><div class="number" aria-hidden="true">01</div>
-<div id="model"><img src="fallback/open.webp" fetchpriority="high" alt="R6 三指自适应夹爪 / R6 adaptive gripper"></div>
-<div class="tags" aria-hidden="true">
-<b>A</b><b>B</b><b>C</b><b>L2</b><b>L1</b><b>ST3215</b><b>W65</b><b>J1 + J2</b>
+<main>
+<section id="overview">
+<div class="hero">
+<div class="title">
+<div class="kicker"><b class="mark"></b> ROBOTICS <em>/</em> V1 <em>·</em> R6</div>
+<h1><small>PROJECT </small>A<b>.</b>R<b>.</b>M<b>.</b></h1>
+<h2>三指自适应夹爪</h2><div class="subtitle">Adaptive Robotic Gripper</div>
+<p data-zh="一台电机，三根手指，六个关节。" data-en="One motor, three fingers, six joints.">一台电机，三根手指，六个关节。</p>
 </div>
-<div class="index-tags" aria-hidden="true"><b hidden>01</b><b hidden>02</b><b hidden>03</b><b hidden>04</b><b hidden>05</b><b hidden>06</b></div>
-<div class="copy">
-<div class="eyebrow"><em>V1 / R6</em><span>ROBOTICS</span></div>
-<section data-at="0">
-<h1 class="wordmark">A.R.M.</h1>
-<h3><span data-zh="三指自适应夹爪" data-en="Adaptive gripper">三指自适应夹爪</span></h3><p><span data-zh="一台电机，三根手指。" data-en="One motor, three fingers.">一台电机，三根手指。</span></p>
-<p><span data-zh="第一根碰到物体后，另外两根怎么办？" data-en="One touches first. What about the other two?">第一根碰到物体后，另外两根怎么办？</span></p><div class="scroll"><b>↓</b> <span data-zh="向下滚动，开始抓取" data-en="Scroll to close">向下滚动，开始抓取</span></div>
-</section><section data-at="8" hidden>
-<h2 class="">FIRST <br>CONTACT</h2>
-<h3><span data-zh="偏心抓取" data-en="Offset grip">偏心抓取</span></h3><p><span data-zh="圆柱偏向 A 指。哪根手指会先碰到它？" data-en="The cylinder is off centre. Which finger reaches it first?">圆柱偏向 A 指。哪根手指会先碰到它？</span></p>
-
-</section><section data-at="18" hidden>
-<h2 class="">FIRST <br>CONTACT</h2>
-<h3><span data-zh="A 指先碰到了。" data-en="A touches first.">A 指先碰到了。</span></h3><p><span data-zh="A 指贴住圆柱。再收一点绳，另外两指会怎样？" data-en="A meets the cylinder. What happens as the drum keeps winding?">A 指贴住圆柱。再收一点绳，另外两指会怎样？</span></p>
-
-</section><section data-at="22" hidden>
-<h2 class="">ONE <br>INPUT</h2>
-<h3><span data-zh="主绳收紧" data-en="Taking up slack">主绳收紧</span></h3><p><span data-zh="舵机转动卷线轮，主绳牵引拉叉沿两根光轴上移。" data-en="The servo turns the drum. The main tendon pulls the fork up both guides.">舵机转动卷线轮，主绳牵引拉叉沿两根光轴上移。</span></p>
-
-</section><section data-at="26" hidden>
-<h2 class="">SPLIT <br>TRAVEL</h2>
-<h3><span data-zh="两级杠杆分配行程" data-en="Two levers split travel">两级杠杆分配行程</span></h3><p><span data-zh="一级杠杆牵引 C 指和二级杠杆。A 指受限，二级杠杆偏转，B 指继续合拢。" data-en="Lever 1 pulls C and lever 2. With A constrained, lever 2 tilts and B keeps closing.">一级杠杆牵引 C 指和二级杠杆。A 指受限，二级杠杆偏转，B 指继续合拢。</span></p>
-
-</section><section data-at="31" hidden>
-<h2 class="">THREE <br>OUTPUTS</h2>
-<h3><span data-zh="三指包络" data-en="Three points of contact">三指包络</span></h3><p><span data-zh="B、C 依次贴合。A 指的两个关节也在调整角度。" data-en="B and C meet the cylinder in turn. Both joints of A adjust to stay in contact.">B、C 依次贴合。A 指的两个关节也在调整角度。</span></p>
-
-</section><section data-at="35" hidden>
-<h2 class="">RELEASE</h2>
-<h3><span data-zh="松开，回到张开位。" data-en="Return to open.">松开，回到张开位。</span></h3><p><span data-zh="卷线轮放绳，六处关节靠扭簧回位。" data-en="The drum unwinds. Springs return all six joints.">卷线轮放绳，六处关节靠扭簧回位。</span></p>
-
-</section><section data-at="40" hidden>
-<h2 class="">PARTS <br>INDEX</h2>
-<h3><span data-zh="零件铺散图" data-en="Parts layout">零件铺散图</span></h3><p><span data-zh="同一比例，六个分区。三套指组共用一套驱动。" data-en="Six groups at one scale. All three fingers share one drive.">同一比例，六个分区。三套指组共用一套驱动。</span></p>
-
-</section><section data-at="54" hidden>
-<h2 class="">DRIVE</h2>
-<h3><span data-zh="主卷线轮" data-en="Drive drum">主卷线轮</span></h3><p><span data-zh="一根主绳从卷线轮引入腕部。" data-en="A single line runs from the drum into the wrist.">一根主绳从卷线轮引入腕部。</span></p>
-
-</section><section data-at="56" hidden>
-<h2 class="">LEVER 01</h2>
-<h3><span data-zh="一级杠杆" data-en="Primary lever">一级杠杆</span></h3><p><span data-zh="一路给 C 指，另一路连接二级杠杆。" data-en="One output goes to C, the other to lever 2.">一路给 C 指，另一路连接二级杠杆。</span></p>
-
-</section><section data-at="58" hidden>
-<h2 class="">LEVER 02</h2>
-<h3><span data-zh="二级杠杆" data-en="Secondary lever">二级杠杆</span></h3><p><span data-zh="两端分别连接 A、B 支绳。记住这根橙色杠杆。" data-en="Its two ends pull A and B. Follow this orange lever.">两端分别连接 A、B 支绳。记住这根橙色杠杆。</span></p>
-
-</section><section data-at="60" hidden>
-<h2 class="">PARTS <br>INDEX</h2>
-<h3><span data-zh="三套指组" data-en="Three fingers">三套指组</span></h3><p><span data-zh="每指两个转动关节，各有一根回位扭簧。" data-en="Each finger has two hinges, each with its own return spring.">每指两个转动关节，各有一根回位扭簧。</span></p>
-
-</section><section data-at="62" hidden>
-<h2 class="">BUILD <br>IT UP.</h2>
-<h3><span data-zh="从平面到安装轴线" data-en="From layout to axes">从平面到安装轴线</span></h3><p><span data-zh="零件离开工作台，转向各自的装配姿态。" data-en="The parts lift off the bench and turn towards their mounting axes.">零件离开工作台，转向各自的装配姿态。</span></p>
-
-</section><section data-at="72" hidden>
-<h2 class="">BUILD <br>IT UP.</h2>
-<h3><span data-zh="爆炸装配" data-en="Exploded assembly">爆炸装配</span></h3><p><span data-zh="沿虚线看孔与轴的对应关系。向下装配，向上拆解。" data-en="Follow the dashed axes. Scroll down to assemble, up to separate.">沿虚线看孔与轴的对应关系。向下装配，向上拆解。</span></p>
-
-</section><section data-at="77" hidden>
-<h2 class="">BUILD <br>IT UP.</h2>
-<h3><span data-zh="六个关节，三路输出。" data-en="Six joints, three outputs.">六个关节，三路输出。</span></h3><p><span data-zh="销轴穿入指节，扭簧就位。两级杠杆在腕部连接。" data-en="Pins enter the finger joints and the springs seat. Both levers meet at the wrist.">销轴穿入指节，扭簧就位。两级杠杆在腕部连接。</span></p>
-
-</section><section data-at="88" hidden>
-<h2 class="">BUILD <br>IT UP.</h2>
-<h3><span data-zh="合拢腕架与驱动" data-en="Frame and drive">合拢腕架与驱动</span></h3><p><span data-zh="三指归位，掌盘与支撑合拢，最后接通主绳和三路支绳。" data-en="The fingers, palm and supports align. The drive and tendons complete the assembly.">三指归位，掌盘与支撑合拢，最后接通主绳和三路支绳。</span></p>
-
-</section><section data-at="96" hidden>
-<h2 class="wordmark">A.R.M.</h2>
-<h3><span data-zh="机械设计完成" data-en="Mechanical design complete">机械设计完成</span></h3><p><span data-zh="稳定提起 100 g 是设计目标，实体抓取性能待验证。" data-en="A stable 100 g lift is the goal. Physical grip tests are pending.">稳定提起 100 g 是设计目标，实体抓取性能待验证。</span></p>
-
+<div class="hero-figure">
+<div class="orbit interactive" id="hero" tabindex="0" role="group" aria-label="旋转夹爪，使用方向键 / Rotate gripper with arrow keys">
+<svg class="draft" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="175"/><circle cx="200" cy="200" r="185" stroke-dasharray=".6 5.21" stroke-width="3"/><path d="M200 5V395M5 200H395" stroke-dasharray="7 3 1 3"/><path d="M200 10v12m0 356v12M10 200h12m356 0h12"/></svg>
+<img src="plates/studio.webp" fetchpriority="high" alt="R6 三指夹爪完整装配 / Complete R6 gripper">
+<svg class="leaders" viewBox="0 0 400 400" aria-hidden="true"><path d="M129 105H222L255 23H300 M320 262L207 336H129"/><circle cx="129" cy="105" r="3"/><circle cx="320" cy="262" r="3"/><text x="252" y="17">02 / DRIVE</text><text x="129" y="349">04 / J2</text></svg>
+</div>
+<div class="rotate-hint"><button type="button" id="float" title="暂停展示 / Pause motion" aria-label="暂停展示 / Pause motion">Ⅱ</button><button type="button" id="home" title="复位 / Reset" aria-label="复位 / Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button><span data-zh="拖动旋转" data-en="Drag to rotate">拖动旋转</span></div>
+</div></div>
+<nav class="rail"><span>01 — 06</span><a href="#grasp"><i>02</i><span data-zh="自适应抓取" data-en="Grasp">自适应抓取</span></a><a href="#assembly"><i>03</i><span data-zh="装配探索" data-en="Assembly">装配探索</span></a><a href="#architecture"><i>04</i><span data-zh="核心机构" data-en="Mechanism">核心机构</span></a><a href="#iteration"><i>05</i><span data-zh="设计演进" data-en="Iterations">设计演进</span></a><a href="#validation"><i>06</i><span data-zh="制造与验证" data-en="Validation">制造与验证</span></a></nav>
 </section>
-<svg class="inset" viewBox="-80 -75 160 150" aria-hidden="true"><circle r="65" class="guide"/><path d="M-74 0H74 M0 -74V74" class="guide"/><circle cx="9.8" cy="-3.5" r="21" fill="#ff5935"/><g><path/><circle r="4"/><text>A</text></g><g><path/><circle r="4"/><text>B</text></g><g><path/><circle r="4"/><text>C</text></g></svg>
-<div class="zones"><span>01 <span data-zh="驱动" data-en="Drive">驱动</span></span><span>02 <span data-zh="腕架" data-en="Frame">腕架</span></span><span>03 <span data-zh="差动" data-en="Levers">差动</span></span><span>04 <span data-zh="指组" data-en="Fingers">指组</span></span><span>05 <span data-zh="回位" data-en="Springs">回位</span></span><span>06 <span data-zh="标准件" data-en="Hardware">标准件</span></span></div>
+<section id="grasp" class="night pad">
+<div class="grasp-lead">
+<div><div class="kicker"><i>02</i>ADAPTIVE GRASP</div><h2 data-zh="一台电机，三种行程" data-en="One motor, three paths">一台电机，三种行程</h2></div>
+<p data-zh="腕部的一台舵机通过腱绳带动六个关节，省去了各关节的独立驱动。抓取异形件时，A 指先碰到凸面，两级杠杆随之偏转。B 指贴合后，C 指还能继续闭合。松开主绳，扭簧让关节回位。" data-en="One servo in the wrist drives six joints through tendons. A touches the wide side of the part first. The two levers pivot, letting B close and then C reach the narrow side. Springs reopen the fingers on release. This is how the underactuated fingers adapt.">腕部的一台舵机通过腱绳带动六个关节，省去了各关节的独立驱动。抓取异形件时，A 指先碰到凸面，两级杠杆随之偏转。B 指贴合后，C 指还能继续闭合。松开主绳，扭簧让关节回位。</p>
 </div>
-<div class="stamp"><i></i> R6</div>
-<div class="rail"><span class="specs">01 MOTOR　 /　 03 FINGERS　 /　 06 JOINTS</span>
-<span class="mode"></span><span class="meter">00　/　000%</span></div>
-<div class="wipe"></div>
-</div></main>
-<article><section><img src="fallback/open.webp" loading="eager" alt="三指自适应夹爪 / Adaptive gripper"><div><b>00 / PROJECT A.R.M.</b><h2><span data-zh="三指自适应夹爪" data-en="Adaptive gripper">三指自适应夹爪</span></h2><p><span data-zh="一台电机，三根手指。" data-en="One motor, three fingers.">一台电机，三根手指。</span></p></div></section><section><img src="fallback/contact.webp" loading="lazy" alt="偏心抓取 / Offset grip"><div><b>01 / FIRST CONTACT</b><h2><span data-zh="偏心抓取" data-en="Offset grip">偏心抓取</span></h2><p><span data-zh="圆柱偏向 A 指。它先碰到物体，另外两根手指还能继续合拢吗？" data-en="The cylinder sits closer to A. Can B and C keep closing after A makes contact?">圆柱偏向 A 指。它先碰到物体，另外两根手指还能继续合拢吗？</span></p><span data-zh="原理与装配示意" data-en="Illustrative motion and assembly">原理与装配示意</span></div></section><section><img src="fallback/wrist.webp" loading="lazy" alt="两级差动 / Two-stage differential"><div><b>01 / SPLIT TRAVEL</b><h2><span data-zh="两级差动" data-en="Two-stage differential">两级差动</span></h2><p><span data-zh="主绳提起拉叉。一级杠杆连接 C 指与二级杠杆，二级杠杆的两端分别牵引 A、B 指。" data-en="The main line lifts the fork. Lever 1 drives C and lever 2, whose ends pull A and B.">主绳提起拉叉。一级杠杆连接 C 指与二级杠杆，二级杠杆的两端分别牵引 A、B 指。</span></p><span data-zh="原理与装配示意" data-en="Illustrative motion and assembly">原理与装配示意</span></div></section><section><img src="fallback/layout.webp" loading="lazy" alt="零件铺散 / Parts layout"><div><b>02 / PARTS INDEX</b><h2><span data-zh="零件铺散" data-en="Parts layout">零件铺散</span></h2><p><span data-zh="98 个 R6 网格实体按相同比例铺开。未建模的软绳不计入实体。" data-en="98 individual solids from R6 at one scale. Flexible tendons are not part of this mesh.">98 个 R6 网格实体按相同比例铺开。未建模的软绳不计入实体。</span></p><span data-zh="原理与装配示意" data-en="Illustrative motion and assembly">原理与装配示意</span></div></section><section><img src="fallback/explode.webp" loading="lazy" alt="爆炸装配 / Exploded assembly"><div><b>03 / BUILD IT UP.</b><h2><span data-zh="爆炸装配" data-en="Exploded assembly">爆炸装配</span></h2><p><span data-zh="从平面升起，沿安装轴线对齐。先合拢指节和腕部差动，再装回掌盘、支撑和驱动。" data-en="Lift the parts and align the axes. The joints and differential come together before the frame and drive.">从平面升起，沿安装轴线对齐。先合拢指节和腕部差动，再装回掌盘、支撑和驱动。</span></p><span data-zh="原理与装配示意" data-en="Illustrative motion and assembly">原理与装配示意</span></div></section><section><img src="fallback/finish.webp" loading="lazy" alt="机械设计完成 / Mechanical design complete"><div><b>04 / A.R.M. V1</b><h2><span data-zh="机械设计完成" data-en="Mechanical design complete">机械设计完成</span></h2><p><span data-zh="稳定提起 100 g 是设计目标。实物装配、驱动联调与抓取测试待完成。" data-en="A stable 100 g lift is the design goal. Assembly, commissioning and grip tests are pending.">稳定提起 100 g 是设计目标。实物装配、驱动联调与抓取测试待完成。</span></p></div></section></article>
-<footer><span>© 2026　ZHANG LINGFENG</span><a href="engineering.html" data-case><span data-zh="查阅工程档案" data-en="Engineering archive">查阅工程档案</span> ↗</a><a href="/" data-project-close><span data-zh="返回终端" data-en="Terminal">返回终端</span> ↗</a></footer>
+<div class="pair">
+<figure>
+<figcaption><i>01</i> <span data-zh="异形件包络" data-en="Finger contact">异形件包络</span><small>J1 + J2</small></figcaption>
+<div class="motion-art" id="demo" role="img" aria-label="异形件包络 / Finger contact"><img src="plates/palm.webp" loading="lazy" alt="异形件包络 / Finger contact">
+<div class="pins" aria-hidden="true"><b>A</b><b>B</b><b>C</b></div></div>
+</figure><figure>
+<figcaption><i>02</i> <span data-zh="两级杠杆差动" data-en="Two-stage differential">两级杠杆差动</span><small>L1 + L2</small></figcaption>
+<div class="motion-art" id="linkage" role="img" aria-label="两级杠杆差动 / Two-stage differential"><img src="plates/lever.webp" loading="lazy" alt="两级杠杆差动 / Two-stage differential">
+<div class="pins" aria-hidden="true"><b>A</b><b>B</b><b>C</b></div></div>
+</figure>
 </div>
-<script type="module" src="./rolling.js"></script></body></html>
+<div class="travel-strips"><span data-zh="分绳行程" data-en="Tendon travel">分绳行程</span><b>A<i></i></b><b>B<i></i></b><b>C<i></i></b></div>
+<div class="sheet"><div><svg viewBox="-65 -65 130 130" aria-hidden="true"><circle r="60" stroke="#666" fill="none"/><polygon points="27,8 27,-5 17,-18 0.2942286,-17.4903811 -12.6961524,-9.9903811 -13,-4 -8.1961524,2.1961524 5.660254,10.1961524 17,14" fill="#859ee1"/><g transform="rotate(0)"><path d="M58 0 H38.5300252" stroke="#ddd" stroke-width="5"/><circle cx="38.5300252" cy="0" r="2.6" fill="#ff5a24"/></g><g transform="rotate(-120)"><path d="M58 0 H38.5327062" stroke="#ddd" stroke-width="5"/><circle cx="38.5327062" cy="0" r="2.6" fill="#ff5a24"/></g><g transform="rotate(120)"><path d="M58 0 H38.5322142" stroke="#ddd" stroke-width="5"/><circle cx="38.5322142" cy="0" r="2.6" fill="#ff5a24"/></g></svg><span data-zh="三指张开" data-en="Open">三指张开</span></div><div><svg viewBox="-65 -65 130 130" aria-hidden="true"><circle r="60" stroke="#666" fill="none"/><polygon points="27,8 27,-5 17,-18 0.2942286,-17.4903811 -12.6961524,-9.9903811 -13,-4 -8.1961524,2.1961524 5.660254,10.1961524 17,14" fill="#859ee1"/><g transform="rotate(0)"><path d="M58 0 H27" stroke="#ff5a24" stroke-width="5"/><circle cx="27" cy="0" r="2.6" fill="#ff5a24"/></g><g transform="rotate(-120)"><path d="M58 0 H26.9208632" stroke="#ddd" stroke-width="5"/><circle cx="26.9208632" cy="0" r="2.6" fill="#ff5a24"/></g><g transform="rotate(120)"><path d="M58 0 H26.9198065" stroke="#ddd" stroke-width="5"/><circle cx="26.9198065" cy="0" r="2.6" fill="#ff5a24"/></g></svg><span data-zh="A 指先接触" data-en="First contact at A">A 指先接触</span></div><div><svg viewBox="-65 -65 130 130" aria-hidden="true"><circle r="60" stroke="#666" fill="none"/><polygon points="27,8 27,-5 17,-18 0.2942286,-17.4903811 -12.6961524,-9.9903811 -13,-4 -8.1961524,2.1961524 5.660254,10.1961524 17,14" fill="#859ee1"/><g transform="rotate(0)"><path d="M58 0 H27" stroke="#ff5a24" stroke-width="5"/><circle cx="27" cy="0" r="2.6" fill="#ff5a24"/></g><g transform="rotate(-120)"><path d="M58 0 H15" stroke="#ff5a24" stroke-width="5"/><circle cx="15" cy="0" r="2.6" fill="#ff5a24"/></g><g transform="rotate(120)"><path d="M58 0 H6.000000000000001" stroke="#ff5a24" stroke-width="5"/><circle cx="6.000000000000001" cy="0" r="2.6" fill="#ff5a24"/></g></svg><span data-zh="三指包络" data-en="Three contacts">三指包络</span></div></div>
+<div class="transport">
+<div class="now"><span ><i>01</i><span data-zh="三指张开" data-en="Open">三指张开</span></span><span hidden><i>02</i><span data-zh="主轮收绳" data-en="Take up slack">主轮收绳</span></span><span hidden><i>03</i><span data-zh="A 指先接触" data-en="First contact at A">A 指先接触</span></span><span hidden><i>04</i><span data-zh="杠杆偏转，重新分配行程" data-en="Levers redistribute travel">杠杆偏转，重新分配行程</span></span><span hidden><i>05</i><span data-zh="B 指接触，C 指继续闭合" data-en="B touches, C keeps closing">B 指接触，C 指继续闭合</span></span><span hidden><i>06</i><span data-zh="三指包络" data-en="Three contacts">三指包络</span></span><span hidden><i>07</i><span data-zh="松绳回位" data-en="Release">松绳回位</span></span></div>
+<button id="play"><span data-zh="播放" data-en="Play">播放</span></button><button type="button" id="replay" title="重播 / Replay" aria-label="重播 / Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button>
+<input id="time" type="range" min="0" max="1000" value="0" aria-label="抓取进度 / Grasp progress">
+<output for="time">0%</output></div>
+<small><span data-zh="原理示意 · 两幅图同步显示同一时刻。字母对应三路分绳，接触后变为橙色。关节耦合和直绳行程为几何近似，未模拟摩擦或抓取力。" data-en="Illustration · Matching letters trace each tendon across both views. Orange marks contact. Joint coupling and straight tendon spans are approximations. Friction and grip force are not simulated.">原理示意 · 两幅图同步显示同一时刻。字母对应三路分绳，接触后变为橙色。关节耦合和直绳行程为几何近似，未模拟摩擦或抓取力。</span></small>
+</section>
+<section id="assembly" class="pad">
+<div class="kicker"><i>03A</i>EXPLORE THE ASSEMBLY</div>
+<div class="toolhead"><h2 data-zh="装配探索" data-en="Assembly explorer">装配探索</h2>
+<div class="tabs"><button aria-pressed="true"><span data-zh="完整装配" data-en="Assembly">完整装配</span></button><button aria-pressed="false"><span data-zh="爆炸视图" data-en="Exploded">爆炸视图</span></button></div></div>
+<div class="bench">
+<div class="viewport"><div id="viewer" class="interactive" role="group" tabindex="0" aria-label="方向键旋转，加减键缩放，数字键选机构 / Arrows rotate, +/- zoom, 1–6 select"><img src="plates/assembly.webp" loading="lazy" alt="R6 装配图 / R6 assembly"></div>
+<div class="zoom"><button type="button" id="plus" title="放大 / Zoom in" aria-label="放大 / Zoom in">+</button><button type="button" id="minus" title="缩小 / Zoom out" aria-label="缩小 / Zoom out">−</button><button type="button" id="reset" title="恢复视角 / Reset view" aria-label="恢复视角 / Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button></div>
+<div class="caption">R6 &nbsp; / &nbsp; CAD</div></div>
+<aside><div class="modules"><button aria-pressed="false"><i>01</i><span data-zh="两级杠杆差动" data-en="Two-stage differential">两级杠杆差动</span></button><button aria-pressed="false"><i>02</i><span data-zh="单电机与腱绳" data-en="Servo and tendon">单电机与腱绳</span></button><button aria-pressed="false"><i>03</i><span data-zh="近指节与远指节" data-en="Two links per finger">近指节与远指节</span></button><button aria-pressed="false"><i>04</i><span data-zh="扭簧回位与限位" data-en="Spring return and stops">扭簧回位与限位</span></button><button aria-pressed="false"><i>05</i><span data-zh="张紧与固定" data-en="Tension and retention">张紧与固定</span></button><button aria-pressed="false"><i>06</i><span data-zh="腕部支撑与导向" data-en="Wrist and guides">腕部支撑与导向</span></button></div>
+<div class="readout" aria-live="polite"><strong></strong><p></p></div>
+<button id="clear" hidden>× &nbsp; <span data-zh="取消选中" data-en="Clear selection">取消选中</span></button>
+</aside></div>
+<div class="controls"><button type="button" id="cycle" title="暂停分解 / Pause explosion" aria-label="暂停分解 / Pause explosion">Ⅱ</button><label for="spread"><span data-zh="爆炸程度" data-en="Explode">爆炸程度</span></label><input id="spread" type="range" min="0" max="1000" value="0"><output for="spread">0%</output>
+<button id="restore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg><span data-zh="恢复整机" data-en="Restore assembly">恢复整机</span></button></div>
+<small><span data-zh="R6 结构示意。舵机保留为整件，挡圈按刚体展示，未模拟弹性变形。" data-en="R6 exploded illustration. The servo stays together. Clip flex is not simulated.">R6 结构示意。舵机保留为整件，挡圈按刚体展示，未模拟弹性变形。</span></small>
+<div id="process">
+<div class="toolhead"><div><div class="kicker"><i>03B</i>PARTS LAYOUT</div><h2 data-zh="零件平铺图" data-en="Parts layout">零件平铺图</h2></div>
+<a class="raw" href="plates/flat.webp" target="_blank" rel="noopener"><span data-zh="查看原图" data-en="Full resolution">查看原图</span> ↗</a></div>
+<div id="tray" tabindex="0" role="group" aria-label="平铺零件，点选查看或用左右键浏览 / Pick parts or use left and right arrows"><img src="plates/flat.webp" loading="lazy" alt="R6 零件平铺，一级与二级杠杆并排放置 / R6 parts with both levers lying side by side"></div>
+<div class="tray-footer"><strong id="tray-name" aria-live="polite"></strong><div class="tray-tools"><button type="button" id="flat-prev" title="上一件 / Previous part" aria-label="上一件 / Previous part">←</button><button type="button" id="flat-next" title="下一件 / Next part" aria-label="下一件 / Next part">→</button><button type="button" id="flat-clear" title="取消选中 / Clear selection" aria-label="取消选中 / Clear selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button></div></div>
+<p id="tray-note"></p></div>
+</section>
+<section id="architecture" class="pad">
+<div class="kicker"><i>04</i>MECHANISM</div><h2 data-zh="从主绳到指尖" data-en="From drum to fingertip">从主绳到指尖</h2>
+<div class="mechanisms"><article id="eng-differential"><figure><img src="plates/lever.webp" loading="lazy" alt="两级杠杆差动 / Two-stage differential"><figcaption>L1 + L2</figcaption></figure><div><i>01</i><h3 data-zh="两级杠杆差动" data-en="Two-stage differential">两级杠杆差动</h3><p data-zh="输入端拉动传动叉。一级杠杆的一端接一根分绳，另一端托住二级杠杆，再分出两路。某一路先绷紧时，支点两侧可以转动，把剩余行程留给另外两路。" data-en="The fork pulls the first lever. One end takes a tendon and the other carries a second lever with two more branches. The levers can pivot when a branch tightens, leaving travel for the others.">输入端拉动传动叉。一级杠杆的一端接一根分绳，另一端托住二级杠杆，再分出两路。某一路先绷紧时，支点两侧可以转动，把剩余行程留给另外两路。</p></div></article><article id="detail-1"><figure><img src="plates/drive.webp" loading="lazy" alt="单电机与腱绳 / Servo and tendon"><figcaption>ST3215</figcaption></figure><div><i>02</i><h3 data-zh="单电机与腱绳" data-en="Servo and tendon">单电机与腱绳</h3><p data-zh="ST3215 系列舵机带动主卷线轮。主绳沿轮槽切线引出，穿过安装板中心孔，牵引腕内的传动叉。转动由此变成沿导向轴的直线位移。" data-en="An ST3215 series servo turns the drum. The main tendon leaves the groove tangentially, passes through the mounting plate and pulls the fork along its guides.">ST3215 系列舵机带动主卷线轮。主绳沿轮槽切线引出，穿过安装板中心孔，牵引腕内的传动叉。转动由此变成沿导向轴的直线位移。</p></div></article><article id="detail-2"><figure><img src="plates/joints.webp" loading="lazy" alt="近指节与远指节 / Two links per finger"><figcaption>J1 → J2</figcaption></figure><div><i>03</i><h3 data-zh="近指节与远指节" data-en="Two links per finger">近指节与远指节</h3><p data-zh="近指节绕指根轴 J1 摆动，远指节绕 J2 弯曲。一根分绳穿过两段指节，固定在指尖侧。近指节受阻后，远端仍有弯曲的自由度。" data-en="The proximal link pivots at J1 and the distal link bends at J2. A single tendon runs through both links and terminates at the tip. The distal joint can still flex after the proximal link meets an object.">近指节绕指根轴 J1 摆动，远指节绕 J2 弯曲。一根分绳穿过两段指节，固定在指尖侧。近指节受阻后，远端仍有弯曲的自由度。</p></div></article><article id="detail-3"><figure><img src="plates/spring.webp" loading="lazy" alt="扭簧回位与限位 / Spring return and stops"><figcaption>J2 / Ø 0.50</figcaption></figure><div><i>04</i><h3 data-zh="扭簧回位与限位" data-en="Spring return and stops">扭簧回位与限位</h3><p data-zh="六个关节各放一只扭簧。松绳时，簧脚通过槽壁推动指节回位，端面限定转角。R6 将簧脚槽和绳孔分开，试装时要检查簧脚是否跳槽、腱绳是否擦碰簧圈。" data-en="Each of the six joints has a torsion spring. Its legs bear on the slots to reopen the finger, while end faces limit travel. R6 separates the slots from the tendon holes. A trial fit must check leg retention and coil clearance.">六个关节各放一只扭簧。松绳时，簧脚通过槽壁推动指节回位，端面限定转角。R6 将簧脚槽和绳孔分开，试装时要检查簧脚是否跳槽、腱绳是否擦碰簧圈。</p></div></article><article id="detail-4"><figure><img src="plates/lock.webp" loading="lazy" alt="张紧与固定 / Tension and retention"><figcaption>M2 × 3</figcaption></figure><div><i>05</i><h3 data-zh="张紧与固定" data-en="Tension and retention">张紧与固定</h3><p data-zh="三根绕线轴分别调节分绳的初始长度。绳尾从横孔引出，用 M2×3 紧定螺钉压住，轴端另用螺钉和垫圈锁紧。试拉前在孔口做记号，便于辨认滑移。" data-en="Three winders set the initial branch lengths independently. An M2×3 set screw clamps the tail at the cross-hole. A separate screw and washers lock the shaft. Marking the line at the hole will reveal slip during pull tests.">三根绕线轴分别调节分绳的初始长度。绳尾从横孔引出，用 M2×3 紧定螺钉压住，轴端另用螺钉和垫圈锁紧。试拉前在孔口做记号，便于辨认滑移。</p></div></article><article id="detail-5"><figure><img src="plates/wrist.webp" loading="lazy" alt="腕部支撑与导向 / Wrist and guides"><figcaption>W65 / P78</figcaption></figure><div><i>06</i><h3 data-zh="腕部支撑与导向" data-en="Wrist and guides">腕部支撑与导向</h3><p data-zh="三块 W65 支撑板连接指根盘和电机安装板。两根光轴为传动叉导向，一侧圆孔定位，另一侧腰孔给轴距偏差留出空间，降低装配后卡滞的风险。" data-en="Three W65 struts connect the palm and motor plates. Two rods guide the fork. A round hole locates one side and a slot accommodates spacing variation on the other to reduce the risk of binding.">三块 W65 支撑板连接指根盘和电机安装板。两根光轴为传动叉导向，一侧圆孔定位，另一侧腰孔给轴距偏差留出空间，降低装配后卡滞的风险。</p></div></article></div>
+<div id="travel"><div><div class="kicker">R6 / <span data-zh="几何计算" data-en="GEOMETRY">几何计算</span></div><h3 data-zh="单指需要收多少绳？" data-en="How much line does one finger take up?">单指需要收多少绳？</h3><p data-zh="拖动关节角度，比较两对绳孔之间的直线距离与初始值。J1 从 −15° 起算，J2 从 0° 起算。仅适用于三指同步、差动居中的几何估算。" data-en="Change the joint angles to compare straight spans between tendon holes against the starting angles of −15° at J1 and 0° at J2. Assumes synchronous fingers and a centred differential.">拖动关节角度，比较两对绳孔之间的直线距离与初始值。J1 从 −15° 起算，J2 从 0° 起算。仅适用于三指同步、差动居中的几何估算。</p></div>
+<div class="gauge"><label>J1<output></output><input type="range" id="r6-J1" min="-15" max="50" step=".25" value="10"><output></output></label><label>J2<output></output><input type="range" id="r6-J2" min="0" max="75" step=".25" value="41"><output></output></label>
+<div><span data-zh="合计缩短" data-en="Total shortening">合计缩短</span> <output id="r6-total"></output></div>
+<div><span data-zh="相对 12 mm 参考行程的余量" data-en="Remaining within 12 mm reference">相对 12 mm 参考行程的余量</span> <output id="r6-margin"></output></div></div></div>
+</section>
+<section id="iteration" class="pad">
+<div><div class="kicker"><i>05</i>DESIGN ITERATION</div><h2 data-zh="六次机械修订" data-en="Six revisions">六次机械修订</h2><small>V1 &nbsp; / &nbsp; 2026.11.12 — 12.16</small></div>
+<ol><li><i>R1</i><h3 data-zh="框架布局" data-en="Frame layout">框架布局</h3><p data-zh="用三块相同的弓形支撑板连接两盘，先确定差动机构在腕内的活动空间。" data-en="Three matching struts join the plates and define a working space for the differential.">用三块相同的弓形支撑板连接两盘，先确定差动机构在腕内的活动空间。</p></li><li><i>R2</i><h3 data-zh="试配工装" data-en="Fit gauges">试配工装</h3><p data-zh="把光轴、铰轴和绕线轴的试孔集中在一块试孔板上，分别检查横孔与竖孔。" data-en="A test plate groups bores for guides, pins and winders so horizontal and vertical prints can be checked separately.">把光轴、铰轴和绕线轴的试孔集中在一块试孔板上，分别检查横孔与竖孔。</p></li><li><i>R3</i><h3 data-zh="双轴导向" data-en="Twin guides">双轴导向</h3><p data-zh="调整传动连接件的圆孔和腰孔，利用腰孔长边补偿两根导向轴的间距偏差。" data-en="Revised the round and slotted bores in the fork to accommodate guide spacing variation.">调整传动连接件的圆孔和腰孔，利用腰孔长边补偿两根导向轴的间距偏差。</p></li><li><i>R4</i><h3 data-zh="端面限位" data-en="Joint stops">端面限位</h3><p data-zh="同步修订指根盘和两段指节，加入双端面限位，重新布置三路绳孔。" data-en="Revised the palm and both links together, adding end stops and relocating the three tendon paths.">同步修订指根盘和两段指节，加入双端面限位，重新布置三路绳孔。</p></li><li><i>R5</i><h3 data-zh="传动对中" data-en="Drive alignment">传动对中</h3><p data-zh="将电机端与差动机构移回盘心，让三根绕线轴的出绳位置对准指根孔。" data-en="Moved the drive and differential onto the plate centreline to align the three winders with the palm holes.">将电机端与差动机构移回盘心，让三根绕线轴的出绳位置对准指根孔。</p></li><li><i>R6</i><h3 data-zh="簧脚入槽" data-en="Spring seats">簧脚入槽</h3><p data-zh="在指根与两段指节开槽，给折弯簧脚单独的落点。支撑板两端增加平垫。" data-en="Cut dedicated seats for bent spring legs in the palm and both links. Added flat washers at both ends of each strut.">在指根与两段指节开槽，给折弯簧脚单独的落点。支撑板两端增加平垫。</p></li></ol></section>
+<section id="validation" class="night pad">
+<div><div class="kicker"><i>06</i>PROTOTYPING & VALIDATION</div><h2 data-zh="首版试制" data-en="First build">首版试制</h2>
+<p data-zh="机械和工装设计已完成。2026 年 12 月 16 日，首批打印件与配件已下单。现有记录止于试装前。" data-en="Mechanical and fixture designs are complete. The first prints and hardware were ordered on 16 December 2026. Assembly has yet to be documented.">机械和工装设计已完成。2026 年 12 月 16 日，首批打印件与配件已下单。现有记录止于试装前。</p>
+<figure><img src="plates/prints.webp" loading="lazy" alt="19 件打印件的 CAD 排布 / CAD layout of the 19 prints"><figcaption><span data-zh="打印清单 · 11 种，共 19 件" data-en="Print list · 11 types, 19 pieces">打印清单 · 11 种，共 19 件</span> / CAD</figcaption></figure></div>
+<div class="checks">
+<div><i>01</i><h3 data-zh="CAD 静态检查" data-en="Static CAD checks">CAD 静态检查</h3><p data-zh="差动行程 0、12、13 mm 三个姿态未检出体积重叠。只检查了这三个位置，尚未验证全程联动。" data-en="The CAD checks found no volume overlap at 0, 12 and 13 mm of differential travel. Coupled motion over the full stroke remains unverified.">差动行程 0、12、13 mm 三个姿态未检出体积重叠。只检查了这三个位置，尚未验证全程联动。</p></div><div><i>02</i><h3 data-zh="单指试装" data-en="Single-finger fit">单指试装</h3><p data-zh="先核收打印件、清理簧脚槽，试穿销再穿绳。CAD 使用折弯脚扭簧，实购直脚样件和替代销轴需单独试配。" data-en="Inspect the prints and clear the slots. Fit the pins before threading the line. CAD shows bent spring legs. Straight-leg samples and substitute pins need a separate fit check.">先核收打印件、清理簧脚槽，试穿销再穿绳。CAD 使用折弯脚扭簧，实购直脚样件和替代销轴需单独试配。</p></div><div><i>03</i><h3 data-zh="驱动联调" data-en="Drive commissioning">驱动联调</h3><p data-zh="待单指回弹顺畅后，再装齐三指、调平分绳，低速检查收放绳、限位和松绳回位。" data-en="Once one finger returns freely, assemble all three, balance the branches and check winding, stops and release at low speed.">待单指回弹顺畅后，再装齐三指、调平分绳，低速检查收放绳、限位和松绳回位。</p></div><div><i>04</i><h3 data-zh="100 g 提起目标" data-en="100 g lift target">100 g 提起目标</h3><p data-zh="计划用已知质量的物体验证稳定抓取与提起，记录姿态和滑移。尚无整机负载实测结果。" data-en="The planned test uses a known mass and records orientation and slip during a stable grasp and lift. Measured payload is still unknown.">计划用已知质量的物体验证稳定抓取与提起，记录姿态和滑移。尚无整机负载实测结果。</p></div></div>
+</section></main>
+<footer>PROJECT A.R.M. &nbsp; / &nbsp; V1 <span data-zh="张凌峰" data-en="Lingfeng Zhang">张凌峰</span><a href="#overview"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span> ↑</a></footer>
+</div><script type="module" src="edition.js"></script></body></html>
