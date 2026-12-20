@@ -50,7 +50,7 @@ for j,i in enumerate([4,6,8,5,7,9]):
     put(i,'M3×12' if j<3 else 'M3×10','hardware',263+j*10,143)
     put(10+j,'M3 washer','hardware',263+j*10,158,X(90))
 for j in range(2):put(40+j,'Ø3×70','differential',181+j*8,133)
-put(42,'L1','differential',207,126,N);put(43,'L2','differential',227,127,Z(90)@N)
+put(42,'L1','differential',207,126,Z(90)@Y(90)@N);put(43,'L2','differential',227,127,Z(90)@N)
 put(47,'fork','differential',203,190,N)
 for j in range(3):
     R=[N,Y(60),Y(60)][j]
@@ -79,9 +79,14 @@ for i in range(98):
 save('parts',dict(revision='R6',sha256=digest,units='mm',axes='X,-Y-20,-Z',pose='translation xyz, quaternion xyzw. STEP pose = identity. Exploded transforms in assembly-steps.',parts=[parts[i] for i in range(98)]))
 
 # In each finger plane, +r is outward and y is up. Determine J2 from the pin.
-# For the straight-sided cylinder the supporting radial point on a pad is a
-# vertex of its projected profile. Clamp the tangent coordinate to pad width.
-centre=np.array([7.,2.5]);radius=15.
+# Convex, asymmetric workpiece. Three faces are perpendicular to the finger
+# planes. Clip their ends to form distinct shoulders and an off-centre nose.
+# The web mesh tapers only above/below the range of possible pad contacts.
+def flank(theta,d,s):
+    return (Y(-theta)@np.array([d,0,s]))[[0,2]]
+outline=np.array([flank(0,27,-8),flank(0,27,5),[17,18],
+    flank(120,15,-9),flank(120,15,6),[-13,4],
+    flank(-120,6,-6),flank(-120,6,10),[17,-14]])
 rig=[]
 def gap(f,a,b):
     R=Z(-a-f['base'])[:2,:2]; Q=Z(-a-b-f['end'])[:2,:2]
@@ -93,11 +98,13 @@ for idx,(i,theta) in enumerate([(24,0),(16,120),(32,-120)]):
     R=Y(theta); pin=v[i+4]@R.T;j2=((pin.min(0)+pin.max(0))/2)[:2]
     a=(v[i+1]@R.T)[:,:2]
     mid=(a[a[:,0].argmin()]+a[a[:,1].argmin()])/2
-    u=R[[0,2],:][:,[0,2]]@centre
-    tangent=np.clip(u[1],-4,4)
+    profile=outline@R[[0,2],:][:,[0,2]].T
+    support=profile[:,0].max()
+    edge=profile[np.isclose(profile[:,0],support),1]
+    assert min(edge)<-4 and max(edge)>4
     angle=lambda d: math.degrees(math.atan2(d[0],-d[1]))
     f=dict(id='ABC'[idx],first=i,theta=theta,j2=arr(j2),base=angle(j2-[34,-33]),end=angle(mid-j2),vertices=a,
-      limit=u[0]+math.sqrt(radius**2-(tangent-u[1])**2),tangent=float(tangent))
+      limit=support,tangent=0)
     f['hit']=brentq(lambda q:gap(f,-15+30*q,36*q)[0],0,1)
     rig.append(f)
 # Guide points in the rotating frames (J1 palm, J1 link, J2 link, J2 tip).
@@ -110,9 +117,9 @@ frames=[];err=[];limit=max(f['hit'] for f in rig)
 for q in np.linspace(0,limit,161):
     joints=[]; lengths=[]
     for f in rig:
-        h=f['hit']; b=36*min(q,h)+19*max(q-h,0)
+        h=f['hit']; b=36*min(q,h)+7*max(q-h,0)
         a=-15+30*q if q<=h else brentq(lambda a:gap(f,a,b)[0],-15,25)
-        g,y=gap(f,a,b);assert g>-.00001 and -115<y<-63
+        g,y=gap(f,a,b);assert g>-.00001 and (q<h or -103<y<-67)
         joints.extend([a,b,y,g]);lengths.append(takeup(a,b))
     # Solve the three projected changes at the branch winders. L2 is a child of L1.
     def residual(state):
@@ -124,52 +131,71 @@ for q in np.linspace(0,limit,161):
     fit=least_squares(residual,[0,0,0],gtol=1e-12)
     err.append(np.max(np.abs(fit.fun)))
     frames.append(arr(joints+list(fit.x)))
+# Unloaded display cycle starts at the exact exported pose and opens all
+# three branches together. The drum is driven by the mean change in span.
+free=[]
+for q in np.linspace(0,1,65):
+    angles=[]; travel=[]
+    for f in rig:
+        a0=-f['base']; b0=f['base']-f['end']
+        a=a0+(-11-a0)*q; b=b0+(6-b0)*q
+        angles.extend([a,b])
+        travel.append(takeup(a,b)-takeup(a0,b0))
+    free.append(arr(angles+[np.mean(travel)]))
 for f in rig:
     del f['vertices'];f['hit']/=limit
 print('contact', [f['hit'] for f in rig],frames[-1],max(err))
-save('motion',dict(revision='R6',kind='illustration',conditions='Ø30, offset +7/+2.5 mm. Assumed coupling and roll after contact. Vertical branch travel matched to straight hole spans. No force, wrap, friction, preload or full interference solve.',target=[*centre,radius],fingers=rig,columns='[J1 deg,J2 deg,contact Y,radial gap] x ABC, fork mm, L1 deg, L2 relative deg',maxVerticalResidualMM=float(max(err)),samples=frames))
+save('motion',dict(revision='R6',kind='illustration',conditions='Irregular prismatic profile. Assumed coupling and roll after contact. Vertical branch travel matched to straight hole spans. No force, wrap, friction, preload or full interference solve.',target=dict(outline=arr(outline),bottom=-107,top=-63,bevel=4),free=free,fingers=rig,columns='[J1 deg,J2 deg,contact Y,radial gap] x ABC, fork mm, L1 deg, L2 relative deg',maxVerticalResidualMM=float(max(err)),samples=frames))
 
-# Exploded pose is the sum of all the offsets. Each child shares its
-# parent's translations until its own axial separation is taken up.
+# Times below are percentages of the explosion slider, independent of scrolling.
+# Each carrier moves with its children until their fasteners have cleared.
 channels=[]
-def step(ids,d,start,end,label):
-    channels.append(dict(ids=list(ids),offset=arr(d),interval=[start,end],name=label))
 up=np.array([0,1,0]); horn=np.array([.5,0,3**.5/2]); axis=np.cross(up,horn)
-def elev(ids,d,a,b,name):step(ids,up*d,a,b,name)
+def move(ids,delta,start,end,label):
+    channels.append(dict(ids=list(ids),offset=arr(delta),interval=[100-end,100-start],name=label))
+
+# Separate the two end plates with their complete end assemblies.
+drive=[*range(66,95)]
+palm=[0,4,6,8,10,11,14,*range(16,40),95,96,97]
+move(palm,-50*up,6,34,'palm')
+move([65,5,7,9,12,13,15,*drive],64*up,6,34,'plate')
+for ids,d in [([4,6,8],-18),([5,7,9],18),([10,11,14],-8),([12,13,15],8)]:
+    move(ids,d*up,0,14,'frame fasteners')
+for i,r in enumerate([horn,[-1,0,0],[.5,0,-.8660254]]):
+    move([i+1],np.array(r)*49,17,42,'W65')
+
+# The ST3215 case, rotor and PCB are one purchased unit. Leave them together.
+move([i for i in drive if i not in range(76,84,2)],38*up,38,62,'motor unit')
+move(range(76,84,2),-20*up,22,37,'bracket screws')
+move(range(88,92),22*horn,34,49,'drum fasteners')
+move([75,*range(88,93)],45*horn,50,78,'drum')
+move([93,94],19*horn,79,97,'horn fastener')
+
+# E-clips first move in their plane. Then the pins can slide along their axes.
 for j,theta in enumerate([120,0,-120]):
-    r=Y(-theta)[:,0];t=Y(-theta)[:,2];i=16+8*j; f=[*range(i,i+8),95+j]
-    step(f,46*r-67*up,87+j*.35,90+j*.35,'finger')
-    step([i+1,i+6],19*r-24*up,77,81,'distal')
-    step([i+6],-t*14,81,84,'tip lock')
+    r=Y(-theta)[:,0];t=Y(-theta)[:,2];i=16+8*j
+    f=[*range(i,i+8),95+j]
+    move([i+3,i+5],-6*up,25,32,'unclip')
     for k in [i+2,i+4]:
-        step([k],25*t,81,85,'hinge pin')
-        step([k+1],-18*t,84,87,'clip')
-    step([i+7,95+j],-14*r,78,81,'return')
-elev([0,4,6,8,10,11,14],-34,90.8,92.4,'palm')
-elev([65,5,7,9,12,13,15],38,91.5,93,'plate')
-for i,r in enumerate([horn,[-1,0,0],[.5,0,-.8660254]]):step([i+1],np.array(r)*44,89,91.1,'W65')
-for ids,d in [([4,6,8],-22),([5,7,9],22),([10,11,14],-10),([12,13,15],10)]:
-    elev(ids,d,93,94.5,'frame fasteners')
-step([40],axis*32,86,88,'guide');step([41],-axis*32,86,88,'guide')
-elev([47,64],26,80,83,'fork');elev([64],-10,78,80,'lock')
-elev([43,45,46,50,51,*range(56,64)],-22,79,82,'secondary')
+        move([k],23*t,32,48,'hinge pin')
+        move([k+1],-18*t,33,45,'clip')
+    move(f,-32*up,49,65,'finger root')
+    move(f,46*r,61,82,'finger')
+    move([i+1,i+6],13*r-24*up,70,88,'distal')
+    move([i+7,95+j],-14*r,89,100,'return')
+
+move([40,41],47*up,20,41,'guide')
+move([49],-horn*6,32,39,'unclip')
+move([51],-axis*6,32,39,'unclip')
 for i,d in [(48,axis),(50,horn)]:
-    step([i],-26*d,83,86,'lever pin');step([i+1],18*d,85,87,'clip')
+    move([i],-26*d,42,56,'lever pin')
+    move([i+1],18*d,42,56,'clip')
+move([47,64],29*up,58,76,'fork')
+move([43,45,46,50,51,*range(56,64)],-27*up,57,76,'secondary')
 for j,d in enumerate([axis,horn,horn]):
     k=52+4*j
-    step([44+j],-19*d,77,80,'winder')
-    for h in range(3):step([k+h],(10+6*h)*d,80+h,84+h,'winder lock')
-    elev([k+3],13,80,83,'set screw')
-drive=list(range(66,95))
-elev(drive,74,92,94,'motor unit')
-elev([i for i in drive if i!=66 and not 76<=i<=83],35,88,92,'servo')
-elev(range(76,84,2),-20,94,95.5,'bracket screws')
-elev(range(77,84,2),12,94,95,'nuts')
-for i,d in [(67,13),(68,-13),(69,-47),(70,-23),(71,-35),(72,0),(73,30),(74,-63)]:
-    step([i],d*horn,83,88,'servo body')
-step(range(84,88),-82*horn,88,91,'servo screws')
-step([75,*range(88,93)],52*horn,87,92,'drum')
-step([93,94],40*horn,86,90,'horn fastener')
-step(range(88,92),24*horn,92,94.8,'drum fasteners')
-step([92],(-axis+up)*10,92,94,'drum lock')
-save('assembly-steps',dict(revision='R6',verifiedManufacturingSequence=False,flat=62,exploded=[72,77],assembled=96,channels=channels))
+    move([44+j,k+3],-19*d,86,100,'winder')
+    move([k,k+1,k+2],12*d,78,86,'winder lock')
+    move([k+1,k+2],6*d,84,93,'winder lock')
+    move([k+2],8*d,89,100,'winder lock')
+save('assembly-steps',dict(revision='R6',verifiedManufacturingSequence=False,assembled=100,exploded=[0,0],channels=channels))

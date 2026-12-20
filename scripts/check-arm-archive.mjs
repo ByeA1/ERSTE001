@@ -3,175 +3,363 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 let chromium;
-try { ({chromium}=require('playwright')); }
-catch { ({chromium}=require('../.audit/model-logo/tools/node_modules/playwright')); }
-const origin = process.env.REVIEW_ORIGIN || 'http://127.0.0.1:4173';
-const out = process.env.REVIEW_OUT;
-if (out) await mkdir(out, {recursive:true});
-const browser = await chromium.launch({...(process.env.REVIEW_BROWSER ? {executablePath:process.env.REVIEW_BROWSER} : {channel:process.env.REVIEW_CHANNEL || 'msedge'}),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
-async function validate(surface, lang) {
-  await surface.waitForFunction(lang => document.documentElement.lang.startsWith(lang), lang);
-  const result = await surface.evaluate(lang => {
-    const mismatch = Array.from(document.querySelectorAll('main [data-zh][data-en],footer [data-zh]'))
-      .filter(n => n.textContent !== n.dataset[lang]).map(n => n.textContent);
-    const scroller = document.querySelector('#scroller');
-    const errors = [...document.querySelectorAll('main a[href^="#"], footer a[href^="#"]')]
-      .filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.href);
-    return [mismatch,errors,scroller.scrollWidth-scroller.clientWidth];
-  },lang);
-  assert.deepEqual(result,[[],[],0]);
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  ({ chromium } = require('../.audit/model-logo/tools/node_modules/playwright'));
 }
-async function language(page, lang) {
-  const ctl = page.locator('.site-nav-language [data-terminal-language=' + lang + ']');
-  if (!await ctl.isVisible()) await page.locator('.site-nav-toggle').click();
+const out = process.env.REVIEW_OUT;
+if (out) await mkdir(out, { recursive: true });
+const origin = process.env.REVIEW_ORIGIN || 'http://127.0.0.1:4173';
+const browser = await chromium.launch({
+  channel: process.env.REVIEW_CHANNEL || 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+});
+const errors = [];
+const shot = async (p, name) => {
+  if (out) await p.screenshot({ path: out + '/' + name + '.png' });
+};
+function track(p) {
+  p.setDefaultTimeout(18000);
+  p.on('pageerror', (e) => errors.push(String(e)));
+  p.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  p.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+}
+async function language(p, lang) {
+  const ctl = p.locator('.site-nav-language [data-terminal-language=' + lang + ']');
+  if (!(await ctl.isVisible())) await p.locator('.site-nav-toggle').click();
   await ctl.click();
-  if (await page.locator('.site-nav-menu').isVisible()) await page.locator('.site-nav-toggle').click();
+  if (await p.locator('.site-nav-menu').isVisible()) await p.locator('.site-nav-toggle').click();
+  await p.waitForFunction((l) => document.documentElement.lang.startsWith(l), lang);
 }
 try {
-  for (const [width,height] of [[1440,900],[390,844],[320,568],[768,1024]]) {
-    const p = await browser.newPage({viewport:{width,height}, isMobile:width<800, hasTouch:width<800,
-      serviceWorkers:'block', reducedMotion:width===320?'reduce':'no-preference'});
-    p.setDefaultTimeout(45000);
-    const errors = [];
-    p.on('pageerror', e=>errors.push(e.message));
-    p.on('response', r=>{if(r.status()>=400) errors.push([r.url(),r.status()]);});
-    const open = id => p.locator('.sequence a[href="#' + id + '"]').click();
-    const shot = async id => {
-      if (!out) return;
-      await p.waitForTimeout(850);
-      await p.screenshot({path:out+'/'+width+'-'+id+'.jpg',quality:93});
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [844, 390],
+    [1920, 1080],
+    [320, 568],
+  ]) {
+    const mobile = width < 900;
+    const p = await browser.newPage({
+      viewport: { width, height },
+      isMobile: mobile,
+      hasTouch: mobile,
+      serviceWorkers: 'block',
+      reducedMotion: width === 320 ? 'reduce' : 'no-preference',
+    });
+    track(p);
+    const go = async (id) => {
+      await p.locator('#' + id).evaluate((el) => el.scrollIntoView());
+      await p.waitForTimeout(300);
     };
-    const requests = [];
-    p.on('request',r=>requests.push(r.url()));
-    await p.goto(origin+'/cases/arm/?lang=zh');
-    await p.waitForSelector('body[data-project-ready=ready] #model[data-state]',{state:'attached'});
-    await validate(p,'zh');
-    assert.equal(await p.locator('main button,main input').count(),0);
-    if (width===320) {
-      assert.equal(await p.locator('article section:visible').count(),6);
-      assert.ok(!requests.some(url=>/r6-(bodies|mobile).bin/.test(url)));
-    } else {
-      assert.equal(await p.locator('#model').getAttribute('data-bodies'),'98');
-      const seek=async x=>{
-        await p.evaluate(x=>{
-          const sc=document.querySelector('#scroller');
-          sc.scrollTop=(document.querySelector('main').offsetHeight-document.querySelector('.screen').offsetHeight)*x/100;
-        },x);
-        await p.waitForFunction(x=>Math.abs(+document.querySelector('#model').dataset.pose-x)<.025,x);
-      };
-      await shot('zh');
-      await p.mouse.move(width/2,height/2);
-      await p.mouse.wheel(0,345);
-      await p.waitForFunction(()=>+document.querySelector('#model').dataset.pose>1);
-      // Compare the same four rendered frames in both directions.
-      const refs=new Map();
-      for(const x of [20,50,74,93,100,93,74,50,20]){
-        await seek(x);
-        await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok()))));
-        const canvas=p.locator('#model canvas');
-        let image=await canvas.screenshot();
-        // Wait for compositing to catch up with the submitted WebGL frame.
-        for(let k=0;k<4;k++){
-          const next=await canvas.screenshot();
-          if(image.equals(next))break;
-          image=next;
+    const input = (sel, v) =>
+      p.locator(sel).evaluate((el, v) => {
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }, v);
+    await p.goto(origin + '/cases/arm/?lang=zh');
+    await p.evaluate(() => document.fonts.ready);
+    assert.equal(await p.locator('main section').count(), 6);
+    assert.equal(await p.locator('.site-nav-case-action').isVisible(), false);
+    await language(p, 'en');
+    assert.equal(await p.locator('#assembly > .toolhead h2').innerText(), 'Assembly explorer');
+    assert.equal(
+      await p.evaluate(() =>
+        [...document.querySelectorAll('#scroller,main,section:not(#overview),aside,nav.rail,article')]
+          .filter((e) => e.scrollWidth > e.clientWidth + 1)
+          .map((e) => e.id || e.className)
+          .join(','),
+      ),
+      '',
+    );
+    if (width === 1440) await shot(p, 'English');
+    await language(p, 'zh');
+    assert.equal(await p.locator('.tabs button').count(), 2);
+    assert.equal(await p.locator('.hero a').count(), 0);
+    if (width === 320) {
+      assert.ok(!(await p.locator('#float').isVisible()));
+      await go('grasp');
+      await p.waitForSelector('#linkage.live');
+      await p.waitForTimeout(460);
+      assert.equal(await p.locator('#time').inputValue(), '0');
+      await go('assembly');
+      await p.waitForSelector('#viewer.live');
+      assert.equal(await p.locator('#cycle').innerText(), '▶');
+      const b = await p.locator('#viewer').boundingBox();
+      await p.mouse.move(b.x + 45, b.y + 160);
+      await p.mouse.down();
+      await p.mouse.move(b.x + 189, b.y + 150, { steps: 5 });
+      await p.mouse.up();
+      const still = () => p.locator('#viewer canvas').evaluate((c) => c.toDataURL().slice(-1024));
+      await p.waitForTimeout(75);
+      const atRest = await still();
+      await p.waitForTimeout(220);
+      assert.equal(await still(), atRest, 'no inertia with reduced motion');
+    }
+    if (width === 390) {
+      const client = await p.context().newCDPSession(p);
+      const drag = async (x, y, dx, dy) => {
+        for (let i = 0; i <= 10; i++) {
+          await client.send('Input.dispatchTouchEvent', {
+            type: i ? 'touchMove' : 'touchStart',
+            touchPoints: [{ x: x + (i * dx) / 10, y: y + (i * dy) / 10 }],
+          });
+          await p.waitForTimeout(20);
         }
-        if(refs.has(x))assert.ok(image.equals(refs.get(x)),'reverse frame '+width+' / '+x);
-        else refs.set(x,image);
+        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      await drag(120, 510, 120, 0);
+      await p.waitForSelector('#hero.live');
+      await drag(185, 575, 0, -210);
+      await p.waitForFunction(() => document.querySelector('#scroller').scrollTop > 85);
+      await go('assembly');
+      await p.waitForSelector('#viewer.live');
+      const b = await p.locator('#viewer').boundingBox();
+      const top = () => p.locator('#scroller').evaluate((el) => el.scrollTop),
+        before = await top();
+      await drag(140, b.y + 135, 95, 0);
+      const phonePose = () => p.locator('#viewer canvas').evaluate((c) => c.toDataURL().slice(-1600));
+      await p.waitForTimeout(70);
+      const touchLaunch = await phonePose();
+      await p.waitForTimeout(175);
+      assert.notEqual(await phonePose(), touchLaunch, 'touch inertia');
+      await drag(168, b.y + 160, 0, -120);
+      await p.waitForTimeout(350);
+      assert.ok((await top()) > before + 35);
+      console.log('Touch orbit and vertical page scroll passed');
+    }
+    if (width === 1440) {
+      await p.waitForSelector('#hero.live');
+      const pose = () => p.locator('#hero canvas').evaluate((c) => c.toDataURL().slice(-4096));
+      const start = await pose();
+      await p.waitForTimeout(560);
+      assert.notEqual(await pose(), start);
+      await p.locator('#float').click();
+      await p.waitForTimeout(250);
+      const paused = await pose();
+      await p.waitForTimeout(400);
+      assert.equal(await pose(), paused);
+      await p.locator('#float').click();
+      const h = await p.locator('#hero').boundingBox();
+      await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+      await p.mouse.down();
+      await p.mouse.move(h.x + 0.7 * h.width, h.y + 0.55 * h.height, { steps: 6 });
+      await p.mouse.up();
+      await p.waitForTimeout(65);
+      const release = await pose();
+      await p.waitForTimeout(230);
+      assert.notEqual(await pose(), release, 'the camera should coast after a flick');
+      await p.waitForTimeout(1100);
+      const inspection = await pose();
+      await p.waitForTimeout(90);
+      assert.equal(await pose(), inspection, 'inertia should settle before auto-return');
+      await p.waitForSelector('#hero.resting', { timeout: 4000 });
+      assert.notEqual(await pose(), inspection);
+      await p.locator('#hero').press('ArrowLeft');
+      await p.waitForSelector('#hero.live');
+      await p.locator('#home').click();
+      await p.waitForSelector('#hero.resting');
+      await p.locator('.rail a[href="#assembly"]').click();
+      await p.waitForSelector('#viewer.live');
+      await p.waitForFunction(() => +document.querySelector('#spread').value > 45);
+      await p.locator('#cycle').click();
+      const frozen = await p.locator('#spread').inputValue();
+      await p.waitForTimeout(250);
+      assert.equal(await p.locator('#spread').inputValue(), frozen);
+      await p.locator('#restore').click();
+      await p.waitForFunction(() => document.querySelector('#spread').value === '0');
+      await p.waitForTimeout(250);
+      const box = await p.locator('#viewer').boundingBox();
+      const canvas = () => p.locator('#viewer canvas').evaluate((c) => c.toDataURL().slice(-2048));
+      const initial = await canvas();
+      await p.mouse.move(box.x + 300, box.y + 180);
+      await p.mouse.down();
+      await p.mouse.move(box.x + 475, box.y + 222, { steps: 8 });
+      await p.mouse.up();
+      await p.waitForTimeout(75);
+      const launch = await canvas();
+      await p.waitForTimeout(165);
+      assert.notEqual(await canvas(), launch, 'assembly should coast after a flick');
+      await p.mouse.down();
+      await p.waitForTimeout(100);
+      const braked = await canvas();
+      await p.waitForTimeout(200);
+      assert.equal(await canvas(), braked);
+      await p.mouse.up();
+      assert.equal(await p.locator('#clear').isVisible(), false, 'braking is not a part selection');
+      await p.locator('#plus').click();
+      await p.waitForTimeout(300);
+      assert.notEqual(await canvas(), initial);
+      await p.locator('#reset').click();
+      await p.waitForTimeout(400);
+      assert.equal(await canvas(), initial);
+      await p.mouse.move(box.x + 330, box.y + 250);
+      const before = await p.locator('#scroller').evaluate((e) => e.scrollTop);
+      await p.mouse.wheel(0, 250);
+      await p.waitForTimeout(300);
+      assert.ok((await p.locator('#scroller').evaluate((e) => e.scrollTop)) > before + 100);
+      await go('assembly');
+      const slider = await p.locator('#spread').boundingBox();
+      await p.mouse.move(slider.x + 9, slider.y + 12);
+      await p.mouse.down();
+      for (const f of [0.88, 0.18, 0.64])
+        await p.mouse.move(slider.x + slider.width * f, slider.y + 12, { steps: 5 });
+      await p.mouse.up();
+      await p.waitForTimeout(400);
+      assert.ok(Math.abs((await p.locator('#spread').evaluate((e) => e.valueAsNumber)) - 640) < 15);
+      await shot(p, 'Slider');
+      for (const i of [1, 0, 1, 0, 1]) await p.locator('.tabs button').nth(i).click();
+      await p.waitForFunction(() => document.querySelector('#spread').valueAsNumber === 1000);
+      await p.waitForTimeout(1400);
+      await go('process');
+      const v = await p.locator('#tray').boundingBox();
+      await p.mouse.click(v.x + v.width * 0.562, v.y + v.height * 0.576);
+      await p.waitForSelector('#tray.live');
+      assert.match(await p.locator('#tray-name').innerText(), /一级杠杆/);
+      await p.waitForTimeout(300);
+      await shot(p, 'Part');
+      await p.locator('#flat-next').click();
+      assert.doesNotMatch(await p.locator('#tray-name').innerText(), /R6-42/);
+      await p.locator('#flat-clear').click();
+      await go('assembly');
+      assert.equal(await p.locator('#spread').inputValue(), '1000');
+      await p.locator('#restore').click();
+      await p.waitForFunction(() => document.querySelector('#spread').valueAsNumber === 0);
+      await p.waitForTimeout(350);
+      assert.equal(await canvas(), initial);
+      const rect = await p.locator('#viewer').boundingBox();
+      await p.mouse.click(rect.x + rect.width * 0.47, rect.y + rect.height * 0.42);
+      await p.waitForSelector('#clear:visible');
+      assert.match(await p.locator('.readout strong').innerText(), /R6-/);
+      await p.locator('#clear').click();
+      for (let i = 1; i <= 6; i++) {
+        await p.locator('#viewer').press(String(i));
+        assert.equal(
+          await p
+            .locator('.modules button')
+            .nth(i - 1)
+            .getAttribute('aria-pressed'),
+          'true',
+        );
+        if (i === 1) {
+          await p.waitForTimeout(350);
+          await shot(p, 'Differential');
+        }
       }
-      await seek(74);
-      await shot('explode');
-      for(const x of [27,62,67,85,96])await seek(x);
-      await language(p,'en');
-      await validate(p,'en');
-      await shot('en');
+      await p.locator('#viewer').press('Escape');
+      assert.ok(!(await p.locator('#clear').isVisible()));
+      await go('grasp');
+      await p.waitForSelector('#demo.live');
+      await p.waitForSelector('#linkage.live');
+      assert.equal(await p.evaluate(() => window.scrollY), 0);
+      const a = await p.locator('#demo').boundingBox(),
+        b = await p.locator('#linkage').boundingBox();
+      assert.ok(a.x + a.width <= b.x + 1 && Math.abs(a.y - b.y) < 1);
+      await p.waitForFunction(() => document.querySelector('#time').valueAsNumber > 35);
+      await p.locator('#play').click();
+      const v0 = await p.locator('#time').inputValue();
+      await p.waitForTimeout(250);
+      assert.equal(await p.locator('#time').inputValue(), v0);
+      for (const [n, count] of [
+        [330, 1],
+        [600, 2],
+        [700, 3],
+        [1000, 0],
+      ]) {
+        await input('#time', n);
+        await p.waitForFunction(
+          (c) =>
+            ['#demo', '#linkage', '.travel-strips'].every(
+              (sel) => document.querySelectorAll(sel + ' .hit').length === c,
+            ),
+          count,
+        );
+      }
+      await p.locator('#replay').click();
+      await p.waitForFunction(() => document.querySelector('#time').valueAsNumber < 100);
+      await go('iteration');
+      await p.waitForTimeout(350);
+      const hidden = await p.locator('#time').inputValue();
+      await p.waitForTimeout(400);
+      assert.equal(await p.locator('#time').inputValue(), hidden);
+      await go('grasp');
+      await p.waitForFunction((v) => document.querySelector('#time').value !== v, hidden);
+      await go('iteration');
+      await input('#r6-J1', -15);
+      await input('#r6-J2', 0);
+      assert.equal(await p.locator('#r6-total').innerText(), '0.000 mm');
+      console.log(
+        'Pick, zoom, restore, keyboard, rapid switches, pointer scrub, wheel, contacts, replay, pause, geometry passed',
+      );
     }
-    requests.length=0;
-    await p.locator('header .archive').click();
-    await p.waitForURL('**/engineering.html?lang=*');
-    if (width===320)await language(p,'en');
-    await open('eng-differential');
-    await p.reload();
-    await p.waitForSelector('.sequence [href="#eng-differential"][aria-current]',{state:'attached'});
-    await open('tests');
-    assert.ok(!requests.some(url=>/r6-bodies|r6-mobile|r6-scene|rolling.js|motion.json|assembly-steps|\.glb/.test(url)));
-    await open('issues');
-    await validate(p,'en');
-    for (const [phase,count] of [[0,4],[1,7],[2,1],[-1,12]]) {
-      await p.locator('[data-filter="'+phase+'"]').click();
-      assert.equal(await p.locator('.register details:visible').count(), count);
-    }
-    await p.locator('.register details summary').last().click();
-    assert.equal(await p.locator('.history canvas').count(),0);
-    await p.locator('.history summary').click();
-    await p.waitForSelector('.history #model canvas');
-    await p.locator('[data-pose="3"]').click();
-    await p.waitForFunction(()=>document.querySelectorAll('.channels .hit').length===3);
-    assert.equal(await p.locator('#prior-travel').textContent(),'6.13 mm');
-    assert.deepEqual(await p.locator('.channels output').allTextContents(),['3.89 mm','6.50 mm','8.09 mm']);
-    await p.locator('.history summary').click();
-    await language(p,'zh');
-    await validate(p,'zh');
-    await open('scope');
-    await shot('scope');
-    await open('limits');
-    for (const a of ['0','13.02','16']) {
-      await p.locator('[data-angle="'+a+'"]').click();
-      assert.equal(await p.locator('.section-view p:visible').count(),1);
-    }
-    await shot('limits');
-    await open('travel');
-    const total = p.locator('#r6-total'), margin = p.locator('#r6-margin');
-    assert.equal(await total.innerText(),'11.316 mm');
-    assert.equal(await margin.innerText(),'0.684 mm');
-    await shot('r6-travel');
-    await p.locator('#r6-J1').press('Home');
-    assert.equal(await total.innerText(),'5.927 mm');
-    await p.locator('#r6-J2').press('Home');
-    assert.equal(await total.innerText(),'0.000 mm');
-    assert.equal(await margin.innerText(),'12.000 mm');
-    await p.locator('#r6-J1').press('End');
-    assert.equal(await total.innerText(),'5.389 mm');
-    await p.locator('#r6-J2').press('End');
-    await p.locator('#sample').focus();
-    await p.keyboard.press('Home');
-    assert.deepEqual(await p.locator('.legend output').allTextContents(),['0.00','0.00','0.00']);
-    await p.keyboard.press('End');
-    assert.deepEqual(await p.locator('.legend output').allTextContents(),['3.07','5.27','6.51']);
-    await p.reload();
-    await p.locator('.site-nav-case-action').click();
-    await p.waitForURL('**/arm/index.html?lang=zh');
-    await validate(p,'zh');
-    if (!process.env.REVIEW_DIRECT_ONLY && (width===1440 || width===390)) {
-      await p.goto(origin+'/?returnProject=arm&lang=zh');
-      const link = p.locator('#detail-content .archive-direct[data-project=arm]');
-      await link.click();
-      await p.waitForSelector('.project-case[data-case-phase=open] .site-nav-case-action');
-      const frame = p.mainFrame().childFrames().find(f=>f.url().includes('/arm/engineering.html'));
-      assert.ok(frame);
-      await language(p,'en');
-      await validate(frame,'en');
-      await frame.locator('#travel a').click();
-      await frame.waitForURL('**/arm/index.html?lang=en#motion');
-      await frame.waitForSelector('#model canvas');
-      await frame.waitForFunction(()=>Math.abs(+document.querySelector('#model').dataset.pose-74)<.02);
-      await validate(frame,'en');
-      await frame.locator('header .archive').click();
-      await frame.waitForURL('**/arm/engineering.html?lang=en');
-      await p.locator('.site-nav-case-action').click();
-      await frame.waitForURL('**/arm/index.html?lang=en');
-      await p.locator('.project-case-close').click();
-      await link.waitFor();
-    }
-    assert.deepEqual(errors,[]);
-    console.log(width,'A.R.M. bilingual routes, CAD, motion, review and register passed');
+    await p.goto(origin + '/cases/arm/engineering.html?lang=en#travel');
+    await p.waitForURL('**/arm/index.html?lang=en#travel');
+    await p.waitForFunction(
+      () =>
+        Math.abs(
+          document.querySelector('#travel').getBoundingClientRect().top -
+            document.querySelector('#scroller').getBoundingClientRect().top,
+        ) < 4,
+    );
+    assert.equal(await p.locator('#assembly > .toolhead h2').innerText(), 'Assembly explorer');
+    await p.goto(origin + '/cases/arm/engineering.html?lang=zh#tests');
+    await p.waitForURL('**/arm/index.html?lang=zh#validation');
+    console.log(width, 'bilingual page, legacy anchors and layout passed');
     await p.close();
   }
-  const fallback = await browser.newPage({serviceWorkers:'block'});
-  await fallback.route('**/r6-*.bin*',route=>route.abort());
-  await fallback.goto(origin+'/cases/arm/index.html?lang=en');
-  await fallback.waitForSelector('body[data-project-ready=ready] article section img:visible');
-  await validate(fallback,'en');
-  assert.equal(await fallback.locator('#play').isVisible(),false);
-  console.log('Model unavailable: static fallback passed');
-} finally { await browser.close(); }
+  const p = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+  track(p);
+  await p.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : original.call(this, type, ...args);
+    };
+  });
+  await p.goto(origin + '/cases/arm/index.html?lang=en#assembly');
+  await p.waitForSelector('body.static');
+  assert.equal(await p.locator('.sheet>div').count(), 3);
+  await p.locator('#tray img').evaluate((e) => e.decode());
+  for (const [i, name] of ['assembly', 'explode'].entries()) {
+    await p.locator('.tabs button').nth(i).click();
+    assert.ok((await p.locator('#viewer img').getAttribute('src')).endsWith(name + '.webp'));
+  }
+  await p.locator('.modules button').first().click();
+  await p.locator('#viewer img').evaluate((e) => e.decode());
+  assert.ok((await p.locator('#viewer img').getAttribute('src')).endsWith('lever.webp'));
+  await p.close();
+  console.log('Static fallback passed');
+  if (!process.env.REVIEW_DIRECT_ONLY) {
+    const h = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      serviceWorkers: 'block',
+      reducedMotion: 'reduce',
+    });
+    track(h);
+    await h.goto(origin + '/?returnProject=arm&lang=zh');
+    const link = h.locator('#detail-content .showcase-open[data-project=arm]');
+    await link.waitFor();
+    assert.equal(await h.locator('#detail-content .archive-direct:visible').count(), 0);
+    await h.waitForTimeout(1700);
+    await shot(h, 'Home');
+    await link.click();
+    await h.waitForSelector('.project-case[data-case-phase=open]');
+    const frame = h.frames().find((f) => f !== h.mainFrame() && f.url().includes('/cases/arm/'));
+    assert.ok(frame);
+    await language(h, 'en');
+    await frame.waitForFunction(() => document.documentElement.lang === 'en');
+    await frame.locator('.rail a[href="#assembly"]').click();
+    await frame.waitForSelector('#viewer.live');
+    await h.locator('.project-case-close').click();
+    await link.waitFor();
+    console.log('Single entry, iframe, language, return passed');
+  }
+  assert.deepEqual(errors, []);
+  console.log('No console or network errors');
+} finally {
+  await browser.close();
+}

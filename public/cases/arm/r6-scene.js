@@ -1,283 +1,645 @@
 import * as T from '../erste002/vendor/three.module.min.js';
 
-const vec=(...args)=>new T.Vector3(...args), quat=()=>new T.Quaternion();
-const rad=Math.PI/180, mix=(a,b,t)=>a+(b-a)*t;
-const X=vec(1,0,0),Y=vec(0,1,0),Z=vec(0,0,1);
-const horn=vec(.5,0,Math.sqrt(.75)),axis=vec(horn.z,0,-.5);
-const range=(a,b)=>Array.from({length:b-a+1},(_,j)=>j+a);
-const rot=(axis,d)=>quat().setFromAxisAngle(axis,d*rad);
-export const smooth=(a,b,p)=>T.MathUtils.smoothstep(p,a,b);
-const rev='r6-acba5288';
+const vec = (...args) => new T.Vector3(...args),
+  quat = () => new T.Quaternion();
+const rad = Math.PI / 180,
+  mix = (a, b, t) => a + (b - a) * t;
+const X = vec(1, 0, 0),
+  Y = vec(0, 1, 0),
+  Z = vec(0, 0, 1);
+const horn = vec(0.5, 0, Math.sqrt(0.75)),
+  axis = vec(horn.z, 0, -0.5);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, j) => j + a);
+const rot = (axis, d) => quat().setFromAxisAngle(axis, d * rad);
+export const smooth = (a, b, p) => T.MathUtils.smoothstep(p, a, b);
+const rev = 'r6-acba5288-facets3';
 async function get(path) {
-  const r=await fetch(path+'?v='+rev);
-  if(!r.ok)throw Error(path);
-  if(path.endsWith('.json'))return r.json();
-  const b=await r.arrayBuffer();
-  if(new Uint8Array(b)[0]!==31)return b;
+  const r = await fetch(path + '?v=' + rev);
+  if (!r.ok) throw Error(path);
+  if (path.endsWith('.json')) return r.json();
+  const b = await r.arrayBuffer();
+  if (new Uint8Array(b)[0] !== 31) return b;
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-export function solids(buffer,table){
-  const view=new DataView(buffer);
-  if(view.getUint32(0)!==0x41524d36||view.getUint32(4,true)!==98||table.length!==98)throw Error('R6 mesh mismatch');
-  const paint=(color,metalness,roughness)=>new T.MeshStandardMaterial({color,metalness,roughness});
-  const light=paint(0xcbcece,.16,.46),dark=paint(0x4b5059,.22,.35),orange=paint(0xff5906,.13,.33),steel=paint(0xdbe6ec,.53,.23),black=paint(0x3b424e,.25,.37);
-  let p=8;
-  const list=table.map((info,i)=>{
-    const n=view.getUint32(p,true),m=view.getUint32(p+4,true);p+=8;
-    const geo=new T.BufferGeometry();
-    geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(buffer,p,n*3),x=>x/256),3));p+=6*n;
-    geo.setIndex(new T.BufferAttribute(new Uint16Array(buffer,p,m*3),1));p+=6*m;
-    geo.computeVertexNormals();geo.computeBoundingBox();
-    const mat=[0,16,24,32,65].includes(i)?light:[1,2,3,44,45,46,47,66,71,72,73,74].includes(i)?dark:
-      [17,25,33,42,43,75].includes(i)?orange:i>=67&&i<=70?black:steel;
-    const mesh=new T.Mesh(geo,mat);
-    mesh.name=info.instanceId;
-    mesh.castShadow=mesh.receiveShadow=true;
-    mesh.userData={centre:geo.boundingBox.getCenter(vec()),pos:vec().fromArray(info.flat),q:quat().fromArray(info.flat,3)};
+export function solids(buffer, table) {
+  const view = new DataView(buffer);
+  if (view.getUint32(0) !== 0x41524d36 || view.getUint32(4, true) !== 98 || table.length !== 98)
+    throw Error('R6 mesh mismatch');
+  const paint = (color, metalness, roughness) => new T.MeshStandardMaterial({ color, metalness, roughness });
+  const light = paint(0xc3c6ce, 0.44, 0.32),
+    dark = paint(0x393d47, 0.46, 0.34),
+    orange = paint(0xfd5316, 0.17, 0.32),
+    steel = paint(0xdbe6ec, 0.53, 0.23),
+    black = paint(0x282b32, 0.24, 0.38);
+  let p = 8;
+  const list = table.map((info, i) => {
+    const n = view.getUint32(p, true),
+      m = view.getUint32(p + 4, true);
+    p += 8;
+    const geo = new T.BufferGeometry();
+    geo.setAttribute(
+      'position',
+      new T.BufferAttribute(
+        Float32Array.from(new Int16Array(buffer, p, n * 3), (x) => x / 256),
+        3,
+      ),
+    );
+    p += 6 * n;
+    geo.setIndex(new T.BufferAttribute(new Uint16Array(buffer, p, m * 3), 1));
+    p += 6 * m;
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    const mat = [0, 16, 24, 32, 65].includes(i)
+      ? light
+      : [1, 2, 3, 44, 45, 46, 47, 66, 71, 72, 73, 74].includes(i)
+        ? dark
+        : [17, 25, 33, 42, 43, 75].includes(i)
+          ? orange
+          : i >= 67 && i <= 70
+            ? black
+            : steel;
+    const mesh = new T.Mesh(geo, mat);
+    mesh.name = info.instanceId;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.userData = {
+      centre: geo.boundingBox.getCenter(vec()),
+      pos: vec().fromArray(info.flat),
+      q: quat().fromArray(info.flat, 3),
+    };
     return mesh;
   });
-  if(p!==buffer.byteLength)throw Error('Invalid body count');
+  if (p !== buffer.byteLength) throw Error('Invalid body count');
   return list;
 }
 
 // All coordinates are millimetres in the Y-up export. A pose is an absolute
 // transform from that export, never an increment from the previous frame.
-function pivot(point,q,translation=vec()){
-  return {q,d:translation.clone().add(point).sub(point.clone().applyQuaternion(q))};
+function pivot(point, q, translation = vec()) {
+  return { q, d: translation.clone().add(point).sub(point.clone().applyQuaternion(q)) };
 }
-function apply(p,v){return v.clone().applyQuaternion(p.q).add(p.d)}
-function chain(parent,child){return {q:parent.q.clone().multiply(child.q),d:apply(parent,child.d)}}
-function at(mesh){return mesh.userData.centre.clone().applyQuaternion(mesh.quaternion).add(mesh.position)}
-
-function poseGrip(parts,motion,q){
-  const n=q*(motion.samples.length-1),i=Math.floor(n);
-  const row=motion.samples[i].map((x,j)=>mix(x,motion.samples[Math.ceil(n)][j],n-i));
-  const set=(ids,p)=>ids.forEach(id=>{parts[id].position.copy(p.d);parts[id].quaternion.copy(p.q)});
-  const lift=vec(0,row[12],0);
-  const one=pivot(vec(0,15.5,0),rot(axis,row[13]),lift);
-  const two=chain(one,pivot(horn.clone().multiplyScalar(14.7).setY(9),rot(horn,row[14])));
-  set([47,48,49,64],{d:lift,q:quat()});
-  set([42,44,50,51,52,53,54,55],one);
-  set([43,45,46,...range(56,63)],two);
-  const centre=axis.clone().multiplyScalar(12).setY(70);
-  set([72,73,75,...range(88,94)],pivot(centre,rot(horn,-row[12]/12/rad)));
-  const lines=[[vec(0,32+lift.y,0),vec(0,70,0)]];
-  const fingers=motion.fingers.map((f,j)=>{
-    const r=X.clone().applyAxisAngle(Y,-f.theta*rad);
-    const tangent=vec().crossVectors(r,Y);
-    const pt=(x,y,z=0)=>r.clone().multiplyScalar(x).setY(y).addScaledVector(tangent,z);
-    const a=row[j*4],b=row[j*4+1],k=f.first;
-    const root=pt(34,-33),mid=pt(...f.j2);
-    const J1=pivot(root,rot(tangent,-a-f.base));
-    const J2=chain(J1,pivot(mid,rot(tangent,-b-f.end+f.base)));
-    set([k,k+4,k+5,k+7],J1);set([k+1,k+6],J2);
-    const bend=(x,y,angle)=>pt(-x,-y).applyAxisAngle(tangent,-angle*rad);
-    const hinge=apply(J1,mid);
-    const end=hinge.clone().add(bend(3.25,14,a+b));
-    lines.push([apply(j===2?one:two,pt(29.4,j===2?9:.5)),pt(29.4,-28),
-      root.clone().add(bend(3.65,5,a)),hinge.clone().add(bend(3.65,-5,a)),hinge.clone().add(bend(3.25,4,a+b)),end]);
-    const pad=pt(f.limit+row[4*j+3],row[4*j+2],f.tangent);
-    return {root,hinge,pad,touch:q>=f.hit,tag:pad.clone().addScaledVector(r,11)};
-  });
-  return {lines,fingers};
+function apply(p, v) {
+  return v.clone().applyQuaternion(p.q).add(p.d);
+}
+function chain(parent, child) {
+  return { q: parent.q.clone().multiply(child.q), d: apply(parent, child.d) };
+}
+function at(mesh) {
+  return mesh.userData.centre.clone().applyQuaternion(mesh.quaternion).add(mesh.position);
 }
 
-function exploded(parts,steps,p){
-  const t=smooth(62,72,p);
-  for(const {ids,interval:[a,b],offset} of steps.channels){
-    const delta=vec().fromArray(offset).multiplyScalar(1-smooth(a,b,p));
-    for(const id of ids) parts[id].position.add(delta);
-  }
-  if(t===1)return;
-  // Interpolate the centres in space, not the STEP origins. This prevents
-  // a long lever from orbiting the world origin as its local frame turns.
-  parts.forEach((mesh,i)=>{
-    const {pos,q,centre}=mesh.userData;
-    const from=centre.clone().applyQuaternion(q).add(pos);
-    const to=centre.clone().add(mesh.position);
-    const s=smooth(62.3+(i%5)*.22,71.9,p);
-    mesh.quaternion.copy(q).slerp(quat(),s);
-    mesh.position.lerpVectors(from,to,s);
-    // Keep the three fingers and drive on opposite arcs instead of
-    // sending the two groups through one another above the table.
-    const side=i>=95||i>=16&&i<40 ? [85,-98,36] :
-      i>=66 ? [-84,76,40] : i===0||i===65 ? [14,48,58] :
-      i>=40 ? [22,-8,82] : [-38,-24,44];
-    const arc=Math.sin(Math.PI*t);
-    mesh.position.addScaledVector(vec(...side),arc);
-    mesh.position.z+=arc*(i%5)*4;
-    mesh.position.sub(centre.clone().applyQuaternion(mesh.quaternion));
-  });
+function sample(samples, q) {
+  const n = q * (samples.length - 1),
+    i = Math.floor(n);
+  return samples[i].map((x, j) => mix(x, samples[Math.ceil(n)][j], n - i));
 }
 
-function cables(scene){
-  const material=new T.MeshBasicMaterial({color:0xd1ff32});
-  const rods=range(0,15).map(()=>{
-    const obj=new T.Mesh(new T.CylinderGeometry(.47,.47,1,7),material);scene.add(obj);return obj;
-  });
-  return (lines,alpha)=>{
-    let i=0;
-    for(const line of lines) for(let j=1;j<line.length;j++){
-      const a=line[j-1],b=line[j],rod=rods[i++];
-      rod.visible=alpha>0;
-      if(!rod.visible)continue;
-      rod.position.lerpVectors(a,b,.5);
-      rod.scale.set(alpha,a.distanceTo(b),alpha);
-      rod.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize());
+export function poseGrip(parts, motion, q, free = false) {
+  const row = sample(motion.samples, free ? 0 : q);
+  if (free) {
+    const angles = sample(motion.free, q);
+    for (let j = 0; j < 3; j++) {
+      row[j * 4] = angles[j * 2];
+      row[j * 4 + 1] = angles[j * 2 + 1];
     }
+    row[12] = angles[6];
+    row[13] = row[14] = 0;
+  }
+  const set = (ids, p) =>
+    ids.forEach((id) => {
+      parts[id].position.copy(p.d);
+      parts[id].quaternion.copy(p.q);
+    });
+  const lift = vec(0, row[12], 0);
+  const one = pivot(vec(0, 15.5, 0), rot(axis, row[13]), lift);
+  const two = chain(one, pivot(horn.clone().multiplyScalar(14.7).setY(9), rot(horn, row[14])));
+  set([47, 48, 49, 64], { d: lift, q: quat() });
+  set([42, 44, 50, 51, 52, 53, 54, 55], one);
+  set([43, 45, 46, ...range(56, 63)], two);
+  const centre = axis.clone().multiplyScalar(12).setY(70);
+  set([72, 73, 75, ...range(88, 94)], pivot(centre, rot(horn, -row[12] / 12 / rad)));
+  const lines = [[vec(0, 27.8 + lift.y, 0), vec(0, 70, 0)]];
+  const fingers = motion.fingers.map((f, j) => {
+    const r = X.clone().applyAxisAngle(Y, -f.theta * rad);
+    const tangent = vec().crossVectors(r, Y);
+    const pt = (x, y, z = 0) => r.clone().multiplyScalar(x).setY(y).addScaledVector(tangent, z);
+    const a = row[j * 4],
+      b = row[j * 4 + 1],
+      k = f.first;
+    const root = pt(34, -33),
+      mid = pt(...f.j2);
+    const J1 = pivot(root, rot(tangent, -a - f.base));
+    const J2 = chain(J1, pivot(mid, rot(tangent, -b - f.end + f.base)));
+    set([k, k + 4, k + 5, k + 7], J1);
+    set([k + 1, k + 6], J2);
+    const bend = (x, y, angle) => pt(-x, -y).applyAxisAngle(tangent, -angle * rad);
+    const hinge = apply(J1, mid);
+    const end = hinge.clone().add(bend(3.25, 14, a + b));
+    lines.push([
+      apply(j === 2 ? one : two, pt(29.4, j === 2 ? 9 : 0.5)),
+      pt(29.4, -28),
+      root.clone().add(bend(3.65, 5, a)),
+      hinge.clone().add(bend(3.65, -5, a)),
+      hinge.clone().add(bend(3.25, 4, a + b)),
+      end,
+    ]);
+    const pad = pt(f.limit + row[4 * j + 3], row[4 * j + 2], f.tangent);
+    return {
+      root,
+      hinge,
+      pad,
+      touch: !free && q >= f.hit,
+      tag: pt(50, -52, j === 2 ? 13 : 11),
+      branch: lines[j + 1][0],
+      travel: lines[j + 1][0].y - (j === 2 ? 9 : 0.5),
+    };
+  });
+  return { lines, fingers };
+}
+
+function exploded(parts, steps, p) {
+  for (const {
+    ids,
+    interval: [a, b],
+    offset,
+  } of steps.channels) {
+    const delta = vec()
+      .fromArray(offset)
+      .multiplyScalar(1 - smooth(a, b, p));
+    for (const id of ids) parts[id].position.add(delta);
+  }
+}
+
+function cables(scene) {
+  const material = new T.MeshBasicMaterial({ color: 0xff713d });
+  const cylinder = new T.CylinderGeometry(0.47, 0.47, 1, 7);
+  const rods = range(0, 15).map(() => {
+    const obj = new T.Mesh(cylinder, material);
+    scene.add(obj);
+    return obj;
+  });
+  return (lines, alpha) => {
+    if (!alpha) {
+      for (const obj of rods) obj.visible = false;
+      return;
+    }
+    let i = 0;
+    for (const line of lines)
+      for (let j = 1; j < line.length; j++) {
+        const a = line[j - 1],
+          b = line[j],
+          rod = rods[i++];
+        rod.visible = alpha > 0;
+        if (!rod.visible) continue;
+        rod.position.lerpVectors(a, b, 0.5);
+        rod.scale.set(alpha, a.distanceTo(b), alpha);
+        rod.quaternion.setFromUnitVectors(Y, b.clone().sub(a).normalize());
+      }
   };
 }
 
-function makeTarget(scene){
-  const group=new T.Group();
-  const orange=new T.MeshStandardMaterial({color:0xff4922,roughness:.55});
-  const body=new T.Mesh(new T.CylinderGeometry(15,15,52,64),orange);
-  body.castShadow=body.receiveShadow=true;group.add(body);
-  const rim=new T.MeshStandardMaterial({color:0x86210c});
-  for(const y of [-23,-21,23]){
-    const band=new T.Mesh(new T.CylinderGeometry(15.04,15.04,.55,64),rim);
-    band.position.y=y;group.add(band);
+// Both the contact calculation and the drawing use this XZ polygon.
+export function targetGeometry({ outline, bottom, top, bevel }) {
+  const points = [];
+  const cx = outline.reduce((sum, p) => sum + p[0], 0) / outline.length;
+  const cz = outline.reduce((sum, p) => sum + p[1], 0) / outline.length;
+  const loops = [
+    [bottom, 0.74],
+    [bottom + bevel, 1],
+    [top - bevel, 1],
+    [top, 0.74],
+  ].map(([y, s]) => outline.map(([x, z]) => [mix(cx, x, s), y, mix(cz, z, s)]));
+  for (let i = 0; i < outline.length; i++) {
+    const j = (i + 1) % outline.length;
+    points.push(...loops[0][i], ...loops[0][j], cx, bottom, cz, ...loops[3][j], ...loops[3][i], cx, top, cz);
+    for (let k = 0; k < 3; k++) {
+      const a = loops[k],
+        b = loops[k + 1];
+      points.push(...a[i], ...b[i], ...a[j], ...a[j], ...b[i], ...b[j]);
+    }
   }
-  for(const y of [-26,26]){
-    const ring=new T.Mesh(new T.TorusGeometry(10,.38,6,48),rim);
-    ring.rotation.x=Math.PI/2;ring.position.y=y;group.add(ring);
-  }
-  scene.add(group);return group;
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
-// yaw, elevation, roll, look-at xyz, required width/height in mm, screen centre x
-function cameraPose(camera,p,w,h,mobile){
-  const cover=[-13,15,-23,0,-13,0,146,210,.696];
-  const palm=[-12,-60,-8,0,-68,0,141,149,.688];
-  const layout=[0,0,0,0,0,0,380,231,.66];
-  const spread=[-20,15,-28,0,-1,0,320,371,.68];
-  const stops=[
-    [0,cover],[7,[-7,3,-11,0,-22,0,152,212,.69]],[15,palm],[20,palm],
-    [23,[-13,18,-10,0,48,0,137,118,.69]],[27,[-23,1,-6,0,13,0,102,105,.69]],
-    [29,[-33,-9,-5,0,9,0,108,104,.69]],[33,palm],[35,palm],
-    [40,[-24,28,-18,0,-6,0,160,235,.69]],[43,[-20,48,-20,0,0,0,190,248,.68]],
-    [43.01,layout],[53.5,layout],
-    [55,[0,0,0,-33,-61,0,235,152,.66]],[57,[0,0,0,27,-21,0,172,114,.66]],
-    [59,[0,0,0,47,-22,0,170,114,.66]],[60.5,[0,0,0,99,49,0,210,136,.66]],[61.85,layout],[62,layout],
-    [66.5,[-14,16,-12,2,0,42,443,314,.67]],[72,spread],[77,spread],
-    [84,[-23,9,-22,0,1,0,296,364,.68]],[89,[-17,8,-12,0,7,0,242,341,.69]],
-    [94,[-16,13,-18,0,-8,0,158,242,.696]],[96,cover],[101,cover]];
-  const k=stops.findIndex(stop=>stop[0]>p);
-  const [a,A]=stops[k-1],[b,B]=stops[k];
-  const [yaw,pitch,roll,x,y,z,width,height,cx]=A.map((v,j)=>mix(v,B[j],smooth(a,b,p)));
-  const table=smooth(43,43.01,p)-smooth(62,69,p);
-  const span=Math.max(height/(mobile?.55:.866),width/(mobile?.93:.54+.085*table)*h/w);
-  const hw=span*w/h, dx=mobile?.5:cx,dy=mobile?.293:.46;
-  camera.left=-dx*hw;camera.right=(1-dx)*hw;camera.top=span*dy;camera.bottom=span*(dy-1);
-  camera.quaternion.copy(rot(Y,yaw)).multiply(rot(X,-pitch)).multiply(rot(Z,roll));
-  camera.position.set(0,0,850).applyQuaternion(camera.quaternion).add(vec(x,y,z));
-  camera.updateProjectionMatrix();camera.updateMatrixWorld();
+// The orthographic parts plate is a separate surface, never a travel segment.
+const station = (steps, u) => mix(steps.assembled, steps.exploded[1], u);
+export function assemblyPose(parts, steps, u) {
+  for (const m of parts) {
+    m.position.set(0, 0, 0);
+    m.quaternion.identity();
+  }
+  if (u === 2) {
+    for (const m of parts) {
+      m.position.copy(m.userData.pos);
+      m.quaternion.copy(m.userData.q);
+    }
+    return;
+  }
+  exploded(parts, steps, station(steps, u));
 }
-
-export function poseAt(parts,motion,steps,p){
-    const stage=p>=43.01;
-    const q=motion.fingers[0].hit*smooth(9,18,p)+(1-motion.fingers[0].hit)*smooth(23,33,p)-smooth(35,39.6,p);
-    parts.forEach(mesh=>{mesh.position.set(0,0,0);mesh.quaternion.identity()});
-    const {lines,fingers}=poseGrip(parts,motion,Math.max(0,Math.min(1,q)));
-    if(stage){
-      parts.forEach(mesh=>{mesh.position.set(0,0,0);mesh.quaternion.identity()});
-      exploded(parts,steps,p);
-      // Return from the saved STEP posture to the open pose without a cut.
-      const blend=smooth(93,96,p);
-      if(blend>0){
-        const saved=parts.map(m=>({d:m.position.clone(),q:m.quaternion.clone()}));
-        poseGrip(parts,motion,0);
-        parts.forEach((m,i)=>{m.position.lerp(saved[i].d,1-blend);m.quaternion.slerp(saved[i].q,1-blend)});
+const orient = (yaw, pitch, roll) => rot(Y, yaw).multiply(rot(X, -pitch)).multiply(rot(Z, roll));
+// The R6 free sweep stays within 101 mm of this wrist-centred pivot.
+// Keep the orthographic scale independent of yaw, pitch and finger travel.
+export function heroFrame(aspect) {
+  return [vec(0, -3, 0), 212 / Math.min(1, aspect)];
+}
+export function moduleOf(i) {
+  if (i >= 95 || [23, 31, 39].includes(i)) return 3;
+  if (i >= 16 && i < 40) return (i - 16) % 8 === 6 ? 4 : 2;
+  if (i >= 66) return 1;
+  if ((i >= 44 && i <= 46) || (i >= 52 && i <= 64)) return 4;
+  if (i >= 42 && i <= 51) return 0;
+  return 5;
+}
+function studio(renderer) {
+  const room = new T.Scene();
+  room.background = new T.Color(0x64656a);
+  const geo = new T.PlaneGeometry(1, 1);
+  for (const [x, y, z, w, h, p] of [
+    [-3, 2, 3, 2, 6, 2.8],
+    [4, 0, 1, 1, 7, 3],
+    [0, 4, -2, 6, 3, 3.4],
+    [-1, -4, 2, 6, 1, 1.1],
+    [0, 0, -4, 2, 5, 1.4],
+  ]) {
+    const strip = new T.Mesh(geo, new T.MeshBasicMaterial({ color: new T.Color(p, p, p) }));
+    strip.position.set(x, y, z);
+    strip.scale.set(w, h, 1);
+    strip.lookAt(0, 0, 0);
+    room.add(strip);
+  }
+  const pm = new T.PMREMGenerator(renderer),
+    map = pm.fromScene(room, 0.04, 0.1, 20, { size: 128 });
+  pm.dispose();
+  geo.dispose();
+  room.children.forEach((m) => m.material.dispose());
+  return map;
+}
+// Keep the original meshes for picking and transparent selection. On drivers
+// with native multi-draw, opaque parts share one batch per finish. Instance
+// matrices still come from the same absolute R6 part poses.
+function makeBatches(scene, parts, base) {
+  const instance = [];
+  const batches = [];
+  for (const material of new Set(base)) {
+    const ids = parts.map((_, i) => i).filter((i) => base[i] === material);
+    const total = (count) => ids.reduce((n, i) => n + count(parts[i].geometry), 0);
+    const batch = new T.BatchedMesh(
+      ids.length,
+      total((g) => g.attributes.position.count),
+      total((g) => g.index.count),
+      material,
+    );
+    batch.sortObjects = false;
+    batch.perObjectFrustumCulled = false;
+    batch.frustumCulled = false;
+    batch.castShadow = batch.receiveShadow = true;
+    for (const i of ids) {
+      const slot = batch.addInstance(batch.addGeometry(parts[i].geometry));
+      instance[i] = { batch, slot };
+    }
+    scene.add(batch);
+    batches.push(batch);
+  }
+  return {
+    show(on) {
+      for (const batch of batches) batch.visible = on;
+      if (!on) return;
+      for (let i = 0; i < parts.length; i++) {
+        const m = parts[i],
+          { batch, slot } = instance[i];
+        batch.setVisibleAt(slot, m.visible);
+        if (!m.visible) continue;
+        m.updateMatrix();
+        batch.setMatrixAt(slot, m.matrix);
+        m.visible = false;
+      }
+    },
+    dispose() {
+      for (const batch of batches) {
+        scene.remove(batch);
+        batch.dispose();
+      }
+    },
+  };
+}
+export async function createStudio(onLost) {
+  const canvas = document.createElement('canvas'),
+    gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (!gl) throw Error('WebGL2 unavailable');
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const lite =
+    matchMedia('(pointer: coarse), (max-width: 800px)').matches ||
+    !!(info && /swiftshader|software|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  const [raw, table, motion, steps] = await Promise.all(
+    [lite ? 'r6-mobile.bin' : 'r6-bodies.bin', 'parts.json', 'motion.json', 'assembly-steps.json'].map(get),
+  );
+  if ([table, motion, steps].some((x) => x.revision !== 'R6')) throw Error('R6 data mismatch');
+  const parts = solids(raw, table.parts),
+    base = parts.map((m) => m.material);
+  const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
+  canvas.addEventListener('webglcontextlost', onLost);
+  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.92;
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
+  const env = studio(renderer);
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.62;
+  scene.add(...parts);
+  const batches = gl.getExtension('WEBGL_multi_draw') ? makeBatches(scene, parts, base) : null;
+  const ghost = new T.MeshStandardMaterial({
+    color: 0x90949f,
+    transparent: true,
+    opacity: 0.19,
+    depthWrite: false,
+    roughness: 0.65,
+  });
+  const selected = new T.MeshStandardMaterial({ color: 0xff5111, metalness: 0.22, roughness: 0.34 });
+  const wire = cables(scene),
+    target = new T.Mesh(
+      targetGeometry(motion.target),
+      new T.MeshStandardMaterial({ color: 0x7289c8, metalness: 0.36, roughness: 0.42 }),
+    );
+  target.castShadow = target.receiveShadow = true;
+  scene.add(target);
+  const key = new T.DirectionalLight(0xfffcfb, 2.05),
+    rim = new T.DirectionalLight(0xeaf0ff, 3.4);
+  scene.add(key, rim, new T.HemisphereLight(0xf8f8ff, 0xc6cbd6, 0.8));
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(lite ? 768 : 1536);
+  Object.assign(key.shadow.camera, { left: -230, right: 230, top: 230, bottom: -230, near: 40, far: 950 });
+  key.shadow.bias = -0.00016;
+  key.shadow.normalBias = 0.18;
+  key.shadow.radius = 3;
+  const floor = new T.Mesh(new T.PlaneGeometry(530, 390), new T.ShadowMaterial({ opacity: 0.17 }));
+  floor.position.z = -0.3;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  // The guide lines share a persistent buffer, including their dash distances.
+  const axes = steps.channels
+    .filter((c) => ['hinge pin', 'lever pin', 'frame fasteners', 'guide', 'drum', 'winder'].includes(c.name))
+    .flatMap((c) =>
+      c.ids.filter((i) => i < 10 || (i >= 16 && i <= 75)).map((i) => ({ i, c, offset: vec(...c.offset) })),
+    );
+  const geometry = new T.BufferGeometry();
+  const attribute = (name, size) => {
+    const a = new T.BufferAttribute(new Float32Array(2 * axes.length * size), size);
+    a.setUsage(T.DynamicDrawUsage);
+    geometry.setAttribute(name, a);
+    return a;
+  };
+  const linePoints = attribute('position', 3),
+    lineDashes = attribute('lineDistance', 1),
+    lineColors = attribute('color', 4);
+  const guides = new T.LineSegments(
+    geometry,
+    new T.LineDashedMaterial({
+      color: 0xc34111,
+      dashSize: 2,
+      gapSize: 1.8,
+      transparent: true,
+      vertexColors: true,
+      depthWrite: false,
+    }),
+  );
+  guides.frustumCulled = false;
+  scene.add(guides);
+  function drawGuides(u, group) {
+    guides.visible = u > 0 && u <= 1 && group === -1;
+    if (!guides.visible) return;
+    let n = 0;
+    for (const { i, c, offset } of axes) {
+      const amount = 1 - smooth(...c.interval, station(steps, u));
+      if (amount <= 0) continue;
+      const to = at(parts[i]),
+        from = to.clone().addScaledVector(offset, -amount);
+      linePoints.setXYZ(n, from.x, from.y, from.z);
+      linePoints.setXYZ(n + 1, to.x, to.y, to.z);
+      lineColors.setXYZW(n, 1, 1, 1, 0.6 * amount);
+      lineColors.setXYZW(n + 1, 1, 1, 1, 0.6 * amount);
+      lineDashes.setX(n + 1, amount * offset.length());
+      n += 2;
+    }
+    geometry.setDrawRange(0, n);
+    linePoints.needsUpdate = lineDashes.needsUpdate = lineColors.needsUpdate = true;
+  }
+  const caster = new T.Raycaster();
+  let current;
+  function pick(x, y, state, low) {
+    if (current !== state) render(state, low);
+    caster.setFromCamera(new T.Vector2(x, y), camera);
+    const first = caster.intersectObjects(parts, false)[0];
+    return first ? parts.indexOf(first.object) : -1;
+  }
+  // Bound projected geometry without allocating vectors per sample. Retain
+  // exactly the original sampling order to keep the camera fit unchanged.
+  const samples = parts.map((m) => {
+    const a = m.geometry.attributes.position,
+      step = Math.max(1, Math.floor(a.count / 240));
+    const points = new Float32Array(3 * Math.ceil(a.count / step));
+    for (let i = 0, j = 0; i < a.count; i += step) {
+      points[j++] = a.getX(i);
+      points[j++] = a.getY(i);
+      points[j++] = a.getZ(i);
+    }
+    return points;
+  });
+  const inv = quat(),
+    local = quat(),
+    basis = new T.Matrix4(),
+    offset = vec();
+  function frame(aspect) {
+    inv.copy(camera.quaternion).invert();
+    let x0 = Infinity,
+      y0 = Infinity,
+      z0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity,
+      z1 = -Infinity;
+    for (let i = 0; i < parts.length; i++) {
+      const m = parts[i],
+        a = samples[i];
+      const e = basis.makeRotationFromQuaternion(local.multiplyQuaternions(inv, m.quaternion)).elements;
+      const d = offset.copy(m.position).applyQuaternion(inv);
+      for (let j = 0; j < a.length; j += 3) {
+        const x = a[j],
+          y = a[j + 1],
+          z = a[j + 2];
+        const X = e[0] * x + e[4] * y + e[8] * z + d.x,
+          Y = e[1] * x + e[5] * y + e[9] * z + d.y,
+          Z = e[2] * x + e[6] * y + e[10] * z + d.z;
+        x0 = Math.min(x0, X);
+        x1 = Math.max(x1, X);
+        y0 = Math.min(y0, Y);
+        y1 = Math.max(y1, Y);
+        z0 = Math.min(z0, Z);
+        z1 = Math.max(z1, Z);
       }
     }
-    return {lines,fingers};
-}
-
-export async function createScene(host,lost){
-  const mobile=matchMedia('(max-width: 900px), (pointer:coarse)').matches;
-  // A software rasterizer has no GPU parallelism. Use the same lower LOD
-  // as a phone for the whole session, never swap geometry while scrolling.
-  const probe=document.createElement('canvas');
-  const gl=probe.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
-  if(!gl)throw Error('WebGL2 unavailable');
-  const info=gl.getExtension('WEBGL_debug_renderer_info');
-  const software=info&&/swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-  const lite=mobile||software;
-  const [raw,table,motion,steps]=await Promise.all([lite?'r6-mobile.bin':'r6-bodies.bin','parts.json','motion.json','assembly-steps.json'].map(get));
-  if([table,motion,steps].some(x=>x.revision!=='R6'))throw Error('Mismatched assets');
-  const parts=solids(raw,table.parts);
-  const renderer=new T.WebGLRenderer({canvas:probe,context:gl,alpha:true,antialias:true});
-  const canvas=renderer.domElement;
-  canvas.addEventListener('webglcontextlost',lost,{once:true});
-  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,2000);
-  scene.add(...parts);
-  const wire=cables(scene),target=makeTarget(scene);
-  const ring=new T.Mesh(new T.TorusGeometry(4.7,.55,8,40),new T.MeshBasicMaterial({color:0xd1ff32,depthTest:false}));
-  ring.renderOrder=9;scene.add(ring);
-  const floor=new T.Mesh(new T.PlaneGeometry(390,229),new T.ShadowMaterial({opacity:.82}));
-  floor.position.z=-.4;floor.receiveShadow=true;scene.add(floor);
-  const hemi=new T.HemisphereLight(0xfff8f0,0xd6e0ff,1.45);
-  function sun(x,y,z,color,intensity){
-    const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);return l;
+    const centre = vec((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).applyQuaternion(camera.quaternion);
+    return [centre, Math.max((x1 - x0) / aspect, y1 - y0) * 1.14];
   }
-  const key=sun(-140,200,440,0xfff6e5,2.55);
-  const rim=sun(2,3,-3,0xdaeeff,3.6);
-  const fill=sun(3,-4,2,0xf8faff,1.25);
-  const spot=new T.PointLight(0xfffbdf,0,140,2);scene.add(spot,hemi);
-  key.castShadow=true;
-  key.shadow.mapSize.setScalar(lite?768:1024);key.shadow.radius=4;
-  Object.assign(key.shadow.camera,{left:-235,right:235,bottom:-235,top:235,near:100,far:900});
-  key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.00012;key.shadow.normalBias=.24;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
-  const axes=[];
-  for(const i of [18,20,26,28,34,36,48,50,75,4,6,8,5,7,9,40,41]){
-    const geo=new T.BufferGeometry().setFromPoints([vec(),vec()]);
-    const line=new T.Line(geo,new T.LineDashedMaterial({color:0xd1ff32,dashSize:2.7,gapSize:2.2,transparent:true,depthWrite:false}));
-    line.frustumCulled=false;axes.push([line,i]);scene.add(line);
-  }
-  let w,h;
-  function resize(low,exportScale){
-    w=host.clientWidth;h=host.clientHeight;
-    renderer.setPixelRatio(exportScale??Math.min(devicePixelRatio,low?1:mobile?1.45:1.7,Math.sqrt((software?810000:2600000)/(w*h))));
-    renderer.setSize(w,h,false);
-    renderer.shadowMap.enabled=!low;
-  }
-  function draw(p){
-    const mobile=matchMedia('(max-aspect-ratio:1/1)').matches;
-    const stage=p>=43.01;
-    const {lines,fingers}=poseAt(parts,motion,steps,p);
-    wire(lines,stage?smooth(94.7,96,p):1);
-    const presence=(1-smooth(37.4,40,p));
-    target.visible=presence>0;target.position.set(motion.target[0],-89-85*(1-presence),motion.target[1]);target.scale.setScalar(presence);
-    floor.visible=stage&&p<64;floor.material.opacity=.53*(1-smooth(62,64,p));
-    const detail=smooth(53,54.8,p)-smooth(59,61.8,p);
-    const hero=1-smooth(0,18,p)+smooth(88,96,p);
-    const flat=smooth(41,43,p)-smooth(62,70,p);
-    key.intensity=2.05-1.05*detail;
-    key.position.set(-180+90*flat,260-160*flat,330+170*flat);
-    key.shadow.camera.zoom=1+1.08*hero+.42*(smooth(10,20,p)-smooth(35,40,p));
-    key.shadow.camera.updateProjectionMatrix();
-    hemi.intensity=1.21-detail*.55;rim.intensity=4.45+hero*.85-detail;fill.intensity=.96-detail*.42;
-    fill.position.set(3,-4,2+flat*4);
-    spot.position.copy(at(parts[75])).lerp(at(parts[42]),smooth(55,57,p)).lerp(at(parts[43]),smooth(57,59,p)).addScaledVector(Z,45);
-    spot.intensity=detail*4200;
-    cameraPose(camera,p,w,h,mobile);
-    ring.visible=(p>=18&&p<21)||(p>=32&&p<35);ring.position.copy(fingers[0].pad);ring.quaternion.copy(camera.quaternion);
-    for(const [line,i] of axes){
-      line.material.opacity=.86*(smooth(68,72,p)-smooth(78,86,p));
-      line.visible=line.material.opacity>0;
-      if(!line.visible)continue;
-      const to=at(parts[i]),from=to.clone();
-      const ch=steps.channels.find(s=>s.ids.includes(i)&&['hinge pin','lever pin','drum','frame fasteners','guide'].includes(s.name));
-      from.sub(vec().fromArray(ch.offset).multiplyScalar(1-smooth(...ch.interval,p)));
-      const a=line.geometry.attributes.position;
-      a.setXYZ(0,...from.toArray());a.setXYZ(1,...to.toArray());a.needsUpdate=true;line.computeLineDistances();
+  // Both grasp views read the same pose. Camera-only gestures can reuse
+  // the last set of absolute transforms without recomposing all 98 parts.
+  let poseKind, poseValue, gripResult;
+  function render(state, low) {
+    const { host, u, yaw, pitch, zoom, group, chosen, grip } = state;
+    const hero = host.id === 'hero',
+      demo = host.id === 'demo',
+      detail = host.id === 'linkage',
+      flat = smooth(1, 2, u);
+    const w = state.width ?? host.clientWidth,
+      h = state.height ?? host.clientHeight,
+      aspect = w / h;
+    if (!w || !h) return;
+    const ratio = Math.min(
+      Math.max(1.25, devicePixelRatio),
+      low ? 1 : lite ? 1.5 : 2,
+      Math.sqrt((lite ? 1100000 : 3100000) / (w * h)),
+    );
+    const width = Math.round(w * ratio),
+      height = Math.round(h * ratio);
+    // Keep a single drawing buffer when two differently sized views overlap.
+    if (width > canvas.width || height > canvas.height) {
+      renderer.setSize(Math.max(width, canvas.width), Math.max(height, canvas.height), false);
     }
-    renderer.render(scene,camera);
-    const project=v=>{const a=v.clone().project(camera);return [(1+a.x)/2,(1-a.y)/2]};
-    return {fingers,tags:[...fingers.map(f=>f.tag),...[43,42,67,2,25].map(i=>at(parts[i])),
-      ...[[-171,14],[-171,99],[-1,14],[65,99],[155,99],[83,14]].map(([x,y])=>vec(x,y,0))].map(project)};
+    const bottom = canvas.height - height;
+    renderer.setViewport(0, bottom, width, height);
+    renderer.setScissor(0, bottom, width, height);
+    renderer.setScissorTest(true);
+    renderer.shadowMap.enabled = !low && !(lite && (demo || detail));
+    scene.environmentIntensity = 0.68 - 0.23 * flat;
+    key.intensity = 2.05 - flat * 0.91;
+    const kind = hero ? 'free' : demo || detail ? 'grip' : 'assembly';
+    const value = kind === 'assembly' ? u : grip;
+    if (kind !== poseKind || value !== poseValue) {
+      assemblyPose(parts, steps, u);
+      gripResult = kind === 'assembly' ? null : poseGrip(parts, motion, grip, hero);
+      poseKind = kind;
+      poseValue = value;
+    }
+    let fingers;
+    target.visible = demo;
+    wire([], 0);
+    if (demo || detail) {
+      const result = gripResult;
+      fingers = result.fingers;
+      if (detail)
+        wire(
+          result.lines.map((line) => line.slice(0, 2)),
+          1,
+        );
+      if (demo)
+        wire(
+          result.lines.slice(1).map((line) => line.slice(1)),
+          0.85,
+        );
+    }
+    const q = hero
+      ? orient(-18, -25, -44 + (state.roll || 0))
+      : detail
+        ? orient(-8, 23, 0)
+        : demo
+          ? orient(4, -79, 0)
+          : orient(-18, -24, aspect > 1.3 ? -48 : -35)
+              .slerp(orient(-20, 15, aspect > 1.3 ? -55 : -36), Math.min(1, u))
+              .slerp(quat(), flat);
+    camera.quaternion
+      .copy(rot(X, pitch + (state.orbitPitch || 0)))
+      .multiply(rot(Y, yaw + (state.orbitYaw || 0)))
+      .multiply(q);
+    const [centre, span] = flat
+      ? [vec(-0.523, 1.268, 19.101), 384.525 / aspect]
+      : hero
+        ? heroFrame(aspect)
+        : detail
+          ? [vec(0, 9, 0), Math.max(89, 88 / aspect)]
+          : demo
+            ? [vec(0, -62, 0), Math.max(122, 129 / aspect)]
+            : frame(aspect);
+    if (hero) {
+      centre.add(vec(0, state.floatOffset || 0, 0).applyQuaternion(camera.quaternion));
+    }
+    const focusOffset = vec();
+    if (zoom > 1 && group !== -1) {
+      const focus = new T.Box3();
+      parts.forEach((m, i) => {
+        if (chosen === -1 ? moduleOf(i) === group : i === chosen) focus.expandByPoint(at(m));
+      });
+      focus
+        .getCenter(focusOffset)
+        .sub(centre)
+        .multiplyScalar(1 - 1 / zoom);
+    }
+    if (state.focusFrom) focusOffset.lerp(state.focusFrom, 1 - state.focusProgress);
+    state.focusOffset = focusOffset;
+    centre.add(focusOffset);
+    camera.position.set(0, 0, 850).applyQuaternion(camera.quaternion).add(centre);
+    const half = span / (2 * zoom);
+    Object.assign(camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    key.position.set(-225 + flat * 196, 320 - flat * 268, 330).applyQuaternion(camera.quaternion);
+    rim.position.set(3, 4, -3).applyQuaternion(camera.quaternion);
+    key.shadow.camera.zoom = 1 + 0.85 * (1 - smooth(0, 0.55, u));
+    key.shadow.camera.updateProjectionMatrix();
+    floor.visible = u === 2 && !yaw && !pitch;
+    parts.forEach((m, i) => {
+      m.visible = detail ? i >= 40 && i <= 64 : demo ? i === 0 || (i >= 16 && i < 40) || i >= 95 : true;
+      const highlight = chosen !== -1 ? chosen === i : group !== -1 ? moduleOf(i) === group : null;
+      m.material = highlight === null ? base[i] : highlight ? selected : ghost;
+      m.castShadow = highlight !== false;
+    });
+    drawGuides(u, group);
+    batches?.show(chosen === -1 && group === -1);
+    renderer.render(scene, camera);
+    if (hero) {
+      const leaders = (state.leaders ??= host.querySelector('.leaders'));
+      const anchors = [75, 25].map((id, i) => {
+        const a = at(parts[id]).project(camera);
+        const x = (a.x + 1) * 200,
+          y = (1 - a.y) * 200;
+        leaders.children[i + 1].setAttribute('cx', x);
+        leaders.children[i + 1].setAttribute('cy', y);
+        return [x, y];
+      });
+      const [[x, y], [x2, y2]] = anchors;
+      leaders.firstElementChild.setAttribute('d', `M${x} ${y}H222L255 23H300 M${x2} ${y2}L207 336H129`);
+    }
+    current = state;
+    // One WebGL context. Inactive surfaces retain a bitmap only.
+    const surface = (state.surface ??= host.appendChild(document.createElement('canvas')));
+    if (surface.width !== width || surface.height !== height) {
+      surface.width = width;
+      surface.height = height;
+    }
+    const ctx = surface.getContext('2d');
+    ctx.globalCompositeOperation = 'copy';
+    ctx.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+    host.classList.add('live');
+    if (fingers)
+      return fingers.map((f) => {
+        const point = detail ? f.branch.clone().addScaledVector(Y, -13) : f.tag.clone();
+        const projected = point.project(camera);
+        return { ...f, x: 50 * (1 + projected.x), y: 50 * (1 - projected.y) };
+      });
   }
-  host.append(canvas);
-  return {resize,draw,dispose(){canvas.remove();renderer.dispose();renderer.forceContextLoss()}};
+  function dispose() {
+    canvas.removeEventListener('webglcontextlost', onLost);
+    batches?.dispose();
+    scene.traverse((m) => {
+      m.geometry?.dispose();
+      m.material?.dispose();
+    });
+    new Set([...base, selected, ghost]).forEach((m) => m.dispose());
+    env.dispose();
+    key.shadow.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+  return { render, pick, dispose, table: table.parts, hits: motion.fingers.map((f) => f.hit) };
 }

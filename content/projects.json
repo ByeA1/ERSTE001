@@ -47,20 +47,19 @@
     {
       "id": "arm",
       "collectionId": "robotics",
-      "navigationAccent": "#d1ff32",
-      "navigationTheme": "dark",
+      "navigationAccent": "#ff5a24",
+      "navigationTheme": "light",
       "releaseOnClose": true,
       "number": "003",
       "title": "Project A.R.M.",
       "page": "/cases/arm/index.html",
       "shortcut": true,
-      "cover": "/cases/arm/r6-assembly.webp",
+      "cover": "/cases/arm/plates/studio.webp",
       "subtitle": "ADAPTIVE GRIPPER / TENDON DIFFERENTIAL",
       "subtitleZh": "三指自适应夹爪 / 腱绳差动",
       "status": "R6 / PARTS ORDERED",
       "summary": "单舵机经两级杠杆差动牵引三指。R6 首版零件已下单，尚未装配。抓取并提起 100 g 物体是首轮目标，待实测。",
-      "summaryEn": "One servo drives three fingers through a two-stage differential. Parts for the first R6 build are on order. Assembly and the 100 g lift test are pending.",
-      "archivePage": "/cases/arm/engineering.html"
+      "summaryEn": "One servo drives three fingers through a two-stage differential. Parts for the first R6 build are on order. Assembly and the 100 g lift test are pending."
     }
   ]
 }

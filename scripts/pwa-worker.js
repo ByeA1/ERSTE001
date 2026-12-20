@@ -86,7 +86,9 @@ self.addEventListener("fetch", event => {
   url.hash = "";
   const navigation = event.request.mode === "navigate" &&
     (url.href === self.registration.scope || url.href === index);
-  const key = navigation ? index : url.href;
+  // The project catalogue and case links use both directory and file URLs.
+  const directory = url.href.endsWith("/") ? url.href + "index.html" : "";
+  const key = navigation ? index : onDemand.has(directory) ? directory : url.href;
   if (onDemand.has(key) || key === rawCaseModel) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
