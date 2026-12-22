@@ -2365,6 +2365,76 @@
           }
         },
         {
+          "at": 0.12,
+          "ambient": 1.12,
+          "lights": {
+            "fill": {
+              "position": [
+                0.38,
+                -0.08,
+                0.03
+              ],
+              "target": [
+                0,
+                0,
+                0.02
+              ],
+              "intensity": 2.968,
+              "angle": 58,
+              "color": "#e5efff"
+            },
+            "key": {
+              "position": [
+                -0.16,
+                0.39,
+                0.2
+              ],
+              "target": [
+                0,
+                0,
+                0
+              ],
+              "intensity": 3.4,
+              "color": "#fff4eb",
+              "angle": 52
+            },
+            "rim": {
+              "position": [
+                0.34,
+                0.23,
+                -0.22
+              ],
+              "target": [
+                0,
+                0,
+                -0.03
+              ],
+              "intensity": 2.5,
+              "color": "#ffc5bb",
+              "angle": 48
+            },
+            "focus": {
+              "position": [
+                0.2,
+                0.14,
+                0.12
+              ],
+              "target": [
+                0,
+                0,
+                0
+              ],
+              "intensity": 0,
+              "color": "#ffffff",
+              "angle": 24
+            }
+          },
+          "reflection": {
+            "intensity": 0.59,
+            "yaw": 0
+          }
+        },
+        {
           "at": 0.24,
           "ambient": 0.4,
           "lights": {

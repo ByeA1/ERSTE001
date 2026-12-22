@@ -1,6 +1,6 @@
 {
-  "version": "ce9f7f06e63339af",
-  "bytes": 33945811,
+  "version": "66468a5ca4f229cc",
+  "bytes": 33954729,
   "files": [
     "archives/RHINE-LAB-X-001.txt",
     "archives/RHINE-LAB-X-002.txt",
@@ -314,7 +314,7 @@
     "licenses/rolling-number.txt",
     "manifest.webmanifest"
   ],
-  "precacheBytes": 3782982,
+  "precacheBytes": 3782859,
   "deferred": [
     "assets/archive-assembly.d411170676f55a32.glb",
     "audio/atmosphere.ogg",

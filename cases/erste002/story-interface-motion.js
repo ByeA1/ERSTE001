@@ -7,7 +7,6 @@ export class StoryInterfaceMotion {
     this.captionKey = null;
     this.animations = new Map();
     this.visibility = new WeakMap();
-    this.ghosts = new Set();
     this.paused = false;
     this.still = false;
     markers.classList.add('model-annotations');
@@ -44,8 +43,6 @@ export class StoryInterfaceMotion {
     document.body.dataset.interfaceStill = String(still);
     if (still) {
       for (const animation of this.animations.values()) animation.finish();
-      for (const ghost of this.ghosts) ghost.remove();
-      this.ghosts.clear();
     }
   }
 
@@ -82,7 +79,6 @@ export class StoryInterfaceMotion {
 
   annotations(key, name, opacity) {
     if (key !== this.annotationKey) {
-      if (this.annotationKey && !this.still && !this.markers.hidden) this.leaveAnnotations();
       this.annotationKey = key;
       this.markers.removeAttribute('data-entering');
       this.markers.hidden = !key;
@@ -98,35 +94,6 @@ export class StoryInterfaceMotion {
     return key ? this.sets[name] ?? [] : [];
   }
 
-  leaveAnnotations() {
-    const ghost = this.markers.cloneNode(true);
-    ghost.classList.add('annotation-ghost');
-    ghost.removeAttribute('data-entering');
-    ghost.removeAttribute('id');
-    ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    ghost.setAttribute('aria-hidden', 'true');
-    const labels = this.markers.querySelectorAll('.marker-text');
-    ghost.querySelectorAll('.marker-text').forEach((node, i) => {
-      const style = getComputedStyle(labels[i]);
-      node.style.opacity = style.opacity;
-      node.style.translate = style.translate;
-      node.style.clipPath = style.clipPath;
-      const source = labels[i].parentElement;
-      node.parentElement.style.setProperty('--ghost-point-opacity', getComputedStyle(source, '::before').opacity);
-      node.parentElement.style.setProperty('--ghost-stem-transform', getComputedStyle(source, '::after').transform);
-    });
-    const guide = ghost.querySelector('svg');
-    guide.style.opacity = getComputedStyle(this.markers.querySelector('svg')).opacity;
-    guide.style.clipPath = getComputedStyle(this.markers.querySelector('svg')).clipPath;
-    // Keep at most one outgoing overlay when navigation is interrupted rapidly.
-    for (const old of this.ghosts) { this.animations.get(old)?.cancel(); old.remove(); }
-    this.ghosts.clear();
-    this.ghosts.add(ghost);
-    this.markers.after(ghost);
-    this.animate(ghost, [{opacity: getComputedStyle(this.markers).opacity}, {opacity: 0}],
-      {duration: 180}, () => { ghost.remove(); this.ghosts.delete(ghost); });
-  }
-
   pause(value) {
     if (this.paused === value) return;
     this.paused = value;
@@ -137,7 +104,5 @@ export class StoryInterfaceMotion {
   dispose() {
     for (const animation of this.animations.values()) animation.cancel();
     this.animations.clear();
-    for (const ghost of this.ghosts) ghost.remove();
-    this.ghosts.clear();
   }
 }
