@@ -456,7 +456,7 @@ export async function createStudio(onLost) {
     local = quat(),
     basis = new T.Matrix4(),
     offset = vec();
-  function frame(aspect) {
+  function frame(aspect, state) {
     inv.copy(camera.quaternion).invert();
     let x0 = Infinity,
       y0 = Infinity,
@@ -485,6 +485,8 @@ export async function createStudio(onLost) {
       }
     }
     const centre = vec((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).applyQuaternion(camera.quaternion);
+    // The dialog uses this projected aspect to animate the same orthographic fit.
+    state.fitAspect = (x1 - x0) / (y1 - y0);
     return [centre, Math.max((x1 - x0) / aspect, y1 - y0) * 1.14];
   }
   // Both grasp views read the same pose. Camera-only gestures can reuse
@@ -575,7 +577,7 @@ export async function createStudio(onLost) {
             ? [vec(0, 9, 0), Math.max(89, 88 / aspect)]
             : demo
               ? [vec(0, -62, 0), Math.max(122, 129 / aspect)]
-              : frame(aspect);
+              : frame(aspect, state);
     if (hero) {
       centre.add(vec(0, state.floatOffset || 0, 0).applyQuaternion(camera.quaternion));
     }
@@ -594,7 +596,7 @@ export async function createStudio(onLost) {
     state.focusOffset = focusOffset;
     centre.add(focusOffset);
     camera.position.set(0, 0, 850).applyQuaternion(camera.quaternion).add(centre);
-    const half = span / (2 * zoom);
+    const half = span / (2 * zoom * (state.dialogZoom || 1));
     Object.assign(camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

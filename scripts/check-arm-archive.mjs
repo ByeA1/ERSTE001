@@ -122,12 +122,26 @@ try {
       const b = await p.locator('#viewer').boundingBox();
       const top = () => p.locator('#scroller').evaluate((el) => el.scrollTop),
         before = await top();
-      await drag(140, b.y + 135, 95, 0);
+      await input('#spread', 450);
+      await p.waitForTimeout(200);
       const phonePose = () => p.locator('#viewer canvas').evaluate((c) => c.toDataURL().slice(-1600));
+      const inline = await phonePose();
+      await drag(140, b.y + 135, 95, 0);
+      await p.waitForTimeout(150);
+      assert.equal(await phonePose(), inline, 'ordinary swipes do not orbit');
+      await p.locator('.viewport .expand').tap();
+      await p.waitForSelector('#model-dialog[open] #viewer');
+      await p.waitForTimeout(400);
+      await drag(170, 360, 0, 100);
       await p.waitForTimeout(70);
       const touchLaunch = await phonePose();
       await p.waitForTimeout(175);
       assert.notEqual(await phonePose(), touchLaunch, 'touch inertia');
+      assert.equal(await top(), before);
+      await p.locator('.model-close').tap();
+      await p.waitForSelector('#model-dialog[open]', { state: 'detached' });
+      assert.equal(await top(), before);
+      assert.equal(await p.locator('#spread').inputValue(), '450');
       await drag(168, b.y + 160, 0, -120);
       await p.waitForTimeout(350);
       assert.ok((await top()) > before + 35);

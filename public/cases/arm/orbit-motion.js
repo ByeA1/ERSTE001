@@ -22,8 +22,8 @@ export function beginDrag(s, e, width) {
 export function dragTo(s, d, e) {
   const dx = e.clientX - d.x,
     dy = e.clientY - d.y;
-  if (!d.moved && (Math.hypot(dx, dy) < 5 || (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx))))
-    return false;
+  if (e.pointerType === 'touch' && !s.expanded) return false;
+  if (!d.moved && Math.hypot(dx, dy) < 5) return false;
   const ax = -dx * d.scale,
     ay = -dy * d.scale;
   const dt = e.timeStamp - d.last;

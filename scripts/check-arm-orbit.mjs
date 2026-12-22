@@ -34,6 +34,13 @@ test('slow release, deliberate hold and near-vertical touch do not fling', () =>
   assert.equal(dragTo(s, d, { ...pos(24, 1, 22), pointerType: 'touch' }), false);
   assert.equal(coast(s, d, 25, 25), null);
 });
+test('vertical touch rotates freely in the model dialog', () => {
+  const s = { yaw: 0, pitch: 0, zoom: 1, expanded: true };
+  const d = beginDrag(s, pos(0, 0), 320);
+  assert.ok(dragTo(s, d, { ...pos(24, 0, 22), pointerType: 'touch' }));
+  assert.ok(s.pitch < 0);
+  assert.equal(s.yaw, 0);
+});
 test('fast reversal changes the launch direction and a new move cancels the old one', () => {
   const s = { yaw: 0, pitch: 0, zoom: 1 },
     d = beginDrag(s, pos(0, 0), 550);

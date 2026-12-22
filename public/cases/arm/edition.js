@@ -1,3 +1,4 @@
+import { modelDialog } from './model-dialog.js';
 import { beginDrag, dragTo, coast, tweenCamera, advanceCamera } from './orbit-motion.js';
 import { RenderFrameLimiter } from '../shared/render-frame.js';
 const $ = (s) => document.querySelector(s),
@@ -7,6 +8,7 @@ const root = document.documentElement,
   limiter = new RenderFrameLimiter();
 const tr = (zh, en) => (root.lang.startsWith('en') ? en : zh);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const touchLayout = matchMedia('(any-pointer: coarse)');
 const tabs = all('.tabs button'),
   modules = all('.modules button'),
   spread = $('#spread'),
@@ -210,10 +212,15 @@ function info() {
             '当前无法加载三维视图。选择机构查看局部渲染。',
             '3D unavailable. Select a mechanism for a detail render.',
           )
-        : tr(
-            '拖动旋转，点选零件。方向键旋转，数字键 1–6 选择机构。',
-            'Drag to rotate and tap a part. Use arrows to rotate or 1–6 to select a mechanism.',
-          )
+        : touchLayout.matches
+          ? tr(
+              '点击查看模型，单指旋转，双指缩放。',
+              'Open the model to rotate with one finger or pinch to zoom.',
+            )
+          : tr(
+              '拖动旋转，点选零件。方向键旋转，数字键 1–6 选择机构。',
+              'Drag to rotate and tap a part. Use arrows to rotate or 1–6 to select a mechanism.',
+            )
       : partNote(part?.partId || '', chosen) || all('.mechanisms article p')[group].textContent;
   if (fallback) {
     const img = $('#viewer img'),
@@ -423,14 +430,18 @@ function inspectHero() {
   returnAt = prior = 0;
 }
 function releaseHero() {
-  if (!inspect) return;
+  if (!inspect || hero.expanded) return;
   returnAt = performance.now() + Math.max(1550, (hero.cameraMove?.duration || 0) + 810);
   request(hero);
 }
 function resetHero(duration = 380) {
   inspect = false;
   phase = prior = returnAt = 0;
-  moveTo(hero, { yaw: 0, pitch: 0, orbitYaw: 0, orbitPitch: 0, roll: 0, floatOffset: 0, grip: 0 }, duration);
+  moveTo(
+    hero,
+    { zoom: 1, yaw: 0, pitch: 0, orbitYaw: 0, orbitPitch: 0, roll: 0, floatOffset: 0, grip: 0 },
+    duration,
+  );
 }
 function tickHero(now) {
   if (inspect) {
@@ -466,7 +477,10 @@ function updateSway() {
 $('#float').onclick = () => {
   drifting = !drifting;
   if (!drifting) hero.cameraMove = null;
-  if (drifting && inspect) releaseHero();
+  if (drifting && inspect) {
+    if (hero.expanded) resetHero();
+    else releaseHero();
+  }
   updateSway();
 };
 
@@ -545,9 +559,9 @@ function policy() {
 }
 reduce.addEventListener('change', policy);
 function fallbackMode() {
-  clearTimeout(timer);
-
   fallback = true;
+  viewerDialog.dismiss(true);
+  clearTimeout(timer);
   architecture.classList.remove('motion-edition');
   playing = false;
   transition = null;
@@ -659,6 +673,8 @@ function frame(now) {
       }
       if (
         s === hero &&
+        !s.keepSurface &&
+        s.zoom === 1 &&
         !s.grip &&
         !swayEnabled() &&
         !hero.yaw &&
@@ -776,48 +792,128 @@ $('#restore').onclick = () => {
   change(0);
 };
 $('#clear').onclick = () => select(-1);
+const viewerDialog = modelDialog({
+  scroll,
+  motionAllowed,
+  onChange(s) {
+    s.cancelGesture();
+    if (s === hero && !s.expanded) releaseHero();
+    if (s === hero && s.expanded) {
+      // A paused, reset hero normally falls back to the poster. Keep the live
+      // surface after inspection so closing never swaps the model for a photo.
+      s.keepSurface = true;
+      returnAt = 0;
+    }
+    s.width = s.host.clientWidth;
+    s.height = s.host.clientHeight;
+    if (s.expanded) s.visible = true;
+    // Redraw at the new aspect before the next paint, even on a paused pose.
+    if (studio && active && !document.hidden && !fallback && !ended) {
+      cancelAnimationFrame(raf);
+      limiter.reset();
+      s.dirty = true;
+      frame(performance.now());
+    } else request(s);
+  },
+});
+touchLayout.addEventListener('change', info);
 for (const s of [hero, view]) {
   const host = s.host;
-  let drag;
+  const region = host.parentElement;
+  for (const button of region.querySelectorAll('.model-open-button')) {
+    button.onclick = () => viewerDialog.open(s, button);
+  }
+  const points = new Map();
+  let drag, pinch, tap;
+  function distance() {
+    const [a, b] = points.values();
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+  function startPinch() {
+    drag = null;
+    pinch = { distance: Math.max(1, distance()), zoom: s.zoom };
+    if (s === view) holdView();
+  }
   host.onpointerdown = (e) => {
-    if (fallback || !e.isPrimary || e.button !== 0) return;
+    if (fallback || e.button !== 0 || e.target.closest('button')) return;
+    // Inline touches belong to the browser. Only a stationary tap may pick a part.
+    if (!s.expanded && e.pointerType === 'touch') {
+      tap = e.isPrimary && s === view ? e : null;
+      return;
+    }
+    if (points.size && (!s.expanded || e.pointerType !== 'touch')) return;
     const braking = !!s.cameraMove || !!s.focusFrom;
     s.focusFrom = null;
     s.cameraMove = null;
     if (s === hero) inspectHero();
     host.setPointerCapture(e.pointerId);
+    points.set(e.pointerId, e);
+    if (points.size > 1) {
+      startPinch();
+      return;
+    }
     drag = beginDrag(s, e, host.clientWidth);
     drag.braking = braking;
     load();
   };
   host.onpointermove = (e) => {
-    if (drag?.id !== e.pointerId) return;
-    if (!dragTo(s, drag, e)) return;
-    s.dragging = true;
-    if (s === view) holdView();
+    if (tap?.pointerId === e.pointerId && Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) > 6)
+      tap = null;
+    if (!points.has(e.pointerId)) return;
+    points.set(e.pointerId, e);
+    if (pinch) {
+      s.zoom = Math.min(4, Math.max(0.65, (pinch.zoom * distance()) / pinch.distance));
+    } else {
+      if (!dragTo(s, drag, e)) return;
+      s.dragging = true;
+      if (s === view) holdView();
+    }
     request(s);
   };
-  function finish(e, cancelled) {
-    if (drag?.id !== e.pointerId) return;
+  function pick(e) {
+    if (!studio || !s.surface) return;
+    holdView();
+    const r = host.getBoundingClientRect();
+    const i = studio.pick(
+      (2 * (e.clientX - r.left)) / r.width - 1,
+      1 - (2 * (e.clientY - r.top)) / r.height,
+      s,
+      low,
+    );
+    if (i < 0 || i === s.chosen) select(-1);
+    else select(studio.moduleOf(i), i);
+  }
+  s.cancelGesture = () => {
+    const ids = [...points.keys()];
+    points.clear();
+    tap = drag = pinch = null;
     s.dragging = false;
-    const d = drag;
-    drag = null;
-    if (!cancelled) {
-      if (d.moved) {
-        if (motionAllowed()) s.cameraMove = coast(s, d, e.timeStamp, performance.now());
-      } else if (s === view && !d.braking && studio && s.surface) {
-        holdView();
-        const r = host.getBoundingClientRect();
-        const i = studio.pick(
-          (2 * (e.clientX - r.left)) / r.width - 1,
-          1 - (2 * (e.clientY - r.top)) / r.height,
-          s,
-          low,
-        );
-        if (i < 0 || i === s.chosen) select(-1);
-        else select(studio.moduleOf(i), i);
-      }
+    for (const id of ids) if (host.hasPointerCapture(id)) host.releasePointerCapture(id);
+    if (ids.length && s === hero) releaseHero();
+  };
+  function finish(e, cancelled) {
+    if (tap?.pointerId === e.pointerId) {
+      const start = tap;
+      tap = null;
+      if (!cancelled && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) <= 6) pick(e);
     }
+    if (!points.delete(e.pointerId)) return;
+    if (cancelled) {
+      s.cancelGesture();
+    } else if (points.size > 1) {
+      startPinch();
+      return;
+    } else if (points.size === 1) {
+      // Start from the remaining finger, without a position jump or a spurious pick.
+      pinch = null;
+      drag = beginDrag(s, points.values().next().value, host.clientWidth);
+      drag.braking = true;
+      return;
+    } else if (drag?.moved) {
+      if (motionAllowed()) s.cameraMove = coast(s, drag, e.timeStamp, performance.now());
+    } else if (s === view && drag && !drag.braking) pick(e);
+    drag = pinch = null;
+    s.dragging = false;
     if (s === hero) releaseHero();
     request(s);
   }
@@ -825,7 +921,9 @@ for (const s of [hero, view]) {
   host.onpointercancel = host.onlostpointercapture = (e) => finish(e, true);
   host.onkeydown = (e) => {
     const key = e.key;
-    if (key === 'Home') {
+    if (s === view && s.expanded && /^[1-6]$/.test(key) && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      modules[+key - 1].click();
+    } else if (key === 'Home') {
       if (s === hero) resetHero();
       else {
         holdView();
@@ -945,6 +1043,8 @@ function route() {
 }
 function refresh() {
   if (document.hidden || !active) {
+    hero.cancelGesture();
+    view.cancelGesture();
     clearTimeout(timer);
     stopCamera(hero);
     stopCamera(view);
@@ -963,6 +1063,7 @@ const observer = new IntersectionObserver(
   (entries) => {
     for (const e of entries) {
       const s = states.find((s) => s.host === e.target);
+      if (s.expanded) continue;
       s.visible = e.isIntersecting && e.intersectionRatio >= 0.08;
       if (!s.visible) {
         stopCamera(s);
@@ -1000,6 +1101,7 @@ window.addEventListener('message', (e) => {
   const m = e.data || {};
   if (m.type === 'design-terminal:pause') {
     active = false;
+    viewerDialog.dismiss(true);
     refresh();
   }
   if (m.type === 'design-terminal:resume') {
@@ -1014,6 +1116,7 @@ window.addEventListener('message', (e) => {
 });
 document.addEventListener('visibilitychange', refresh);
 window.addEventListener('pagehide', (e) => {
+  viewerDialog.dismiss(true);
   if (e.persisted) return;
   ended = true;
   clearTimeout(timer);
