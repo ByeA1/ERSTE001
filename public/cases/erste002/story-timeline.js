@@ -104,7 +104,7 @@ export function blendPose(a, b, t, key = "") {
     );
   return t < 0.5 ? a : b;
 }
-export function sampleStory(story, progress) {
+export function sampleStory(story, progress, lightingProgress = progress) {
   const p = clamp(progress),
     f = story.keyframes;
   let i = 0;
@@ -114,7 +114,7 @@ export function sampleStory(story, progress) {
     value = blendPose(a, b, smooth((p - a.at) / (b.at - a.at)));
   value.at = p;
   if (story.lightingTrack) {
-    const lighting = sampleStory({ keyframes: story.lightingTrack }, p);
+    const lighting = sampleStory({ keyframes: story.lightingTrack }, lightingProgress);
     value.lights = lighting.lights;
     value.ambient = lighting.ambient;
     value.reflection = lighting.reflection;
@@ -156,6 +156,201 @@ export function captionAt(story, p) {
     opacity: smooth(entrance) * smooth(exit),
   };
 }
+// The authored arrival includes the final studio light sweep. Find the actual
+// motion window, retaining cuts, part movements and cues even on a fixed camera.
+function motionWindow(story, low, high) {
+  if (!story.lightingTrack) return { first: low, last: high };
+  const channels = ["camera", "cut", "assembly", "explode", "electronics", "isolate"];
+  let first, last, cueStart, cueEnd;
+  for (let i = 1; i < story.keyframes.length; i++) {
+    const a = story.keyframes[i - 1], b = story.keyframes[i];
+    if (b.at <= low || a.at >= high) continue;
+    if (b.cue.enabled) {
+      cueStart ??= b.cue.start;
+      cueEnd = b.cue.end;
+    }
+    if (b.cue.enabled || channels.some(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]))) {
+      first ??= Math.max(low, a.at);
+      last = Math.min(high, b.at);
+    }
+  }
+  return { first: first ?? low, last: last ?? high, cueStart, cueEnd };
+}
+
+// Only playback rounds the studio path. Scrubbing, editing and held views
+// still use the exact authored keyframes, including repeated light poses.
+function prepareSweep(track, low, high) {
+  if (!track || high <= low) return null;
+  const at = p => sampleStory({ keyframes: track }, p);
+  const nodes = [at(low), ...track.filter(k => k.at > low && k.at < high), at(high)];
+  const points = [];
+  let previous;
+  for (const { lights, ambient, reflection } of nodes) {
+    const key = JSON.stringify([lights, ambient, reflection]);
+    if (previous === key) continue;
+    previous = key;
+    const rig = clone({ lights, ambient, reflection });
+    for (const lamp of Object.values(rig.lights)) {
+      // Interpolate the same linear RGB values the renderer uses, without
+      // rounding intermediate colours back to 8-bit sRGB on every frame.
+      lamp.color = [1, 3, 5].map(i => {
+        const c = parseInt(lamp.color.slice(i, i + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+    }
+    points.push(rig);
+  }
+  // An unlit spot's parked position is not part of the visible path.
+  // Aim before fading in, and fade out on the subject before parking.
+  for (const name of LIGHT_NAMES) {
+    const first = points.findIndex(r => r.lights[name].intensity > 0);
+    if (first < 0) continue;
+    const last = points.findLastIndex(r => r.lights[name].intensity > 0);
+    for (let i = 0; i < points.length; i++) {
+      if (i >= first && i <= last) continue;
+      points[i].lights[name] = { ...points[i < first ? first : last].lights[name], intensity: 0 };
+    }
+  }
+  // Keep the middle light dominant in three-pose shots (notably the
+  // underside fill) by using it for both inner cubic controls.
+  if (points.length === 3) points.splice(1, 0, points[1]);
+  return points;
+}
+
+function mixRig(a, b, t) {
+  const rig = blendPose(a, b, t);
+  // Orbit around the moving aim point. A straight chord can pass close to
+  // the shell and send a highlight racing across it at mid-sweep.
+  for (const name of LIGHT_NAMES) {
+    const left = a.lights[name], right = b.lights[name], lamp = rig.lights[name];
+    const u = left.position.map((x, i) => x - left.target[i]);
+    const v = right.position.map((x, i) => x - right.target[i]);
+    const r0 = Math.hypot(...u), r1 = Math.hypot(...v);
+    if (r0 < 1e-6 || r1 < 1e-6) continue;
+    const dot = u.reduce((sum, x, i) => sum + x * v[i], 0) / (r0 * r1);
+    if (Math.abs(dot) > 0.99999) continue;
+    const angle = Math.acos(dot);
+    const radius = (r0 + (r1 - r0) * t) / Math.sin(angle);
+    const w0 = radius * Math.sin((1 - t) * angle) / r0;
+    const w1 = radius * Math.sin(t * angle) / r1;
+    lamp.position = lamp.target.map((x, i) => x + u[i] * w0 + v[i] * w1);
+  }
+  return rig;
+}
+
+// A clamped cubic B-spline keeps acceleration continuous at internal
+// knots. De Boor interpolation works with spherical lamp directions too.
+function sweepAt(points, t, duration) {
+  const last = points.length - 1;
+  if (!last) return points[0];
+  const degree = Math.min(3, last);
+  const spans = last - degree + 1;
+  // Integrate a raised cosine speed ramp, so even acceleration starts at zero.
+  const ramp = 0.22;
+  const edge = Math.min(t, 1 - t);
+  const travel = edge >= ramp ? edge - ramp / 2
+    : (edge - ramp / Math.PI * Math.sin(Math.PI * edge / ramp)) / 2;
+  const distance = travel / (1 - ramp);
+  const x = spans * (t < 0.5 ? distance : 1 - distance);
+  const span = Math.min(Math.floor(x), spans - 1);
+  const work = points.slice(span, span + degree + 1);
+  for (let r = 1; r <= degree; r++) {
+    for (let j = degree; j >= r; j--) {
+      const left = Math.max(0, span + j - degree);
+      const right = Math.min(spans, span + j - r + 1);
+      work[j] = mixRig(work[j - 1], work[j], (x - left) / (right - left));
+    }
+  }
+  const rig = work[degree];
+  // On leaving a close-up, the turning shell can reflect the direct lights
+  // straight into the lens. Crossfade to diffuse light through the turn.
+  if (points[0].lights.focus.intensity && !points[last].lights.focus.intensity) {
+    const phase = t * Math.max(1, duration / 0.76);
+    const soft = smooth(phase / 0.29) * (1 - smooth(phase * 2 - 1));
+    rig.lights.focus.intensity *= 1 - smooth(phase * 2);
+    const direct = 1 - 0.87 * soft;
+    for (const name of ["rim", "key", "fill"]) rig.lights[name].intensity *= direct;
+    rig.reflection.intensity *= direct;
+    rig.ambient += 7.6 * soft;
+  }
+  return rig;
+}
+
+export function planTransition(story, from, to) {
+  const source = captionAt(story, from);
+  const target = captionAt(story, to);
+  const forward = to > from;
+  const departure = source?.arrive != null && from >= source.arrive
+    ? (forward ? source.end : source.arrive) : from;
+  const arrival = target?.arrive != null
+    ? (forward ? target.arrive : target.end) : to;
+  const low = Math.min(departure, arrival), high = Math.max(departure, arrival);
+  const { first, last, cueStart, cueEnd } = motionWindow(story, low, high);
+  const start = forward ? first : last, end = forward ? last : first;
+  // Trim the idle seconds without changing the 1.2x speed of the moving part.
+  const span = high - low;
+  const baseDuration = clamp(span * (story.duration ?? 16) * 0.64, 1.45, 3.8);
+  const duration = span ? baseDuration / 1.2 * ((last - first) / span) : 0.85;
+  return { from, to, start, end, duration, elapsed: 0, source, target,
+    first, cueStart, started: false, lag: 0, interval: 0,
+    fade: cueStart == null ? null : prepareSweep(story.lightingTrack, low, cueStart),
+    sweep: prepareSweep(story.lightingTrack, cueEnd ?? low, high),
+    lightStart: cueEnd ?? low, lightEnd: high, sync: cueEnd ?? first, last };
+}
+
+// Never charge idle time to the first frame. Spread a delayed frame over
+// subsequent draws, keeping a common clock for lights, camera and labels.
+export function advancePlayback(move, dt) {
+  if (!move.started) {
+    move.started = true;
+    return 0;
+  }
+  if (!dt) return clamp(move.elapsed / move.duration);
+  const due = dt + move.lag;
+  // Let consecutive long frames set a slower cadence. A single missed
+  // frame should not advance a 60 Hz sweep by several frames at once.
+  const budget = Math.max(1 / 40, move.interval * 1.5);
+  move.interval = dt;
+  const step = Math.min(due, dt + 0.003, Math.max(budget, due - 0.08));
+  move.lag = due - step;
+  move.elapsed += step;
+  return clamp(move.elapsed / move.duration);
+}
+
+// The fade-out and reveal have separate paths around the two authored
+// pulses. Sample both from absolute progress, including on reverse playback.
+export function samplePlayback(story, p, move) {
+  if (!move || !move.sweep || move.sync >= move.last) return sampleStory(story, p);
+  const seconds = move.duration / (move.last - move.first);
+  if (move.fade && p > move.first && p < move.cueStart) {
+    const t = (p - move.first) / (move.cueStart - move.first);
+    const rig = sweepAt(move.fade, t, (move.cueStart - move.first) * seconds);
+    return Object.assign(sampleStory({ keyframes: story.keyframes }, p), rig);
+  }
+  if (p < move.sync) return sampleStory(story, p);
+  const t = clamp((p - move.sync) / (move.last - move.sync));
+  if (t === 0 || t === 1)
+    return sampleStory(story, p, t === 1 ? move.lightEnd : move.lightStart);
+  const pose = sampleStory({ keyframes: story.keyframes }, p);
+  return Object.assign(pose, sweepAt(move.sweep, t, (move.last - move.sync) * seconds));
+}
+
+// Keep the copy on the transition clock even when playing a shot backwards.
+// Release the old markers on departure. The incoming copy and markers share a key.
+export function transitionCaption({ source, target, elapsed, duration, from, to }) {
+  const out = source && source.start !== target?.start ? 0.14 : 0;
+  if (elapsed < out)
+    return { ...source, annotation: "", opacity: 1 - smooth(elapsed / out) };
+  if (!target) return null;
+  const revealProgress = clamp((elapsed - out) / 0.68);
+  // Let the two button anchors spread apart during the first part of the orbit.
+  const buttonsMoving = target.annotation === "button-height" && revealProgress < 0.25;
+  // Returning from the underside, the palm landmarks start outside the frame.
+  const palmOccluded = target.annotation === "palm-support" && from > to && elapsed < Math.min(duration * 0.625, duration - 0.8);
+  const annotation = buttonsMoving || palmOccluded ? "" : target.annotation;
+  return { ...target, annotation, opacity: 1, revealProgress };
+}
+
 export function validateStory(input) {
   const fail = (m) => {
     throw Error("演出文件无效：" + m);

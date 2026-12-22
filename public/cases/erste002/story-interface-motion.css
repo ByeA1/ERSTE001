@@ -22,15 +22,6 @@
 .model-annotations[data-entering] #button-height-guide {
   animation: annotation-guide 700ms 100ms both cubic-bezier(.2,.75,.25,1);
 }
-.annotation-ghost { z-index: 1; }
-.annotation-ghost svg {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  fill: none; stroke-width: 1;
-}
-.annotation-ghost .datum { stroke: #f4f0efb3; stroke-dasharray: 3 4; }
-.annotation-ghost .difference { stroke: #ff716b; stroke-width: 1.5; }
-.annotation-ghost .height-marker::before { opacity: var(--ghost-point-opacity, 1); }
-.annotation-ghost .height-marker::after { transform: var(--ghost-stem-transform, none); }
 @keyframes annotation-point {
   from { opacity: 0; scale: 1.55; }
   to { opacity: 1; scale: 1; }

@@ -26,6 +26,10 @@ import {
   sampleStill,
   cueStrength,
   captionAt,
+  planTransition,
+  advancePlayback,
+  samplePlayback,
+  transitionCaption,
 } from "../public/cases/erste002/story-timeline.js";
 
 const data = JSON.parse(
@@ -147,6 +151,113 @@ test("captions enter during the shot while reduced motion samples the held view"
       "assembly", "explode", "cut", "isolate", "lights", "reflection",
     ])
       assert.deepEqual(hold[channel], arrival[channel], `${beat.title[0]} ${channel}`);
+  }
+});
+
+test("product playback skips still tails and reveals copy during both directions", () => {
+  const holds = story.captions.map(c => c.end === 1 ? 1 : (c.arrive + c.end) / 2);
+  const pose = (p, move) => {
+    const { at, ...channels } = samplePlayback(story, p, move);
+    return channels;
+  };
+  for (const [i, beat] of story.captions.entries()) {
+    const from = holds[i - 1] ?? 0;
+    const forward = planTransition(story, from, holds[i]);
+    assert.ok(forward.start >= beat.start && forward.end <= beat.arrive);
+    assert.deepEqual(pose(forward.start, forward), pose(from));
+    assert.deepEqual(pose(forward.end, forward), pose(holds[i]));
+    // Neither end should spend time moving only the studio lights.
+    const geometry = p => {
+      const { camera, cut, assembly, explode, isolate } = pose(p, forward);
+      return { camera, cut, assembly, explode, isolate };
+    };
+    const step = (forward.end - forward.start) * 0.02;
+    assert.notDeepEqual(geometry(forward.start), geometry(forward.start + step));
+    assert.notDeepEqual(geometry(forward.end), geometry(forward.end - step));
+    for (const { cue } of story.keyframes) {
+      if (!cue.enabled || cue.start < beat.start || cue.end > beat.arrive) continue;
+      for (const phase of [0.25, 0.75]) {
+        const p = cue.start + (cue.end - cue.start) * phase;
+        assert.ok(p > forward.start && p < forward.end);
+        assert.equal(pose(p, forward).lights.focus.intensity, 0);
+      }
+    }
+    const moves = [forward];
+    if (i > 0) {
+      const back = planTransition(story, holds[i], from);
+      assert.equal(back.start, forward.end);
+      assert.equal(back.end, forward.start);
+      const mid = (forward.start + forward.end) / 2;
+      assert.deepEqual(pose(mid, forward), pose(mid, back));
+      moves.push(back);
+    }
+    for (const move of moves) {
+      if (move.source) assert.equal(transitionCaption(move).annotation, "");
+      const incoming = transitionCaption({ ...move, elapsed: move.source ? 0.15 : 0.01 });
+      const pairedButtons = move.target.annotation === "button-height";
+      const fromBelow = move.target.annotation === "palm-support" && move.from > move.to;
+      assert.equal(incoming.annotation, pairedButtons || fromBelow ? "" : move.target.annotation);
+      assert.equal(incoming.start, move.target.start);
+      assert.ok(incoming.revealProgress < 0.1);
+      const mid = transitionCaption({ ...move, elapsed: 0.5 });
+      assert.equal(mid.start, move.target.start);
+      assert.equal(mid.annotation, fromBelow ? "" : move.target.annotation);
+      const beforeEnd = transitionCaption({ ...move, elapsed: move.duration - 0.8 });
+      assert.equal(beforeEnd.annotation, move.target.annotation);
+      assert.ok(mid.revealProgress > 0 && mid.revealProgress < 1);
+      assert.equal(transitionCaption({ ...move, elapsed: 0.85 }).revealProgress, 1);
+      const baseSeconds = Math.min(3.8, Math.max(1.45, (beat.arrive - beat.start) * story.duration * 0.64));
+      const movingShare = Math.abs(move.end - move.start) / (beat.arrive - beat.start);
+      assert.ok(Math.abs(move.duration * 1.2 - baseSeconds * movingShare) < 1e-8);
+      assert.ok(move.duration > 0.85);
+    }
+  }
+});
+
+test("idle time does not skip the opening and one late frame does not jump the lights", () => {
+  const move = planTransition(story, 0, story.captions[0].arrive);
+  assert.equal(advancePlayback(move, 0.12), 0);
+  advancePlayback(move, 0.067);
+  assert.ok(move.elapsed <= 0.025);
+  for (let i = 0; i < 20; i++) advancePlayback(move, 1 / 60);
+  assert.ok(Math.abs(move.elapsed - (0.067 + 20 / 60)) < 1e-8);
+  assert.equal(move.lag, 0);
+  for (let i = 0; i < 40; i++) advancePlayback(move, 1 / 30);
+  assert.ok(move.lag <= 0.081);
+  assert.equal(advancePlayback(move, 1 / 30), 1);
+});
+
+test("studio lights sweep continuously through each shot without retiming the camera", () => {
+  let from = 0;
+  for (const [i, beat] of story.captions.entries()) {
+    const to = beat.end === 1 ? 1 : (beat.arrive + beat.end) / 2;
+    const move = planTransition(story, from, to);
+    const back = i && planTransition(story, to, from);
+    const progress = t => move.sync + (move.last - move.sync) * t;
+    for (let j = 1; j < 20; j++) {
+      const p = progress(j / 20);
+      const frame = samplePlayback(story, p, move);
+      assert.deepEqual(frame.camera, sampleStory(story, p).camera);
+      if (back) assert.deepEqual(frame.lights, samplePlayback(story, p, back).lights);
+      for (const name of LIGHT_NAMES) {
+        const lamp = frame.lights[name];
+        assert.ok(lamp.intensity >= 0 && lamp.position.every(Number.isFinite));
+        assert.ok(lamp.color.length === 3 && lamp.color.every(c => c >= 0 && c <= 1));
+      }
+    }
+    // Test both sides of the speed ramps and the centre of each orbit.
+    if (move.sweep.length >= 3) {
+      const key = t => samplePlayback(story, progress(t), move).lights.key.position;
+      const dt = 1e-4;
+      for (const t of [0.22, 0.5, 0.78]) {
+        const a = key(t - dt), b = key(t), c = key(t + dt);
+        const jump = b.map((x, k) => (c[k] - 2 * x + a[k]) / dt);
+        assert.ok(Math.hypot(...jump) < 0.005);
+        if (i === 1 || i === 2)
+          assert.ok(Math.hypot(...b.map((x, k) => (x - a[k]) / dt)) > 0.01);
+      }
+    }
+    from = to;
   }
 });
 
@@ -485,6 +596,23 @@ function closedGeometry(geometry) {
   geometry.deleteAttribute("uv");
   return mergeVertices(geometry);
 }
+
+test("parallel section slices retain the correct area after translation and rotation", () => {
+  const box = closedGeometry(new THREE.BoxGeometry(2, 2, 2, 12, 12, 12));
+  const read = createContourReader(box);
+  for (const normal of [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)]) {
+    for (const offset of [-1.2, -0.76, 0.14, 0.98, 1.1, -0.31]) {
+      const plane = new THREE.Plane(normal, offset);
+      const { points, faces } = read(plane);
+      let area = 0;
+      for (let i = 0; i < faces.length; i += 3) {
+        const [a, b, c] = faces.slice(i, i + 3).map(id => points[id]);
+        area += new THREE.Triangle(a, b, c).getArea();
+      }
+      assert.ok(Math.abs(area - (Math.abs(offset) < 1 ? 4 : 0)) < 1e-7);
+    }
+  }
+});
 
 test("geometric caps fill the wall and keep enclosed holes open", () => {
   const torus = closedGeometry(new THREE.TorusGeometry(1, 0.25, 24, 96));

@@ -20,17 +20,39 @@ export function createContourReader(geometry) {
   const positions = geometry.getAttribute("position").array;
   const indices = geometry.index.array;
   const count = positions.length / 3;
-  const distances = new Float64Array(count);
+  // The cut translates across a dense CAD shell. Cache vertex projections
+  // and the projected extent of each run of triangles for parallel slices.
+  const projection = new Float64Array(count);
+  const axis = new THREE.Vector3();
+  const stride = 32 * 3;
+  const blocks = Math.ceil(indices.length / stride);
+  const minimum = new Float64Array(blocks);
+  const maximum = new Float64Array(blocks);
+
+  function project(normal) {
+    axis.copy(normal);
+    for (let i = 0, k = 0; i < count; i++, k += 3)
+      projection[i] = positions[k] * axis.x + positions[k + 1] * axis.y + positions[k + 2] * axis.z;
+    for (let block = 0; block < blocks; block++) {
+      const end = Math.min(indices.length, (block + 1) * stride);
+      let lo = Infinity, hi = -Infinity;
+      for (let i = block * stride; i < end; i++) {
+        const d = projection[indices[i]];
+        lo = Math.min(lo, d);
+        hi = Math.max(hi, d);
+      }
+      minimum[block] = lo;
+      maximum[block] = hi;
+    }
+  }
   const u = new THREE.Vector3(),
     v = new THREE.Vector3();
 
   return (plane) => {
-    const { x, y, z } = plane.normal;
+    if (!axis.equals(plane.normal)) project(plane.normal);
+    const { y } = plane.normal;
     // Keep exact hits at vertices on the retained side to avoid zero-length edges.
     const offset = plane.constant + 1e-9;
-    for (let i = 0, k = 0; i < count; i++, k += 3)
-      distances[i] =
-        positions[k] * x + positions[k + 1] * y + positions[k + 2] * z + offset;
 
     u.set(Math.abs(y) > 0.85 ? 1 : 0, Math.abs(y) > 0.85 ? 0 : 1, 0)
       .cross(plane.normal)
@@ -41,7 +63,8 @@ export function createContourReader(geometry) {
       const key = Math.min(a, b) * count + Math.max(a, b);
       const existing = crossings.get(key);
       if (existing) return existing;
-      const t = distances[a] / (distances[a] - distances[b]);
+      const da = projection[a] + offset, db = projection[b] + offset;
+      const t = da / (da - db);
       const point = new THREE.Vector3(
         THREE.MathUtils.lerp(positions[a * 3], positions[b * 3], t),
         THREE.MathUtils.lerp(positions[a * 3 + 1], positions[b * 3 + 1], t),
@@ -56,33 +79,37 @@ export function createContourReader(geometry) {
       crossings.set(key, node);
       return node;
     }
-    for (let i = 0; i < indices.length; i += 3) {
-      const a = indices[i],
-        b = indices[i + 1],
-        c = indices[i + 2];
-      const sa = distances[a] >= 0,
-        sb = distances[b] >= 0,
-        sc = distances[c] >= 0;
-      if (sa === sb && sb === sc) continue;
-      let first, second;
-      if (sa === sb) {
-        first = vertex(c, a);
-        second = vertex(c, b);
-      } else if (sa === sc) {
-        first = vertex(b, a);
-        second = vertex(b, c);
-      } else {
-        first = vertex(a, b);
-        second = vertex(a, c);
+    for (let block = 0; block < blocks; block++) {
+      if (minimum[block] >= -offset || maximum[block] < -offset) continue;
+      const end = Math.min(indices.length, (block + 1) * stride);
+      for (let i = block * stride; i < end; i += 3) {
+        const a = indices[i],
+          b = indices[i + 1],
+          c = indices[i + 2];
+        const sa = projection[a] >= -offset,
+          sb = projection[b] >= -offset,
+          sc = projection[c] >= -offset;
+        if (sa === sb && sb === sc) continue;
+        let first, second;
+        if (sa === sb) {
+          first = vertex(c, a);
+          second = vertex(c, b);
+        } else if (sa === sc) {
+          first = vertex(b, a);
+          second = vertex(b, c);
+        } else {
+          first = vertex(a, b);
+          second = vertex(a, c);
+        }
+        first.neighbors.push(second);
+        second.neighbors.push(first);
       }
-      first.neighbors.push(second);
-      second.neighbors.push(first);
     }
 
     const rings = [];
     for (const seed of crossings.values()) {
       if (seed.seen) continue;
-      const ring = [];
+      let ring = [];
       let previous,
         node = seed;
       while (node && !node.seen && node.neighbors.length === 2) {
@@ -93,6 +120,19 @@ export function createContourReader(geometry) {
         node = next;
       }
       if (node !== seed || ring.length < 3) continue;
+      // Planar CAD facets can contribute thousands of collinear crossings.
+      // Skip straight-through vertices before triangulation, never corners.
+      if (ring.length > 64) {
+        const corners = ring.filter(({ uv: p }, i) => {
+          const a = ring[(i + ring.length - 1) % ring.length].uv;
+          const b = ring[(i + 1) % ring.length].uv;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const cross = (p.x - a.x) * dy - (p.y - a.y) * dx;
+          return cross * cross > 1e-20 * (dx * dx + dy * dy) ||
+            (p.x - a.x) * (p.x - b.x) + (p.y - a.y) * (p.y - b.y) >= 0;
+        });
+        if (corners.length >= 3) ring = corners;
+      }
       const area = Math.abs(THREE.ShapeUtils.area(ring.map((item) => item.uv)));
       if (area > 1e-14)
         rings.push({ ring, area, depth: 0, parent: null, holes: [] });

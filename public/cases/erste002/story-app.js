@@ -9,6 +9,10 @@ import {
   sampleStory,
   cueStrength,
   captionAt,
+  planTransition,
+  advancePlayback,
+  samplePlayback,
+  transitionCaption,
   smooth,
   blendPose,
 } from "./story-timeline.js";
@@ -70,7 +74,7 @@ const heightMarkers = $("#button-height-markers");
 const heightGuide = $("#button-height-guide");
 const heightDatum = heightGuide.querySelector(".datum");
 const heightDifference = heightGuide.querySelector(".difference");
-const heightScreen = [new THREE.Vector2(), new THREE.Vector2()];
+const markerScreen = [new THREE.Vector2(), new THREE.Vector2()];
 const heightLandmarks = [
   {
     node: $("#left-button-height"),
@@ -184,12 +188,11 @@ let presented = parent === window;
 let openingPlayed = false;
 let auto = false;
 let autoTimer = 0;
-let shadowLight;
+const shadowLights = ["key", "focus"];
 let shadowCut = "";
 const shadowPlane = new THREE.Plane();
 const lifetime = new AbortController();
 let raf = 0,
-  lastCallback = 0,
   dirty = false,
   lastTime = 0,
   pixelRatio = 0,
@@ -402,7 +405,7 @@ function scheduleAuto() {
   autoTimer = setTimeout(() => {
     autoTimer = 0;
     if (canRender()) playToShot(shotIndex + 1);
-  }, 2600);
+  }, 1100);
 }
 autoButton.onclick = () => setAuto(!auto);
 function startPresentation() {
@@ -421,15 +424,7 @@ function playToShot(index) {
   setFree(false);
   draft = null;
   shotIndex = index;
-  const to = shot.hold;
-  const duration = clamp(Math.abs(to - p) * (story.duration ?? 16), 0.45, 5.4);
-  playback = {
-    from: p,
-    to,
-    duration,
-    outgoing: captionAt(story, p)?.start === shot.start ? undefined : captionAt(story, p)?.start,
-    elapsed: 0,
-  };
+  playback = planTransition(story, p, shot.hold);
   updateNavigation();
   invalidate();
 }
@@ -502,7 +497,7 @@ modeButton.onclick = () => {
   invalidate();
 };
 function capture() {
-  const value = clone(draft || sampleStory(story, p));
+  const value = clone(draft || samplePlayback(story, p, playback));
   if (ready) {
     value.camera.position = camera.position.toArray();
     value.camera.target = (free ? controls.target : target).toArray();
@@ -689,7 +684,6 @@ function pause() {
   autoTimer = 0;
   raf = 0;
   lastTime = 0;
-  lastCallback = 0;
 
 }
 document.addEventListener("visibilitychange", () =>
@@ -731,8 +725,8 @@ function dispose() {
   renderer?.forceContextLoss();
 }
 function updateCaption() {
-  const cap =
-    body.dataset.projectReady !== "loading" ? captionAt(story, p) : null;
+  const cap = body.dataset.projectReady === "loading" ? null
+    : playback ? transitionCaption(playback) : captionAt(story, p);
   const key = cap ? cap.start : null;
   if (
     cap &&
@@ -750,29 +744,33 @@ function updateCaption() {
     lastCaption = key;
   }
   if (cap) body.dataset.captionLayout = cap.layout ?? "left";
-  const envelope =
-    playback && key === playback.outgoing
-      ? 1 - smooth(playback.elapsed / Math.min(0.28, playback.duration))
-      : 1;
   const still = reducedMotion();
-  const annotation = cap && p >= (cap.arrive ?? cap.start) ? cap.annotation : "";
+  // Fade the existing markers with the outgoing caption. Cloning the
+  // full-screen SVG on departure can stall the first lit frame.
+  const leaving = playback?.source && cap?.start === playback.source.start &&
+    cap.start !== playback.target?.start;
+  const annotation = (leaving ? playback.source.annotation : cap?.annotation) ?? "";
   interfaceMotion.reduce(still);
   activeMarkers = interfaceMotion.annotations(
     ready && !free && markerSets[annotation] ? `${key}:${annotation}` : '',
-    annotation, still ? 1 : (cap?.opacity ?? 0) * envelope,
+    annotation, still ? 1 : (cap?.opacity ?? 0),
   );
   heightGuide.toggleAttribute("hidden", activeMarkers !== heightLandmarks);
-  capContent.style.opacity = cap ? (still ? 1 : envelope) : 0;
+  capContent.style.opacity = cap ? (still ? 1 : cap.opacity) : 0;
   const reveal = still ? 1 : (cap?.revealProgress ?? 0);
   capContent.style.setProperty("--label-in", smooth(reveal / 0.42));
   capContent.style.setProperty("--title-in", smooth((reveal - 0.16) / 0.65));
   capContent.style.setProperty("--copy-in", smooth((reveal - 0.45) / 0.55));
   interfaceMotion.caption(cap && !free ? `${key}:${lang}` : null,
-    [capIndex, capTag, capTitle, capBody], ready && (!playback || playback.to < playback.from));
+    [capIndex, capTag, capTitle, capBody], ready && !playback);
   interfaceMotion.presence(caption, !free);
-  progress.textContent = String(Math.round(p * 100)).padStart(3, "0") + "%";
-  progress.parentElement.style.setProperty("--progress", p);
-  body.dataset.progress = p.toFixed(4);
+  // The meter still runs continuously between bookmarked shots.
+  const position = playback
+    ? playback.from + (playback.to - playback.from) * clamp(playback.elapsed / playback.duration)
+    : p;
+  progress.textContent = String(Math.round(position * 100)).padStart(3, "0") + "%";
+  progress.parentElement.style.setProperty("--progress", position);
+  body.dataset.progress = position.toFixed(4);
   body.dataset.playing = String(Boolean(playback) && !free);
 }
 function apply(value) {
@@ -809,11 +807,29 @@ function apply(value) {
       const y = 0.5 - projected.y * 0.5;
       node.style.left = x * 100 + "%";
       node.style.top = y * 100 + "%";
-      if (activeMarkers === heightLandmarks)
-        heightScreen[index].set(x * renderWidth, y * renderHeight);
+      markerScreen[index].set(x * renderWidth, y * renderHeight);
+    }
+    if (activeMarkers.length === 2) {
+      // Leave each pin on the model. Split the available space between the
+      // labels using their own widths, without measuring layout every frame.
+      const [a, b] = markerScreen;
+      const edge = renderWidth - (portrait.matches ? 56 : 6);
+      // Reserve room for the longer English labels next to chapter navigation.
+      const room = Math.min(104, (edge - 6) / 2);
+      const divider = clamp((a.x + b.x) / 2, 6 + room, edge - room);
+      const separate = smooth((40 - Math.abs(b.y - a.y)) / 15);
+      for (const [i, { node }] of activeMarkers.entries()) {
+        const x = markerScreen[i].x;
+        const side = (i === 0) === (a.x < b.x) ? -1 : 1;
+        const shift = side * separate;
+        const space = side * (x - divider) - 3;
+        const right = edge - x;
+        node.firstElementChild.style.transform =
+          `translateX(clamp(calc(50% + ${6 - x}px), calc(${shift} * max(0px, 50% - ${space}px)), calc(${right}px - 50%)))`;
+      }
     }
     if (activeMarkers === heightLandmarks) {
-      const [high, low] = heightScreen;
+      const [high, low] = markerScreen;
       const bracket = Math.min(renderWidth - 22, high.x + renderWidth * 0.13);
       const gap = 7;
       heightDatum.setAttribute(
@@ -826,22 +842,25 @@ function apply(value) {
       );
     }
   }
-  const shadowName = value.lights.focus.intensity > 0 ? "focus" : "key";
-  let shadowMoved = shadowName !== shadowLight;
+  const focusWeight = smooth(value.lights.focus.intensity / 6);
   for (const [name, light] of Object.entries(lights)) {
     const definition = value.lights[name];
     const angle = THREE.MathUtils.degToRad(definition.angle);
-    // One shadow map follows the light responsible for the current reveal.
-    light.castShadow = name === shadowName;
-    if (light.castShadow && !shadowMoved) {
-      shadowMoved = light.angle !== angle ||
+    // Keep a stable shader layout and crossfade the two shadow maps. Refresh
+    // a dormant map only when it starts contributing to the picture again.
+    if (light.castShadow) {
+      const strength = 0.74 * (name === "focus" ? focusWeight : 1 - focusWeight);
+      const changed = !light.shadow.intensity || light.angle !== angle ||
         definition.position.some((n, i) => n !== light.position.getComponent(i)) ||
         definition.target.some((n, i) => n !== light.target.position.getComponent(i));
+      light.shadow.intensity = strength;
+      if (strength && changed) light.shadow.needsUpdate = true;
     }
     light.position.fromArray(definition.position);
     light.target.position.fromArray(definition.target);
     light.intensity = definition.intensity;
-    light.color.set(definition.color);
+    if (Array.isArray(definition.color)) light.color.fromArray(definition.color);
+    else light.color.set(definition.color);
     light.angle = angle;
   }
   ambient.intensity = value.ambient;
@@ -866,9 +885,10 @@ function apply(value) {
   if (value.cut.enabled && partsMoved) model.updateMatrixWorld(true);
   const cutFaces = section.update(value.cut);
   const cutState = value.cut.enabled ? `${value.cut.target}:${value.cut.cap}` : "";
-  if (shadowMoved || partsMoved || cutState !== shadowCut || (cutState && !shadowPlane.equals(section.plane)))
-    lights[shadowName].shadow.needsUpdate = true;
-  shadowLight = shadowName;
+  if (partsMoved || cutState !== shadowCut || (cutState && !shadowPlane.equals(section.plane))) {
+    for (const name of shadowLights)
+      if (lights[name].shadow.intensity) lights[name].shadow.needsUpdate = true;
+  }
   shadowCut = cutState;
   if (cutState) shadowPlane.copy(section.plane);
   host.dataset.sectionFaces = cutFaces;
@@ -881,8 +901,6 @@ function tick(now) {
   // Also read the persistent policy after a late script start: the first host
   // message can precede module evaluation while the DOM is already available.
 
-  const callbackInterval = lastCallback ? now - lastCallback : undefined;
-  lastCallback = now;
   const previousTime = lastTime;
   if (!previousTime || now - previousTime > 250) renderLimit.reset();
   const tier = qualityTier();
@@ -898,9 +916,8 @@ function tick(now) {
   lastTime = now;
   dirty = false;
   if (playback && !free) {
-    playback.elapsed += dt;
-    const fraction = clamp(playback.elapsed / playback.duration);
-    p = playback.from + (playback.to - playback.from) * fraction;
+    const fraction = advancePlayback(playback, dt);
+    p = playback.start + (playback.end - playback.start) * fraction;
     if (!ready || reducedMotion() || fraction === 1) {
       p = playback.to;
       playback = null;
@@ -918,7 +935,7 @@ function tick(now) {
   }
   updateCaption();
   if (ready) {
-    apply(draft || sampleStory(story, p));
+    apply(draft || samplePlayback(story, p, playback));
     renderer.render(scene, camera);
     renderLimit.recordFrame(performance.now() - renderStart);
 
@@ -1006,9 +1023,10 @@ async function start() {
     lights = {};
     for (const name of LIGHT_NAMES) {
       const light = new THREE.SpotLight("#ffffff", 0, 0, 0.6, 0.65, 0);
-      if (name === "key" || name === "focus") {
+      if (shadowLights.includes(name)) {
         light.shadow.autoUpdate = false;
-        light.castShadow = name === "key";
+        light.castShadow = true;
+        light.shadow.needsUpdate = true;
         light.shadow.mapSize.set(1024, 1024);
         light.shadow.camera.near = 0.01;
         light.shadow.camera.far = 1.2;
@@ -1028,7 +1046,7 @@ async function start() {
     });
     renderer.domElement.addEventListener("webglcontextrestored", () => {
       if (section && !lifetime.signal.aborted) {
-        shadowLight = undefined;
+        for (const name of shadowLights) lights[name].shadow.needsUpdate = true;
         studioEnvironment?.dispose();
         studioEnvironment = createStudioEnvironment(renderer);
         scene.environment = studioEnvironment.texture;
@@ -1089,6 +1107,9 @@ async function start() {
       apply(cutFrame);
       await renderer.compileAsync(scene, camera);
       if (lifetime.signal.aborted) return;
+      // compileAsync skips the shadow pass. Warm it without presenting the cut.
+      renderer.render(scene, camera);
+      renderer.clear();
     }
     apply(sampleStory(story, 0));
     await renderer.compileAsync(scene, camera);
