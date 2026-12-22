@@ -25,11 +25,12 @@
 </div>
 <div class="hero-figure">
 <div class="orbit interactive" id="hero" tabindex="0" role="group" aria-label="旋转夹爪，使用方向键 / Rotate gripper with arrow keys">
+<button type="button" class="model-open-button expand" aria-haspopup="dialog" aria-controls="model-dialog" aria-label="全屏查看模型 / View model in full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 <svg class="draft" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="175"/><g id="dial-scale"><path stroke-width="1.45"/><path stroke-width="2.35"/></g><g id="dial-arc" transform="rotate(-59 200 200)"><circle cx="200" cy="200" r="175" pathLength="360" stroke-dasharray="46 360" stroke-width="10"/><circle cx="200" cy="200" r="175" pathLength="360" transform="rotate(179 200 200)" stroke-dasharray="4 3 2 3 2 360" stroke-width="10"/></g><path d="M200 25V375M25 200H375" stroke-dasharray="7 3 1 3"/></svg>
 <img src="plates/studio.webp" fetchpriority="high" alt="R6 三指夹爪完整装配 / Complete R6 gripper">
 <svg class="leaders" viewBox="0 0 400 400" aria-hidden="true"><path d="M129 105H222L255 23H300 M320 262L207 336H129"/><circle cx="129" cy="105" r="3"/><circle cx="320" cy="262" r="3"/><text x="252" y="17">02 / DRIVE</text><text x="129" y="349">04 / J2</text></svg>
 </div>
-<div class="rotate-hint"><button type="button" id="float" title="暂停展示 / Pause motion" aria-label="暂停展示 / Pause motion">Ⅱ</button><button type="button" id="home" title="复位 / Reset" aria-label="复位 / Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button><span data-zh="拖动旋转" data-en="Drag to rotate">拖动旋转</span></div>
+<div class="rotate-hint"><button type="button" id="float" title="暂停展示 / Pause motion" aria-label="暂停展示 / Pause motion">Ⅱ</button><button type="button" id="home" title="复位 / Reset" aria-label="复位 / Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button><span data-zh="拖动旋转" data-en="Drag to rotate">拖动旋转</span><button type="button" class="model-open-button hero-tip" aria-haspopup="dialog" aria-controls="model-dialog" aria-label="全屏查看模型 / View model in full screen"><span data-zh="点击查看模型" data-en="View model">点击查看模型</span></button></div>
 </div></div>
 <nav class="rail"><span>01 — 06</span><a href="#grasp"><i>02</i><span data-zh="自适应抓取" data-en="Grasp">自适应抓取</span></a><a href="#assembly"><i>03</i><span data-zh="装配探索" data-en="Assembly">装配探索</span></a><a href="#architecture"><i>04</i><span data-zh="核心机构" data-en="Mechanism">核心机构</span></a><a href="#iteration"><i>05</i><span data-zh="设计演进" data-en="Iterations">设计演进</span></a><a href="#validation"><i>06</i><span data-zh="制造与验证" data-en="Validation">制造与验证</span></a></nav>
 </section>
@@ -64,6 +65,7 @@
 <div class="tabs"><button aria-pressed="true"><span data-zh="完整装配" data-en="Assembly">完整装配</span></button><button aria-pressed="false"><span data-zh="爆炸视图" data-en="Exploded">爆炸视图</span></button></div></div>
 <div class="bench">
 <div class="viewport"><div id="viewer" class="interactive" role="group" tabindex="0" aria-label="方向键旋转，加减键缩放，数字键选机构 / Arrows rotate, +/- zoom, 1–6 select"><img src="plates/assembly.webp" loading="lazy" alt="R6 装配图 / R6 assembly"></div>
+<button type="button" class="model-open-button expand" aria-haspopup="dialog" aria-controls="model-dialog" aria-label="全屏查看模型 / View model in full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button type="button" class="model-open-button viewer-tip" aria-haspopup="dialog" aria-controls="model-dialog" aria-label="全屏查看模型 / View model in full screen"><span data-zh="点击查看模型" data-en="View model">点击查看模型</span></button>
 <div class="zoom"><button type="button" id="plus" title="放大 / Zoom in" aria-label="放大 / Zoom in">+</button><button type="button" id="minus" title="缩小 / Zoom out" aria-label="缩小 / Zoom out">−</button><button type="button" id="reset" title="恢复视角 / Reset view" aria-label="恢复视角 / Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button></div>
 <div class="caption">R6 &nbsp; / &nbsp; CAD</div></div>
 <aside><div class="modules"><button aria-pressed="false"><i>01</i><span data-zh="两级杠杆差动" data-en="Two-stage differential">两级杠杆差动</span></button><button aria-pressed="false"><i>02</i><span data-zh="单电机与腱绳" data-en="Servo and tendon">单电机与腱绳</span></button><button aria-pressed="false"><i>03</i><span data-zh="近指节与远指节" data-en="Two links per finger">近指节与远指节</span></button><button aria-pressed="false"><i>04</i><span data-zh="扭簧回位与限位" data-en="Spring return and stops">扭簧回位与限位</span></button><button aria-pressed="false"><i>05</i><span data-zh="张紧与固定" data-en="Tension and retention">张紧与固定</span></button><button aria-pressed="false"><i>06</i><span data-zh="腕部支撑与导向" data-en="Wrist and guides">腕部支撑与导向</span></button></div>
@@ -98,6 +100,17 @@
 <figure><img src="plates/concept.webp" loading="lazy" alt="R6 三指夹爪概念渲染，展示指节、腕部差动机构与驱动端 / R6 concept render showing the finger joints, wrist differential and servo"><figcaption><span data-zh="R6 / 概念渲染" data-en="R6 / CONCEPT RENDER">R6 / 概念渲染</span><a href="plates/prints.webp" target="_blank" rel="noopener"><span data-zh="打印清单 · 11 种，共 19 件" data-en="Prints · 11 types, 19 pieces">打印清单 · 11 种，共 19 件</span> ↗</a></figcaption></figure></div>
 <div class="checks">
 <div><i>01</i><h3 data-zh="CAD 静态检查" data-en="Static CAD checks">CAD 静态检查</h3><p data-zh="差动行程 0、12、13 mm 三个姿态未检出体积重叠。只检查了这三个位置，尚未验证全程联动。" data-en="The CAD checks found no volume overlap at 0, 12 and 13 mm of differential travel. Coupled motion over the full stroke remains unverified.">差动行程 0、12、13 mm 三个姿态未检出体积重叠。只检查了这三个位置，尚未验证全程联动。</p></div><div><i>02</i><h3 data-zh="单指试装" data-en="Single-finger fit">单指试装</h3><p data-zh="先核收打印件、清理簧脚槽，试穿销再穿绳。CAD 使用折弯脚扭簧，实购直脚样件和替代销轴需单独试配。" data-en="Inspect the prints and clear the slots. Fit the pins before threading the line. CAD shows bent spring legs. Straight-leg samples and substitute pins need a separate fit check.">先核收打印件、清理簧脚槽，试穿销再穿绳。CAD 使用折弯脚扭簧，实购直脚样件和替代销轴需单独试配。</p></div><div><i>03</i><h3 data-zh="驱动联调" data-en="Drive commissioning">驱动联调</h3><p data-zh="待单指回弹顺畅后，再装齐三指、调平分绳，低速检查收放绳、限位和松绳回位。" data-en="Once one finger returns freely, assemble all three, balance the branches and check winding, stops and release at low speed.">待单指回弹顺畅后，再装齐三指、调平分绳，低速检查收放绳、限位和松绳回位。</p></div><div><i>04</i><h3 data-zh="100 g 提起目标" data-en="100 g lift target">100 g 提起目标</h3><p data-zh="计划用已知质量的物体验证稳定抓取与提起，记录姿态和滑移。尚无整机负载实测结果。" data-en="The planned test uses a known mass and records orientation and slip during a stable grasp and lift. Measured payload is still unknown.">计划用已知质量的物体验证稳定抓取与提起，记录姿态和滑移。尚无整机负载实测结果。</p></div></div>
-</section></main>
+</section>
+<dialog id="model-dialog" aria-label="A.R.M. 三维模型 / 3D model">
+<div class="model-paper"></div>
+<div class="model-bar">
+<b>A.R.M. <i>/</i> R6</b>
+<button type="button" class="model-parts" aria-expanded="false" aria-controls="model-parts-panel"><span data-zh="机构" data-en="Parts">机构</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="model-tools"></div>
+<button type="button" class="model-close" autofocus aria-label="关闭全屏 / Close full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div>
+<div class="model-panel" id="model-parts-panel" hidden></div>
+</dialog>
+</main>
 <footer>PROJECT A.R.M. &nbsp; / &nbsp; V1 <span>2026.11 – 2026.12</span><a href="#overview"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span> ↑</a></footer>
 </div><script type="module" src="edition.js"></script></body></html>

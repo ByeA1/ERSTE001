@@ -1,6 +1,6 @@
 {
-  "version": "66468a5ca4f229cc",
-  "bytes": 33954729,
+  "version": "5dcca24453df6338",
+  "bytes": 33975704,
   "files": [
     "archives/RHINE-LAB-X-001.txt",
     "archives/RHINE-LAB-X-002.txt",
@@ -54,6 +54,7 @@
     "cases/arm/index.html",
     "cases/arm/inside.webp",
     "cases/arm/mechanism-motion.js",
+    "cases/arm/model-dialog.js",
     "cases/arm/motion.json",
     "cases/arm/motor.webp",
     "cases/arm/orbit-motion.js",
@@ -353,6 +354,7 @@
     "cases/arm/index.html",
     "cases/arm/inside.webp",
     "cases/arm/mechanism-motion.js",
+    "cases/arm/model-dialog.js",
     "cases/arm/motion.json",
     "cases/arm/motor.webp",
     "cases/arm/orbit-motion.js",
