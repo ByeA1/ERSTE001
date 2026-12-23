@@ -76,8 +76,10 @@ export function advanceCamera(s, now) {
     s.yaw = m.yaw + fraction * m.dx;
     s.pitch = m.pitch + fraction * m.dy;
   } else {
-    const t = elapsed / m.duration,
-      ease = t * t * (3 - 2 * t);
+    const t = elapsed / m.duration;
+    // A moving target needs zero blend velocity and acceleration at both ends.
+    if (m.follow) m.follow(m.to, t, now);
+    const ease = m.follow ? t ** 3 * (10 + t * (6 * t - 15)) : t * t * (3 - 2 * t);
     for (const key in m.to) s[key] = done ? m.to[key] : m.from[key] + (m.to[key] - m.from[key]) * ease;
   }
   if (done) s.cameraMove = null;

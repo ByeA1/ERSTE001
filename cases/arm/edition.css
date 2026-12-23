@@ -1253,6 +1253,14 @@ h1 b {
   visibility: visible;
   z-index: 1;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-figure:not(.arriving) .orbit.live:not(.resting) .leaders {
+    opacity: 0;
+  }
+  .hero-figure:not(.arriving) .orbit.live.resting .leaders {
+    transition: opacity 220ms ease-out;
+  }
+}
 .leaders text {
   font-size: 7px;
   stroke: #eef0f3;
@@ -1969,6 +1977,63 @@ aside {
   stroke: var(--signal);
   stroke-width: 10;
 }
+/* The live camera, tick sweep and these drafting strokes start together. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  body[data-project-ready='loading'] .hero-figure {
+    animation: arm-fade 180ms 1s backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-figure.staging {
+    opacity: 0;
+  }
+  .arriving .orbit canvas {
+    animation: arm-fade 320ms ease-out backwards;
+  }
+  .arriving .draft > circle {
+    animation: arm-rim 780ms cubic-bezier(.22,.65,.22,1) backwards;
+  }
+  .arriving .draft > path {
+    transform-origin: center;
+    animation: arm-cross 590ms 90ms cubic-bezier(.2,.8,.22,1) backwards;
+  }
+  .arriving #dial-arc {
+    animation: arm-fade 200ms 80ms backwards;
+  }
+  .arriving .leaders path {
+    stroke-dasharray: 480;
+    animation: arm-lead 400ms 760ms ease-out backwards;
+  }
+  .arriving .leaders circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: arm-cross 300ms 660ms cubic-bezier(.2,1.7,.4,1) backwards;
+  }
+  .arriving .leaders text,
+  .arriving .rotate-hint {
+    animation: arm-fade 280ms 1050ms ease-out backwards;
+  }
+  .hero-figure.arriving:before {
+    animation: arm-stripes 520ms 240ms cubic-bezier(.32,.8,.28,1) backwards;
+  }
+}
+@keyframes arm-fade {
+  from { opacity: 0; }
+}
+@keyframes arm-rim {
+  from { stroke-dasharray: 0 550; }
+  to { stroke-dasharray: 550 0; }
+}
+@keyframes arm-cross {
+  from { opacity: 0; scale: .3; }
+}
+@keyframes arm-lead {
+  from { stroke-dashoffset: 480; }
+}
+@keyframes arm-stripes {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
 @keyframes arm-type {
   from {
     opacity: 0;
@@ -2026,6 +2091,11 @@ main :is(.raw, #play, #cycle):hover {
 }
 .rotate-hint span {
   margin-left: 6px;
+}
+.hero-figure .rotate-hint > span {
+  padding: 0.15em 0.55em;
+  background: var(--paper);
+  white-space: nowrap;
 }
 .rotate-hint span:before {
   content: '↔';
