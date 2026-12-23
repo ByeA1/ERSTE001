@@ -212,15 +212,20 @@ function info() {
             '当前无法加载三维视图。选择机构查看局部渲染。',
             '3D unavailable. Select a mechanism for a detail render.',
           )
-        : touchLayout.matches
+        : view.expanded
           ? tr(
-              '点击查看模型，单指旋转，双指缩放。',
-              'Open the model to rotate with one finger or pinch to zoom.',
+              '拖动旋转，点选零件，双指或加减键缩放。',
+              'Drag to rotate, tap a part, pinch or use +/− to zoom.',
             )
-          : tr(
-              '拖动旋转，点选零件。方向键旋转，数字键 1–6 选择机构。',
-              'Drag to rotate and tap a part. Use arrows to rotate or 1–6 to select a mechanism.',
-            )
+          : touchLayout.matches
+            ? tr(
+                '点击查看模型，单指旋转，双指缩放。',
+                'Open the model to rotate with one finger or pinch to zoom.',
+              )
+            : tr(
+                '点击模型全屏查看并点选零件。拖动旋转，数字键 1–6 选择机构。',
+                'Click the model to inspect parts in full screen. Drag to rotate or use 1–6 to select a mechanism.',
+              )
       : partNote(part?.partId || '', chosen) || all('.mechanisms article p')[group].textContent;
   if (fallback) {
     const img = $('#viewer img'),
@@ -363,8 +368,50 @@ let drifting = true,
 let inspect = false,
   returnAt = 0;
 const motionAllowed = () => !reduce.matches && !reduced;
+const orbitRate = Math.PI / 3900;
+const waveRate = (2 * Math.PI) / 5100;
 const dial = $('#dial-scale'),
   arc = $('#dial-arc');
+const figure = $('.hero-figure');
+const hosted = window.frameElement?.classList.contains('project-case-frame');
+let awaitingReveal = hosted && window.frameElement.inert;
+let intro = motionAllowed() && (!location.hash || location.hash === '#overview') && !scroll.scrollTop;
+let introStart, introTimeout;
+const fingersOpenAt = 980;
+let sweep = 1;
+function revealHero() {
+  awaitingReveal = false;
+  // A slow model download must never leave the poster hidden indefinitely.
+  if (intro && introStart == null) introTimeout = setTimeout(finishIntro, 1400);
+}
+function finishIntro() {
+  if (!intro) return;
+  clearTimeout(introTimeout);
+  intro = false;
+  figure.classList.remove('staging', 'arriving');
+  sweep = 1;
+  // Leave the running orbit untouched when the last labels finish fading in.
+  if (!inspect) hero.zoom = 1;
+}
+if (intro) {
+  figure.classList.add('staging');
+  if (!awaitingReveal) revealHero();
+}
+function overlayEntrance(elapsed) {
+  // Only the extra camera travel eases to zero. The orbit keeps its velocity.
+  const t = Math.min(1, elapsed / 1120);
+  const approach = (1 - t * t) ** 3;
+  const settle = approach * (1 - t);
+  const open = Math.min(1, Math.max(0, (elapsed - 180) / (fingersOpenAt - 180)));
+  hero.orbitYaw -= 64 * settle;
+  hero.orbitPitch += 18 * approach;
+  hero.roll -= 24 * settle;
+  hero.floatOffset += 16 * approach;
+  hero.zoom = 1 - 0.32 * settle;
+  hero.grip = 0.78 + (hero.grip - 0.78) * open * open * (3 - 2 * open);
+  sweep = Math.min(1, elapsed / 820);
+  if (elapsed >= 1400) finishIntro();
+}
 // Every ray has a permanent anchor on the outer rim. Only its inward
 // length changes. Batch the 120 strokes into two SVG paths per frame.
 const tickPaths = [...dial.querySelectorAll('path')];
@@ -376,6 +423,7 @@ const rays = Array.from({ length: 120 }, (_, i) => {
     x,
     y,
     major: i % 5 === 0,
+    start: ((i + 30) % 60) / 60,
     anchor: 'M' + (200 + 196 * x).toFixed(2) + ' ' + (200 + 196 * y).toFixed(2),
   };
 });
@@ -387,7 +435,8 @@ function drawWave(angle) {
   for (const ray of rays) {
     const along = ray.x * x + ray.y * y;
     const crest = Math.max(0, along) ** 14 + 0.58 * Math.max(0, -along) ** 20;
-    const length = (ray.major ? 7 : 3.4) + 8.4 * crest;
+    const growth = sweep === 1 ? 1 : Math.max(0, Math.min(1, sweep * 6 - ray.start * 5));
+    const length = ((ray.major ? 7 : 3.4) + 8.4 * crest) * growth;
     paths[+ray.major] += ray.anchor + 'l' + (-ray.x * length).toFixed(2) + ' ' + (-ray.y * length).toFixed(2);
   }
   tickPaths.forEach((path, i) => path.setAttribute('d', paths[i]));
@@ -398,7 +447,8 @@ function dialPose() {
     pitch = hero.pitch + (hero.orbitPitch || 0);
   const length = 46 + 23 * hero.grip + 12 * Math.sin((pitch * Math.PI) / 180);
   drawWave(waveTurn + ((-yaw - 45 + 22 * Math.sin((pitch * Math.PI) / 180)) * Math.PI) / 180);
-  arc.setAttribute('transform', 'rotate(' + (-59 + yaw + pitch - 10 * hero.grip) + ' 200 200)');
+  const turn = -59 + yaw + pitch - 10 * hero.grip - 155 * (1 - sweep) ** 2;
+  arc.setAttribute('transform', 'rotate(' + turn + ' 200 200)');
   arc.firstElementChild.setAttribute('stroke-dasharray', length + ' 360');
 }
 const entrance = new IntersectionObserver(
@@ -427,6 +477,7 @@ function moveTo(s, goal, duration) {
 }
 function inspectHero() {
   inspect = true;
+  finishIntro();
   returnAt = prior = 0;
 }
 function releaseHero() {
@@ -434,7 +485,15 @@ function releaseHero() {
   returnAt = performance.now() + Math.max(1550, (hero.cameraMove?.duration || 0) + 810);
   request(hero);
 }
+function orbitPose(target) {
+  target.orbitYaw = 6.8 * Math.sin(phase);
+  target.orbitPitch = 3.4 * Math.sin(phase * 2);
+  target.roll = 2.4 * Math.sin(phase);
+  target.floatOffset = 3.3 * Math.sin(phase * 2);
+  target.grip = (1 - Math.cos(phase)) * 0.5;
+}
 function resetHero(duration = 380) {
+  finishIntro();
   inspect = false;
   phase = prior = returnAt = 0;
   moveTo(
@@ -442,22 +501,44 @@ function resetHero(duration = 380) {
     { zoom: 1, yaw: 0, pitch: 0, orbitYaw: 0, orbitPitch: 0, roll: 0, floatOffset: 0, grip: 0 },
     duration,
   );
+  const move = hero.cameraMove;
+  if (!move || !swayEnabled()) return;
+  const startWave = waveTurn;
+  move.follow = (target, t, now) => {
+    // Cross the home pose at full orbit speed. Include any fraction of a
+    // frame past the end, so the next tick continues on exactly the same clock.
+    const offset = now - (move.start + duration);
+    phase = offset * orbitRate;
+    orbitPose(target);
+    // Integrate smoothstep to accelerate the tick wave from rest to full speed.
+    const travel = duration * t ** 3 * (1 - t / 2) + Math.max(0, offset);
+    waveTurn = startWave + travel * waveRate;
+    prior = now;
+  };
 }
 function tickHero(now) {
   if (inspect) {
     if (returnAt && now >= returnAt) resetHero(820);
     return;
   }
-  if (prior) {
+  if (intro) {
+    // Align full extension with the turning point of the continuous grip cycle.
+    if (awaitingReveal || !hero.surface) return;
+    if (introStart == null) {
+      clearTimeout(introTimeout);
+      introStart = now;
+      figure.classList.replace('staging', 'arriving');
+    }
+    const elapsed = now - introStart;
+    phase = (elapsed - fingersOpenAt) * orbitRate;
+    waveTurn = elapsed * waveRate;
+  } else if (prior) {
     const dt = Math.min(now - prior, 120);
-    phase = (phase + (dt * Math.PI) / 3900) % (2 * Math.PI);
-    waveTurn = (waveTurn + (dt * 2 * Math.PI) / 5100) % (2 * Math.PI);
+    phase = (phase + dt * orbitRate) % (2 * Math.PI);
+    waveTurn = (waveTurn + dt * waveRate) % (2 * Math.PI);
   }
-  hero.orbitYaw = 6.8 * Math.sin(phase);
-  hero.orbitPitch = 3.4 * Math.sin(phase * 2);
-  hero.roll = 2.4 * Math.sin(phase);
-  hero.floatOffset = 3.3 * Math.sin(phase * 2);
-  hero.grip = (1 - Math.cos(phase)) * 0.5;
+  orbitPose(hero);
+  if (intro) overlayEntrance(now - introStart);
   prior = now;
   hero.dirty = true;
 }
@@ -475,8 +556,12 @@ function updateSway() {
   else if (studio) request();
 }
 $('#float').onclick = () => {
+  if (intro || hero.cameraMove?.follow) inspectHero();
   drifting = !drifting;
-  if (!drifting) hero.cameraMove = null;
+  if (!drifting) {
+    hero.cameraMove = null;
+    if (hero.surface) hero.keepSurface = true;
+  }
   if (drifting && inspect) {
     if (hero.expanded) resetHero();
     else releaseHero();
@@ -542,6 +627,7 @@ function stopCamera(s) {
 }
 function policy() {
   if (!motionAllowed()) {
+    finishIntro();
     stopCamera(hero);
     stopCamera(view);
     if (transition) {
@@ -560,6 +646,8 @@ function policy() {
 reduce.addEventListener('change', policy);
 function fallbackMode() {
   fallback = true;
+  finishIntro();
+  viewerDialog.back();
   viewerDialog.dismiss(true);
   clearTimeout(timer);
   architecture.classList.remove('motion-edition');
@@ -794,11 +882,14 @@ $('#restore').onclick = () => {
 $('#clear').onclick = () => select(-1);
 const viewerDialog = modelDialog({
   scroll,
+  models: [hero, view],
   motionAllowed,
   onChange(s) {
     s.cancelGesture();
+    if (s === view) info();
     if (s === hero && !s.expanded) releaseHero();
     if (s === hero && s.expanded) {
+      if (intro) inspectHero();
       // A paused, reset hero normally falls back to the poster. Keep the live
       // surface after inspection so closing never swaps the model for a photo.
       s.keepSurface = true;
@@ -836,13 +927,13 @@ for (const s of [hero, view]) {
   }
   host.onpointerdown = (e) => {
     if (fallback || e.button !== 0 || e.target.closest('button')) return;
-    // Inline touches belong to the browser. Only a stationary tap may pick a part.
+    // Leave inline scrolling and pinch zoom to the browser.
     if (!s.expanded && e.pointerType === 'touch') {
-      tap = e.isPrimary && s === view ? e : null;
+      tap = e.isPrimary ? e : null;
       return;
     }
     if (points.size && (!s.expanded || e.pointerType !== 'touch')) return;
-    const braking = !!s.cameraMove || !!s.focusFrom;
+    const braking = s.expanded ? !!s.cameraMove || !!s.focusFrom : !!s.cameraMove?.tau;
     s.focusFrom = null;
     s.cameraMove = null;
     if (s === hero) inspectHero();
@@ -895,7 +986,8 @@ for (const s of [hero, view]) {
     if (tap?.pointerId === e.pointerId) {
       const start = tap;
       tap = null;
-      if (!cancelled && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) <= 6) pick(e);
+      if (!cancelled && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) <= 6)
+        viewerDialog.open(s, host);
     }
     if (!points.delete(e.pointerId)) return;
     if (cancelled) {
@@ -911,6 +1003,9 @@ for (const s of [hero, view]) {
       return;
     } else if (drag?.moved) {
       if (motionAllowed()) s.cameraMove = coast(s, drag, e.timeStamp, performance.now());
+    } else if (drag && !drag.braking && !s.expanded) {
+      viewerDialog.open(s, host);
+      return;
     } else if (s === view && drag && !drag.braking) pick(e);
     drag = pinch = null;
     s.dragging = false;
@@ -921,7 +1016,9 @@ for (const s of [hero, view]) {
   host.onpointercancel = host.onlostpointercapture = (e) => finish(e, true);
   host.onkeydown = (e) => {
     const key = e.key;
-    if (s === view && s.expanded && /^[1-6]$/.test(key) && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    if (e.target === host && !s.expanded && (key === 'Enter' || key === ' ')) {
+      if (!e.repeat) viewerDialog.open(s, host);
+    } else if (s === view && s.expanded && /^[1-6]$/.test(key) && !e.ctrlKey && !e.altKey && !e.metaKey) {
       modules[+key - 1].click();
     } else if (key === 'Home') {
       if (s === hero) resetHero();
@@ -1033,13 +1130,14 @@ function gauge() {
 }
 $('.gauge').oninput = gauge;
 gauge();
-function route() {
+function route(event) {
   const hash = location.hash.slice(1),
     id = hash === 'intent' ? 'grasp' : hash;
   if (['motion', 'model'].includes(id)) {
     $('#assembly').scrollIntoView();
     change(1);
   } else if (id) document.getElementById(id)?.scrollIntoView();
+  else if (event?.type === 'hashchange') scroll.scrollTop = 0;
 }
 function refresh() {
   if (document.hidden || !active) {
@@ -1066,6 +1164,7 @@ const observer = new IntersectionObserver(
       if (s.expanded) continue;
       s.visible = e.isIntersecting && e.intersectionRatio >= 0.08;
       if (!s.visible) {
+        if (s === hero) finishIntro();
         stopCamera(s);
         if (s.detailIndex != null) stopDetail(s);
       }
@@ -1099,11 +1198,16 @@ for (const s of states) {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.source !== parent) return;
   const m = e.data || {};
+  if (
+    awaitingReveal &&
+    (m.type === 'design-terminal:case-revealing' || m.type === 'design-terminal:case-presented')
+  )
+    revealHero();
   if (m.type === 'design-terminal:pause') {
     active = false;
-    viewerDialog.dismiss(true);
     refresh();
   }
+  if (m.type === 'design-terminal:case-presented') viewerDialog.syncHistory();
   if (m.type === 'design-terminal:resume') {
     active = true;
     refresh();
@@ -1116,9 +1220,9 @@ window.addEventListener('message', (e) => {
 });
 document.addEventListener('visibilitychange', refresh);
 window.addEventListener('pagehide', (e) => {
-  viewerDialog.dismiss(true);
   if (e.persisted) return;
   ended = true;
+  clearTimeout(introTimeout);
   clearTimeout(timer);
   cancelAnimationFrame(raf);
   observer.disconnect();
@@ -1143,4 +1247,9 @@ sync();
 scrub();
 document.body.dataset.projectReady = 'ready';
 if (document.activeElement === document.body) scroll.focus({ preventScroll: true });
-document.fonts.ready.then(() => requestAnimationFrame(route));
+document.fonts.ready.then(() =>
+  requestAnimationFrame(() => {
+    route();
+    if (!hosted) viewerDialog.syncHistory();
+  }),
+);

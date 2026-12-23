@@ -61,3 +61,25 @@ test('reset takes the short arc after multiple turns and has exact endpoints', (
   advanceCamera(s, 340);
   assert.deepEqual([s.yaw, s.pitch, s.zoom], [0, 0, 1]);
 });
+test('return meets the moving orbit at its velocity, including a late frame', () => {
+  for (const duration of [380, 820]) {
+    const sample = (now) => {
+      const s = { yaw: 715, orbitYaw: -6, grip: 0.8 };
+      s.cameraMove = tweenCamera(s, { yaw: 0, orbitYaw: 0, grip: 0 }, duration, 0);
+      s.cameraMove.follow = (target, t, time) => {
+        const angle = ((time - duration) * Math.PI) / 3900;
+        target.orbitYaw = 6.8 * Math.sin(angle);
+        target.grip = (1 - Math.cos(angle)) / 2;
+      };
+      advanceCamera(s, now);
+      return s;
+    };
+    const before = sample(duration - 1);
+    const after = sample(duration + 1);
+    assert.ok(Math.abs(before.yaw + before.orbitYaw + after.orbitYaw) < 0.00001);
+    assert.equal(after.cameraMove, null);
+    const late = sample(duration + 12);
+    assert.equal(late.orbitYaw, 6.8 * Math.sin((12 * Math.PI) / 3900));
+    assert.ok(late.grip > 0);
+  }
+});

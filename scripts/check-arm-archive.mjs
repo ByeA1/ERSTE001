@@ -64,6 +64,35 @@ try {
       }, v);
     await p.goto(origin + '/cases/arm/?lang=zh');
     await p.evaluate(() => document.fonts.ready);
+    if (width === 1440) {
+      // Sample actual model draws, not display refreshes skipped by the frame limiter.
+      const poses = await p.locator('.hero-figure.arriving #hero.live').evaluate((host) => {
+        const arc = host.querySelector('#dial-arc');
+        const finger = host.querySelector('.leaders circle:last-of-type');
+        const samples = [];
+        const observer = new MutationObserver(() => {
+          samples.push({
+            angle: Number.parseFloat(arc.getAttribute('transform').slice(7)),
+            point: [finger.getAttribute('cx'), finger.getAttribute('cy')],
+            entering: !!host.closest('.arriving'),
+          });
+        });
+        observer.observe(arc, { attributes: true, attributeFilter: ['transform'] });
+        return new Promise((resolve) => {
+          const check = () => {
+            if (samples.length < 3 || samples.at(-3).entering) return requestAnimationFrame(check);
+            observer.disconnect();
+            resolve(samples.slice(-6));
+          };
+          check();
+        });
+      });
+      for (let i = 1; i < poses.length; i++) {
+        assert.ok(poses[i].angle > poses[i - 1].angle, 'the dial continues through the last entrance frames');
+        assert.notDeepEqual(poses[i].point, poses[i - 1].point, 'the fingertip keeps moving into the loop');
+      }
+    }
+    if (width === 320) assert.equal(await p.locator('.hero-figure:is(.arriving, .staging)').count(), 0);
     assert.equal(await p.locator('main section').count(), 6);
     assert.equal(await p.locator('.site-nav-case-action').isVisible(), false);
     await language(p, 'en');
@@ -115,6 +144,15 @@ try {
       };
       await drag(120, 510, 120, 0);
       await p.waitForSelector('#hero.live');
+      assert.equal(await p.locator('#model-dialog[open]').count(), 0);
+      await p.locator('#hero').tap();
+      await p.waitForSelector('#model-dialog[open] #hero');
+      await p.goBack();
+      await p.waitForSelector('#model-dialog[open]', { state: 'detached' });
+      await p.goForward();
+      await p.waitForSelector('#model-dialog[open] #hero');
+      await p.locator('.model-close').tap();
+      await p.waitForSelector('#model-dialog[open]', { state: 'detached' });
       await drag(185, 575, 0, -210);
       await p.waitForFunction(() => document.querySelector('#scroller').scrollTop > 85);
       await go('assembly');
@@ -129,6 +167,11 @@ try {
       await drag(140, b.y + 135, 95, 0);
       await p.waitForTimeout(150);
       assert.equal(await phonePose(), inline, 'ordinary swipes do not orbit');
+      await p.locator('#viewer').tap();
+      await p.waitForSelector('#model-dialog[open] #viewer');
+      await p.goBack();
+      await p.waitForSelector('#model-dialog[open]', { state: 'detached' });
+      assert.equal(await top(), before);
       await p.locator('.viewport .expand').tap();
       await p.waitForSelector('#model-dialog[open] #viewer');
       await p.waitForTimeout(400);
@@ -206,7 +249,26 @@ try {
       const inspection = await pose();
       await p.waitForTimeout(90);
       assert.equal(await pose(), inspection, 'inertia should settle before auto-return');
-      await p.waitForSelector('#hero.resting', { timeout: 4000 });
+      const handoff = await p.locator('#hero').evaluate(async (hero) => {
+        const arc = hero.querySelector('#dial-arc');
+        const finger = hero.querySelector('.leaders circle:last-of-type');
+        const frames = [];
+        const observer = new MutationObserver(() => {
+          if (!hero.classList.contains('resting')) return;
+          frames.push({
+            angle: parseFloat(arc.getAttribute('transform').slice(7)),
+            point: [finger.getAttribute('cx'), finger.getAttribute('cy')],
+          });
+        });
+        observer.observe(arc, { attributes: true, attributeFilter: ['transform'] });
+        const deadline = performance.now() + 4000;
+        while (frames.length < 3 && performance.now() < deadline) await new Promise(requestAnimationFrame);
+        observer.disconnect();
+        return frames;
+      });
+      assert.ok(handoff.length >= 3, 'drag returns to the live orbit');
+      assert.ok(handoff[1].angle > handoff[0].angle, 'dial continues on the first frame after return');
+      assert.notDeepEqual(handoff[1].point, handoff[0].point, 'no repeated home pose after return');
       assert.notEqual(await pose(), inspection);
       await p.locator('#hero').press('ArrowLeft');
       await p.waitForSelector('#hero.live');
@@ -240,6 +302,7 @@ try {
       assert.equal(await canvas(), braked);
       await p.mouse.up();
       assert.equal(await p.locator('#clear').isVisible(), false, 'braking is not a part selection');
+      assert.equal(await p.locator('#model-dialog[open]').count(), 0, 'braking stays inline');
       await p.locator('#plus').click();
       await p.waitForTimeout(300);
       assert.notEqual(await canvas(), initial);
@@ -298,9 +361,16 @@ try {
       assert.equal(await canvas(), initial);
       const rect = await p.locator('#viewer').boundingBox();
       await p.mouse.click(rect.x + rect.width * 0.47, rect.y + rect.height * 0.42);
+      await p.waitForSelector('#model-dialog[open] #viewer');
+      await p.waitForTimeout(400);
+      const full = await p.locator('#viewer').boundingBox();
+      await p.mouse.click(full.x + full.width * 0.47, full.y + full.height * 0.42);
+      await p.locator('.model-parts').click();
       await p.waitForSelector('#clear:visible');
       assert.match(await p.locator('.readout strong').innerText(), /R6-/);
       await p.locator('#clear').click();
+      await p.locator('.model-close').click();
+      await p.waitForSelector('#model-dialog[open]', { state: 'detached' });
       for (let i = 1; i <= 6; i++) {
         await p.locator('#viewer').press(String(i));
         assert.equal(
@@ -442,8 +512,24 @@ try {
     assert.ok(frame);
     await language(h, 'en');
     await frame.waitForFunction(() => document.documentElement.lang === 'en');
+    await frame.locator('#hero').press('Enter');
+    await frame.waitForSelector('#model-dialog[open] #hero');
+    await h.goBack();
+    await frame.waitForSelector('#model-dialog[open]', { state: 'detached' });
+    assert.equal(await h.locator('.project-case[open]').count(), 1);
+    await h.goForward();
+    await frame.waitForSelector('#model-dialog[open] #hero');
+    await h.keyboard.press('Escape');
+    await frame.waitForSelector('#model-dialog[open]', { state: 'detached' });
     await frame.locator('.rail a[href="#assembly"]').click();
     await frame.waitForSelector('#viewer.live');
+    await frame.locator('#viewer').click();
+    await frame.waitForSelector('#model-dialog[open] #viewer');
+    await h.goBack();
+    await frame.waitForSelector('#model-dialog[open]', { state: 'detached' });
+    assert.equal(await h.locator('.project-case[open]').count(), 1);
+    await h.evaluate(() => history.back());
+    await frame.waitForFunction(() => !location.hash && document.querySelector('#scroller').scrollTop === 0);
     await h.locator('.project-case-close').click();
     await link.waitFor();
     console.log('Single entry, iframe, language, return passed');
